@@ -50,7 +50,7 @@ jobs:
         if: github.ref_name == 'main'
         with: { name: "backup-${{ github.sha }}", path: backup-vor-update.dump, retention-days: 90 }
       - name: Neue Migrationen einspielen
-        run: supabase db push --db-url "$DB_URL" --include-all
+        run: supabase db push --db-url "$DB_URL" --include-all --yes
 
   pages:
     needs: migrate
