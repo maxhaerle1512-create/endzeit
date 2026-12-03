@@ -1,0 +1,12 @@
+{
+  "name": "endzeit-online",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Endzeit-Einschätzung – Online-Mehrspieler (Early Access)",
+  "scripts": {
+    "db:reset": "sh tools/reset_local_db.sh",
+    "dev": "node tools/devserver.mjs",
+    "test:db": "python3 tools/tests/db_test.py",
+    "test:e2e": "python3 tools/tests/e2e_test.py && python3 tools/tests/bunker_ui_test.py && python3 tools/tests/restart_test.py"
+  }
+}

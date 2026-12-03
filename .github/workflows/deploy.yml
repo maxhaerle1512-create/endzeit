@@ -1,0 +1,76 @@
+# Veröffentlichen: Push auf "dev" -> Testversion (/test/), Push auf "main" -> Live-Version (/).
+# Reihenfolge: Tests -> Backup (nur live) -> Datenbank-Migrationen -> Webseite.
+name: Veröffentlichen
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { PGHOST: localhost, PGPORT: "5432" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y postgresql-client
+      - name: Datenbank aufsetzen und Spielregeln testen
+        run: sh tools/reset_local_db.sh && python3 tools/tests/db_test.py
+
+  migrate:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ github.ref_name == 'main' && secrets.SUPABASE_DB_URL_LIVE || secrets.SUPABASE_DB_URL_TEST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y postgresql-client
+      - name: Sicherung vor dem Update (nur Live)
+        if: github.ref_name == 'main'
+        run: pg_dump "$DB_URL" --schema=public --no-owner --no-privileges -Fc -f backup-vor-update.dump
+      - uses: actions/upload-artifact@v4
+        if: github.ref_name == 'main'
+        with: { name: "backup-${{ github.sha }}", path: backup-vor-update.dump, retention-days: 90 }
+      - name: Neue Migrationen einspielen
+        run: supabase db push --db-url "$DB_URL" --include-all
+
+  pages:
+    needs: migrate
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: live }
+      - uses: actions/checkout@v4
+        with: { ref: dev, path: test }
+        continue-on-error: true
+      - name: Seite zusammenbauen (live unter /, Testversion unter /test/)
+        env:
+          URL_LIVE: ${{ vars.SUPABASE_URL_LIVE }}
+          KEY_LIVE: ${{ vars.SUPABASE_ANON_KEY_LIVE }}
+          URL_TEST: ${{ vars.SUPABASE_URL_TEST }}
+          KEY_TEST: ${{ vars.SUPABASE_ANON_KEY_TEST }}
+        run: |
+          mkdir -p _site && cp -r live/web/. _site/
+          printf "window.ENDZEIT={driver:'supabase',env:'live',url:'%s',anonKey:'%s',version:'%s'};\n" "$URL_LIVE" "$KEY_LIVE" "$(git -C live rev-parse --short HEAD)" > _site/config.js
+          if [ -d test/web ]; then mkdir -p _site/test && cp -r test/web/. _site/test/
+            printf "window.ENDZEIT={driver:'supabase',env:'test',url:'%s',anonKey:'%s',version:'%s'};\n" "$URL_TEST" "$KEY_TEST" "$(git -C test rev-parse --short HEAD)" > _site/test/config.js; fi
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: deploy
+        uses: actions/deploy-pages@v4
