@@ -64,7 +64,7 @@ Gehe im Repository auf **Settings → Secrets and variables → Actions**.
 | `SUPABASE_DB_URL_LIVE` | Connection string von `endzeit-live` |
 | `SUPABASE_DB_URL_TEST` | Connection string von `endzeit-test` |
 
-**Variables** (nicht geheim):
+**Variables** (nicht geheim, optional – die publishable keys stehen bereits in `.github/workflows/deploy.yml`; Variables überschreiben sie):
 
 | Name | Wert |
 |---|---|

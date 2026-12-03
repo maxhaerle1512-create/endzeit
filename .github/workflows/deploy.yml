@@ -57,12 +57,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: dev, path: test }
         continue-on-error: true
+      # Öffentliche Schlüssel (publishable) dürfen im Code stehen; Repo-Variablen überschreiben sie.
       - name: Seite zusammenbauen (live unter /, Testversion unter /test/)
         env:
-          URL_LIVE: ${{ vars.SUPABASE_URL_LIVE }}
-          KEY_LIVE: ${{ vars.SUPABASE_ANON_KEY_LIVE }}
-          URL_TEST: ${{ vars.SUPABASE_URL_TEST }}
-          KEY_TEST: ${{ vars.SUPABASE_ANON_KEY_TEST }}
+          URL_LIVE: ${{ vars.SUPABASE_URL_LIVE || 'https://idquthujbgrhrjwunqdo.supabase.co' }}
+          KEY_LIVE: ${{ vars.SUPABASE_ANON_KEY_LIVE || 'sb_publishable_LUq7D4e9qJHXjz5b-6skyQ_h6YvB0_n' }}
+          URL_TEST: ${{ vars.SUPABASE_URL_TEST || 'https://jsujbuylivmtfcloiozd.supabase.co' }}
+          KEY_TEST: ${{ vars.SUPABASE_ANON_KEY_TEST || 'sb_publishable_4IxvDEf5C1X8r_IDno7skw_U_w_U-qH' }}
         run: |
           mkdir -p _site && cp -r live/web/. _site/
           printf "window.ENDZEIT={driver:'supabase',env:'live',url:'%s',anonKey:'%s',version:'%s'};\n" "$URL_LIVE" "$KEY_LIVE" "$(git -C live rev-parse --short HEAD)" > _site/config.js

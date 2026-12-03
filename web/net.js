@@ -29,7 +29,7 @@ window.NET = (() => {
   async function init() {
     if (drv === 'supabase') {
       if (!C.url || !C.anonKey || /DEIN|YOUR/.test(C.url)) throw fail('Das Spiel ist noch nicht mit der Datenbank verbunden (config.js).');
-      if (!window.supabase) await loadScript(C.supabaseJs || 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.js');
+      if (!window.supabase) await loadScript(C.supabaseJs || 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js');
       sb = window.supabase.createClient(C.url, C.anonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'endzeit-auth' } });
       const { data } = await sb.auth.getSession();
       user = data.session ? data.session.user : null;
