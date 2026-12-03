@@ -1,18 +1,33 @@
-# Wöchentliche Sicherung der Live-Datenbank (90 Tage aufbewahrt) + hält das kostenlose Supabase-Projekt wach.
+# Sicherung der Live-Datenbank zweimal pro Woche (90 Tage aufbewahrt) + hält die kostenlosen Supabase-Projekte wach.
 name: Sicherung
 on:
-  schedule: [{ cron: "17 3 * * 1,4" }]
+  schedule:
+    - cron: "17 3 * * 1,4"
   workflow_dispatch:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    env:
+      URL_LIVE: ${{ vars.SUPABASE_URL_LIVE || 'https://idquthujbgrhrjwunqdo.supabase.co' }}
+      KEY_LIVE: ${{ vars.SUPABASE_ANON_KEY_LIVE || 'sb_publishable_LUq7D4e9qJHXjz5b-6skyQ_h6YvB0_n' }}
+      URL_TEST: ${{ vars.SUPABASE_URL_TEST || 'https://jsujbuylivmtfcloiozd.supabase.co' }}
+      KEY_TEST: ${{ vars.SUPABASE_ANON_KEY_TEST || 'sb_publishable_4IxvDEf5C1X8r_IDno7skw_U_w_U-qH' }}
     steps:
-      - run: sudo apt-get -qq update && sudo apt-get -qq install -y postgresql-client
+      - name: pg_dump 17 installieren (passend zu Supabase)
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get -qq install -y postgresql-client-17
       - name: Datenbank sichern
-        env: { DB_URL: "${{ secrets.SUPABASE_DB_URL_LIVE }}" }
-        run: pg_dump "$DB_URL" --schema=public --no-owner --no-privileges -Fc -f endzeit-live.dump
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL_LIVE }}
+        run: /usr/lib/postgresql/17/bin/pg_dump "$DB_URL" --schema=public --no-owner --no-privileges -Fc -f endzeit-live.dump
       - uses: actions/upload-artifact@v4
-        with: { name: "sicherung-${{ github.run_id }}", path: endzeit-live.dump, retention-days: 90 }
-      - name: Test-Projekt anstupsen (gegen Pausieren)
-        if: vars.SUPABASE_URL_TEST != ''
-        run: curl -fsS "${{ vars.SUPABASE_URL_TEST }}/rest/v1/cards?select=id&limit=1" -H "apikey: ${{ vars.SUPABASE_ANON_KEY_TEST }}" > /dev/null
+        with:
+          name: sicherung-${{ github.run_id }}
+          path: endzeit-live.dump
+          retention-days: 90
+      - name: Projekte anstupsen (gegen Pausieren nach 7 Tagen Ruhe)
+        run: |
+          curl -fsS "$URL_LIVE/rest/v1/cards?select=id&limit=1" -H "apikey: $KEY_LIVE" > /dev/null
+          curl -fsS "$URL_TEST/rest/v1/cards?select=id&limit=1" -H "apikey: $KEY_TEST" > /dev/null || true
