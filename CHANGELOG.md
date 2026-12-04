@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.3.0 · Neuer Modus „Spirituelles Erwachen“ (Dezember 2026, zuerst Testversion)
+- Ab 3 Spielern: Eine Frage, alle außer dem Beurteiler schreiben (90 s). Der Beurteiler sieht die Antworten anonym in zufälliger Reihenfolge (60 s) und wählt eine. Rundensieg = 1 Punkt.
+- Jeder ist genau zweimal Beurteiler (Runden = 2 × Spielerzahl). Meiste Punkte gewinnt, Gleichstand = geteilter Sieg.
+- Eigene Basis (Maschinenelfen, schwebend, leuchtend) mit eigener Währung „Licht“ und drei eigenen Shops: Gadgets (Ringe, Inseln, Wächter, Knoten, Erwachens-Kugel), Musik (4 Klangteppiche), Effekte (5). Teilt nichts mit dem Bunker.
+- Server prüft Zeitlimits, Rollen und Anonymität; Antworten sind für Spieler nie direkt lesbar. Jede Runde wird genau einmal ausgezahlt.
+- 48 offene, nicht wertende Fragen.
+
 ## 0.2.0 · Schadenssystem und Endlos-Mehrspieler (Dezember 2026, zuerst Testversion)
 - Mehrspieler läuft, bis nur noch eine Basis steht. Akten rotieren ohne Wiederholung innerhalb von 20 Runden; ab Runde 10 steigt der Endzeit-Druck.
 - Rundensieger-Bonus: 25 % weniger Schaden in der nächsten Runde, nicht stapelbar, nicht für Spieler mit über 40 HP Vorsprung.

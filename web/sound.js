@@ -47,6 +47,15 @@ const TRACKS={
   const c=Math.random()<.45?1:Math.random()<.3?3:0;for(let k=0;k<c;k++)NZ(t+Math.random()*sp,.012,'highpass',4000,.35,d);if(s===14&&bar%2)N0(880,t,.3,'square',.05,d,3000)}},
  choir:{bpm:50,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4,r=ROOT[bar];if(s===0){PAD(r,t,sp*17,.09,d,1100);PAD(r*MIN[1],t,sp*17,.06,d,1100);PAD(r*MIN[2],t,sp*17,.06,d,1100);N0(r/2,t,sp*16,'sine',.25,d)}
   if(s===6||s===10)N0(r*4*MIN[(s/2)%4|0],t,sp*5,'sine',.035,d)}},
+ // Spirituelles Erwachen: ruhige, schwebende Klangteppiche
+ sp_medi:{bpm:48,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4,r=[130.81,110,146.83,98][bar];if(s===0){PAD(r,t,sp*17,.07,d,700);N0(r/2,t,sp*16,'sine',.18,d)}
+  if(s%4===2)N0(r*[2,3,4,3][s/4|0],t,sp*6,'sine',.03,d)}},
+ sp_drone:{bpm:56,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%8;if(s===0){N0(55,t,sp*16.5,'sawtooth',.1,d,220+bar*40);N0(82.4,t,sp*16.5,'sawtooth',.06,d,300)}
+  if(s%2===1)N0([440,523,659,784,880,659][(i*7)%6]*(bar%2?1.5:1),t,sp*1.4,'triangle',.025,d,1800);if(s===8)NZ(t,2.4,'bandpass',600+bar*80,.05,d)}},
+ sp_erw:{bpm:64,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4,sc=[261.6,293.7,329.6,392,440,523.3];if(s===0)PAD([65.4,73.4,55,87.3][bar],t,sp*17,.08,d,900);
+  if([0,3,6,8,11,14].includes(s))N0(sc[(s+bar*2)%6]*2,t,sp*2.5,'sine',.06,d)}},
+ sp_elfen:{bpm:46,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4,r=[146.8,130.8,174.6,164.8][bar];if(s===0){PAD(r,t,sp*17,.07,d,1400);PAD(r*1.26,t,sp*17,.05,d,1400);PAD(r*1.5,t,sp*17,.05,d,1400);PAD(r*2,t,sp*17,.03,d,1800)}
+  if(s===4||s===12)N0(r*4*[1,1.125,1.26,1.5][(s/4+bar)%4],t,sp*5,'sine',.03,d)}},
  march:{bpm:92,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;if([0,3,6,8,10].includes(s))TOM(t,s===0?90:110,d,.7);if(bar%2&&s>=12)NZ(t,.08,'bandpass',2500,.25,d);if(s===0)N0(55,t,sp*16,'sawtooth',.12,d,160);if(s===8&&bar===3)NZ(t,1.2,'bandpass',600,.12,d)}}};
 function stopMus(){if(mus){clearInterval(mus.timer);const g=mus.g;try{g.gain.setTargetAtTime(.0001,T(),.25)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},1600);mus=null}}
 function music(id){musId=id;if(!ac){want=id;return}stopMus();if(amb)amb.on=id==='drone';if(amb)amb.g.gain.setTargetAtTime(id==='drone'?.03+(amb.d||.3)*.07:0,T(),.5);

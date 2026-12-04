@@ -132,7 +132,7 @@ async function introTitle(){$('ititle').classList.remove('hide');SFX.stamp();sha
 $('intro').addEventListener('pointerdown',async e=>{if($('intro').dataset.st)return;$('intro').dataset.st='1';await runIntro();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');introTitle()},{once:false});
 $('skip').onclick=e=>{e.stopPropagation();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');if($('ititle').classList.contains('hide'))introTitle()};
 /* ---------- Bildschirme ---------- */
-const show=id=>{['sStart','sBunker','sLobby','sPlay','sEnd','sShop'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
+const show=id=>{document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
 function renderStart(){show('sStart');try{renderStart2()}catch(e){console.error(e)}}
 function renderStart2(){setDoom(.35);$('heroArt').innerHTML=art('atom');$('hello').textContent='Willkommen im Bunker, '+name()+'.';const k=rankOf(P.pts);$('sRank').textContent=RANKS[k][1];
  const nx=RANKS[k+1];$('sRankBar').style.width=(nx?Math.round((P.pts-RANKS[k][0])/(nx[0]-RANKS[k][0])*100):100)+'%';$('sVor').textContent=P.vor.toLocaleString('de-DE');
@@ -511,7 +511,7 @@ $('authf').onsubmit=async e=>{e.preventDefault();const em=$('aMail').value.trim(
   $('aPw').value='';enterGame()}catch(err){msg.style.color='var(--red)';msg.textContent=err.message}finally{$('aGo').disabled=false}};
 $('aForgot').onclick=async()=>{const em=$('aMail').value.trim();if(!em){$('aMsg').textContent='Gib zuerst deine E-Mail ein.';return}try{await NET.resetPassword(em);$('aMsg').style.color='var(--ok)';$('aMsg').textContent='Wir haben dir einen Link zum Zurücksetzen geschickt.'}catch(e){$('aMsg').textContent=e.message}};
 function enterGame(){SFX.snap();$('intro').classList.add('out');setTimeout(()=>$('intro').classList.add('hide'),600);
- const m=/^#raum-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(m){$('jc').value=m[1].toUpperCase();mJoin(m[1],false).then(()=>{if(!mCode)renderStart()});return}renderStart()}
+ const sm=/^#erwachen-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(sm&&window.SP){SP.join(sm[1]);return}const m=/^#raum-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(m){$('jc').value=m[1].toUpperCase();mJoin(m[1],false).then(()=>{if(!mCode)renderStart()});return}renderStart()}
 $('enter').onclick=enterGame;
 $('aOut').onclick=async()=>{await NET.signOut();P.id=null;authScreen()};
 $('bLogout').onclick=async()=>{mLeave(true);await NET.signOut();P.id=null;toast('Abgemeldet');authScreen()};
@@ -525,4 +525,6 @@ applyEq();setDoom(.35);
 if(window.ENDZEIT&&window.ENDZEIT.env&&window.ENDZEIT.env!=='live'){const t=document.createElement('div');t.className='envtag';t.textContent='Testversion: '+window.ENDZEIT.env;document.body.appendChild(t)}
 addEventListener('error',e=>{try{toast('Kurzer Fehler: '+String(e.message||'').slice(0,80),'#ff3b3b')}catch(_){}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.id){refreshMe().then(()=>{if(!$('sStart').classList.contains('hide'))renderStart2();if(!$('sBunker').classList.contains('hide'))renderBunker()}).catch(()=>{});if(mCode)mFetch()}});
+// Schnittstelle für Zusatz-Module (spirit.js)
+window.APP={$,esc,api,toast,show,renderStart,wait,get P(){return P}};
 }

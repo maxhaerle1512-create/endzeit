@@ -62,6 +62,23 @@ Ablauf eines Treffers (`bk_hit2` im Einzelspieler, `mp_hit` im Match):
 
 Im Mehrspieler hat jede Basis einen Match-Bunker (`room_players.mbk`), eine Kopie zum Start. Am Ende gehen Gegenstandsschäden in den echten Bunker über: Verlierer voll, alle anderen zur Hälfte.
 
+## Modus „Spirituelles Erwachen“ (Migration 5)
+
+Komplett getrennt vom Bunker: eigene Tabellen mit Präfix `s_`, eigene Währung (`s_profile.licht`), eigener Shop (`g_sshop()`), eigene Regeln (`g_sp()`).
+
+| Tabelle | Inhalt |
+|---|---|
+| `s_profile` | Licht, Ausbaustufen, gekaufte Musik/Effekte |
+| `s_rooms` | Raum, Phase (`write` → `judge` → `reveal`), Runde, Beurteiler-Reihenfolge, Server-Frist |
+| `s_players` | Mitspieler, Punkte, in der Partie verdientes Licht |
+| `s_answers` | Antworten mit zufälliger Kennung und Reihenfolge. **Keine Lese-Policy**: nur über `s_state()` |
+| `s_events` | genau ein Eintrag pro abgeschlossener Runde |
+| `s_questions` | Fragen (neue einfach per Migration ergänzen) |
+
+Zeitsteuerung: `s_tick()` läuft bei jeder Anfrage (Abruf alle 2 s, Echtzeit-Änderungen lösen einen Abruf aus) und schaltet die Phase weiter, wenn die Frist abgelaufen ist oder alle geschrieben haben. Die Anzeige im Browser ist nur ein Countdown, entscheiden tut der Server.
+
+Anonymität: In der Beurteilungs-Phase liefert der Server nur `{tok, text, mine}`. Namen stehen erst in `reveal`, nachdem gewählt wurde.
+
 ## Sicherheit
 
 - Der anon key im Browser ist öffentlich und darf es sein. Was erlaubt ist, entscheiden die Zugriffsregeln und Funktionen.
