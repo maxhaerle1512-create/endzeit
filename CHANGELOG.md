@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.3.1 · Erwachen: Fehlerbehebung und mehr Tiefe (Dezember 2026, Testversion)
+- Behoben: Bildschirm sprang alle 2 Sekunden nach oben (der Raum-Bildschirm wurde bei jeder Aktualisierung neu eingeblendet).
+- Basen aller Spieler in Lobby und Spiel sichtbar (eigene hervorgehoben), mit „Erleuchtung“ in Prozent.
+- Punktgewinn = Erleuchtung: Basis des Gewinners flammt auf, wächst kurz, Lichtfontäne, bei allen gleichzeitig.
+- Basis psychedelischer: Aurora-Himmel, Kaleidoskop-Mandala, Blume des Lebens, Lebensbaum aus Glasfaser, Maschinenelfen mit Schaltkreisen.
+- 80 neue tiefgründige Fragen in 10 Themen; Fragen werden themenübergreifend gemischt.
+
 ## 0.3.0 · Neuer Modus „Spirituelles Erwachen“ (Dezember 2026, zuerst Testversion)
 - Ab 3 Spielern: Eine Frage, alle außer dem Beurteiler schreiben (90 s). Der Beurteiler sieht die Antworten anonym in zufälliger Reihenfolge (60 s) und wählt eine. Rundensieg = 1 Punkt.
 - Jeder ist genau zweimal Beurteiler (Runden = 2 × Spielerzahl). Meiste Punkte gewinnt, Gleichstand = geteilter Sieg.

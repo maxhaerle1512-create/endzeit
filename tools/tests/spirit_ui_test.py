@@ -21,7 +21,11 @@ with sync_playwright() as p:
     assert A.is_disabled('#slStart'); log(f'Raum {code}: mit 1 Spieler nicht startbar')
     for pg in (B, C):
         pg.click('#bSpirit'); pg.wait_for_selector('#sSpirit:not(.hide)'); pg.fill('#spCode', code); pg.click('#spJoin'); pg.wait_for_selector('#sSLobby:not(.hide)')
-    A.wait_for_function("!document.querySelector('#slStart').disabled", timeout=8000); A.screenshot(path='/tmp/sp_lobby.png'); log('3 Spieler in der Lobby, Start frei')
+    A.wait_for_function("!document.querySelector('#slStart').disabled", timeout=8000); A.wait_for_timeout(800); A.screenshot(path='/tmp/sp_lobby.png'); log('3 Spieler in der Lobby, Start frei, Basen aller Spieler sichtbar')
+    # Wackel-Test: auf dem Handy nach unten scrollen, 6 s warten (3 Aktualisierungen) – die Position darf sich nicht ändern
+    B.evaluate("window.__jumps=0;window.__so=window.scrollTo;window.scrollTo=(...a)=>{window.__jumps++;window.__so(...a)};new MutationObserver(m=>m.forEach(x=>{if(x.target.classList.contains('enter'))window.__jumps++})).observe(document.getElementById('sSLobby'),{attributes:true,attributeFilter:['class']})")
+    B.wait_for_timeout(6500); j = B.evaluate('window.__jumps'); assert j == 0, f'Seite springt {j}×'; log('kein Springen/Neu-Einblenden in 6,5 s Lobby (3 Aktualisierungen)')
+    assert A.locator('#slPl .spc').count() == 3 and A.locator('#slPl .spc.me').count() == 1; log('drei Basen, die eigene ist hervorgehoben')
     A.click('#slStart')
     for pg in (A, B, C): pg.wait_for_selector('#sSPlay:not(.hide)', timeout=8000)
     log('alle drei im Spiel')
@@ -37,8 +41,12 @@ with sync_playwright() as p:
         J.wait_for_selector('.spa.pick', timeout=15000)
         txt = J.inner_text('#sgBody'); assert 'Luna' not in txt and 'Mika' not in txt and 'Noa' not in txt, 'Namen vor der Auflösung sichtbar!'
         if rnd == 0: J.screenshot(path='/tmp/sp_beurteilen.png'); W[0].screenshot(path='/tmp/sp_zuschauen.png'); log(f'{jn} beurteilt anonym, keine Namen sichtbar')
+        if rnd == 0:
+            W[0].evaluate('scrollTo(0, 120)'); y0 = W[0].evaluate('scrollY'); W[0].wait_for_timeout(4500); assert W[0].evaluate('scrollY') == y0, 'Seite springt im Spiel'; log('kein Springen während der Beurteilung')
         J.locator('.spa.pick').first.click()
         for pg in pages.values(): pg.wait_for_selector('.spa.win', timeout=10000)
+        if rnd == 0:
+            A.wait_for_selector('#sgPl .spc.erl', timeout=5000); A.wait_for_timeout(250); A.locator('#sgPl').screenshot(path='/tmp/sp_erleuchtung.png'); log('Erleuchtung: Gewinner-Basis leuchtet bei allen auf')
         if rnd == 0: B.screenshot(path='/tmp/sp_aufloesung_handy.png', full_page=True); A.screenshot(path='/tmp/sp_aufloesung.png'); log('Auflösung bei allen: Gewinner hervorgehoben, Namen sichtbar')
         if rnd < 5: J.click('#sgNext')
     for pg in pages.values(): pg.wait_for_selector('#sgHome', timeout=30000)
