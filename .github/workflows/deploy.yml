@@ -5,15 +5,22 @@ on:
   push:
     branches: [main, dev]
   workflow_dispatch:
+    inputs:
+      nur_seite:
+        description: "Nur die Webseite neu bauen (ohne Tests/Migrationen)"
+        type: boolean
+        default: false
 permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 concurrency:
   group: deploy
   cancel-in-progress: false
 jobs:
   test:
+    if: ${{ !inputs.nur_seite }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -30,6 +37,7 @@ jobs:
 
   migrate:
     needs: test
+    if: ${{ !inputs.nur_seite }}
     runs-on: ubuntu-latest
     env:
       DB_URL: ${{ github.ref_name == 'main' && secrets.SUPABASE_DB_URL_LIVE || secrets.SUPABASE_DB_URL_TEST }}
@@ -52,8 +60,19 @@ jobs:
       - name: Neue Migrationen einspielen
         run: supabase db push --db-url "$DB_URL" --include-all --yes
 
+  # GitHub Pages darf nur von "main" veröffentlichen. Ein Push auf "dev" stößt deshalb
+  # einen reinen Seiten-Neubau auf "main" an (der baut / und /test/ zusammen).
+  seite-anstossen:
+    needs: migrate
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy.yml -R "$GITHUB_REPOSITORY" --ref main -f nur_seite=true
+        env: { GH_TOKEN: "${{ github.token }}" }
+
   pages:
     needs: migrate
+    if: ${{ always() && github.ref_name == 'main' && (inputs.nur_seite || needs.migrate.result == 'success') }}
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.deploy.outputs.page_url }}" }
     steps:
