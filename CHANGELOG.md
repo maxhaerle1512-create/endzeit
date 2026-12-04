@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.5.1 · Neue Startseite mit drei Spielmodi (Dezember 2026, Testversion)
+- Startseite zeigt drei Modus-Karten mit lebendigem Vorschaubild und deinem Stand: Endzeit-Einschätzung (Bunker), Spirituelles Erwachen, DAS AUGE.
+- Neue Endzeit-Übersicht: dein Bunker groß, darunter Allein, Mehrspieler und Shop. Shop und Mehrspieler liegen jetzt in jedem Modus an derselben Stelle.
+- Erwachen und Auge: Basis oben, dann Spielen, dann Shop über die ganze Breite.
+- Schwarzmarkt übersichtlicher: große Reiter mit Anzahl kaufbarer Artikel, Filter „Alle / Kann ich kaufen / Gekauft“.
+- Behoben: Basis-Bild auf dem Handy etwas breiter als der Bildschirm; Vorschaubilder blieben schwarz, bis man hinscrollte.
+
 ## 0.5.0 · Neuer Modus „Verschwörungstheorien“ mit Basis „DAS AUGE“ (Dezember 2026, Testversion)
 - 52 Theorien in 8 Kategorien: jede mit „Es wird behauptet:“ (Ich-Stimme eines Anhängers) und „Was dran ist“ (Faktenlage). Verteilung: 13 belegte Fälle (S), 6 plausibel, 2 offen, 4 unwahrscheinlich, 6 sehr unwahrscheinlich, 21 widerlegt/Satire. Theorien, die auf Hass gegen Gruppen beruhen, sind bewusst nicht enthalten.
 - Einordnung S–F nach „Wahrscheinlichkeit, dass es Fakt ist“.

@@ -10,7 +10,7 @@ def dev_start():
 def boot(b, email, name):
     pg = b.new_context(viewport={'width': 1100, 'height': 850}).new_page(); pg.goto(URL); pg.wait_for_timeout(300); pg.click('#intro'); pg.wait_for_timeout(150); pg.click('#skip')
     pg.wait_for_selector('#authbox:not(.hide)', timeout=15000); pg.click('#authTabs [data-m="reg"]'); pg.fill('#aName', name); pg.fill('#aMail', email); pg.fill('#aPw', 'geheim1234'); pg.click('#aGo')
-    pg.wait_for_selector('#sStart:not(.hide)', timeout=15000); return pg
+    pg.wait_for_selector('#sStart:not(.hide)', timeout=15000); pg.click('#mEnd'); pg.wait_for_selector('#sEndzeit:not(.hide)'); return pg
 def vote(pg, t, s):
     pg.wait_for_selector('#bLock:not(.hide)', timeout=10000); pg.locator(f'.tier[data-t="{t}"]').click(); pg.wait_for_timeout(100); pg.locator(f'[data-s="{s}"]').click(); pg.wait_for_timeout(100); pg.click('#bLock')
 with sync_playwright() as p:

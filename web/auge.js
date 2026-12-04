@@ -76,7 +76,7 @@ $('auItems').addEventListener('click',e=>{const b=e.target.closest('button');if(
 document.querySelectorAll('#auTabs .btn,.aunode').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;SFX.tap();renderShop();if(b.classList.contains('aunode'))$('auShop').scrollIntoView({behavior:'smooth',block:'nearest'})}));
 $('auTryX').onclick=()=>stopPreview();$('auTryBuy').onclick=()=>{const id=$('auTryBuy').dataset.id,sec=$('auTryBuy').dataset.sec;stopPreview();shop({act:'buy',id,...(sec==='gad'?{expect:L(id)}:{})})};
 $('auBack').onclick=()=>{stopPreview();hush();music(prevMus);prevMus=null;stopRoom();renderStart()};
-$('bAuge').onclick=()=>{SFX.init();home()};
+
 
 /* ---------- Einzelspieler: Tierliste gegen die Community ---------- */
 function tierButtons(sel,dis){return`<div class="atiers">${T.map((t,i)=>`<button class="atb ${sel===i?'on':''}" data-tier="${i}" style="--c:${TC[i]}" ${dis?'disabled':''}><b>${t}</b><span>${TN[i]}</span></button>`).join('')}</div>`}

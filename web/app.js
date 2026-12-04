@@ -132,13 +132,24 @@ async function introTitle(){$('ititle').classList.remove('hide');SFX.stamp();sha
 $('intro').addEventListener('pointerdown',async e=>{if($('intro').dataset.st)return;$('intro').dataset.st='1';await runIntro();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');introTitle()},{once:false});
 $('skip').onclick=e=>{e.stopPropagation();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');if($('ititle').classList.contains('hide'))introTitle()};
 /* ---------- Bildschirme ---------- */
-const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
-function renderStart(){show('sStart');try{renderStart2()}catch(e){console.error(e)}}
-function renderStart2(){setDoom(.35);$('heroArt').innerHTML=art('atom');$('hello').textContent='Willkommen im Bunker, '+name()+'.';const k=rankOf(P.pts);$('sRank').textContent=RANKS[k][1];
+const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay','sEndzeit'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
+/* ---------- Startseite: drei Spielmodi ---------- */
+let mMini=null;const pics={};
+function bunkerPic(w,h){const k=w+'x'+h+JSON.stringify([P.bk&&P.bk.lv,P.bk&&P.bk.gad,P.eq&&P.eq.sky,P.eq&&P.eq.tog]);if(!pics[k])try{pics[k]=ISO.thumb(isoSt(),'out',w,h)}catch(e){pics[k]=''}return pics[k]}
+function renderStart(){show('sStart');$('hpTop').classList.add('hide');setDoom(.2);try{
+  $('accName').textContent=P.name||'';$('mEndImg').src=bunkerPic(640,400);
+  const k=rankOf(P.pts);$('mEndSt').textContent=`${RANKS[k][1]} · Bunker Level ${bkLv()} · ${P.vor.toLocaleString('de-DE')} Vorräte`;
+  if(!mMini)mMini={sp:SPBASE.mount($('mSpCv'),{mini:true}),au:AUGEBASE.mount($('mAuCv'),{mini:true})};
+  api('api_sp_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.sp.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.4});$('mSpSt').textContent=`${s.licht.toLocaleString('de-DE')} ✦ Licht · ${s.wins} Siege`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
+  api('api_c_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.au.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.3});$('mAuSt').textContent=`${s.indizien.toLocaleString('de-DE')} Indizien · Enthüllung ${s.erl} %`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
+ }catch(e){console.error(e)}}
+function renderEndzeit(){show('sEndzeit');try{renderStart2()}catch(e){console.error(e)}}
+function ezPic(){$('ezImg').src=bunkerPic(900,560)}
+function renderStart2(){setDoom(.35);$('hello').textContent='Willkommen im Bunker, '+name()+'.';const k=rankOf(P.pts);$('sRank').textContent=RANKS[k][1];
  const nx=RANKS[k+1];$('sRankBar').style.width=(nx?Math.round((P.pts-RANKS[k][0])/(nx[0]-RANKS[k][0])*100):100)+'%';$('sVor').textContent=P.vor.toLocaleString('de-DE');
  const[sn,sc]=stateOf(hpf());$('sCore').textContent=Math.round(hpNow())+' / '+maxHP();$('sCore').style.color=sc;$('sUp').textContent='Level '+bkLv()+' · '+usedSlots()+' Gadgets';$('hpTop').classList.remove('hide');topbar();
  $('accName').textContent=P.name||'';$('resume').innerHTML=(P.activeRooms||[]).map(r=>`<button class="btn" data-resume="${esc(r.code)}">${r.status==='playing'?'Laufende Partie':'Lobby'} ${esc(r.code)} fortsetzen</button>`).join('');
- $('legend').innerHTML=T.map(t=>`<div><span class="lt" style="background:${t.c}">${t.k}</span><span><b>${t.n}</b> · ${t.d}</span></div>`).join('');show('sStart')}
+ $('legend').innerHTML=T.map(t=>`<div><span class="lt" style="background:${t.c}">${t.k}</span><span><b>${t.n}</b> · ${t.d}</span></div>`).join('');ezPic()}
 /* ---------- Bunker-Bildschirm (isometrisch) ---------- */
 let bkTab='out',selRoom=null,bkIso=null;
 const GI={sensor:'<rect x="29" y="18" width="6" height="34" fill="#8a909a"/><circle cx="32" cy="16" r="9" fill="#d0d4dc"/><circle cx="32" cy="16" r="4" fill="#ff3b3b"/><path d="M14 10a22 22 0 0 1 0 14M50 10a22 22 0 0 0 0 14" stroke="#ff8a7a" stroke-width="2.5" fill="none"/>',
@@ -278,14 +289,16 @@ ensureEq();
 const owns=it=>it.pr===0||P.own.includes(it.id);
 function applyEq(){SFX.style(P.eq.sfx);if(SFX.track!==P.eq.music)SFX.music(P.eq.music);document.body.className=document.body.className.replace(/\b(th|fx)-\S+/g,'').trim();document.body.classList.add('th-'+P.eq.theme);
  Object.keys(P.eq.tog).forEach(k=>{if(P.eq.tog[k])document.body.classList.add('fx-'+k)});parts=[]}
-let shopCat='sound';
+let shopCat='sound',shF='alle';
 function renderShop(){$('shVor').textContent=P.vor.toLocaleString('de-DE');document.querySelectorAll('#shTabs [data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
- const items=SHOP.filter(i=>i.cat===shopCat),subs=[...new Set(items.map(i=>i.sub))];
+ document.querySelectorAll('#shTabs [data-cat]').forEach(b=>{const n=SHOP.filter(i=>i.cat===b.dataset.cat&&!owns(i)&&i.pr&&P.vor>=i.pr).length;b.innerHTML=b.dataset.lbl+(n?` <span class="shcnt">· ${n} kaufbar</span>`:'')});
+ document.querySelectorAll('#shFilter [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===shF));
+ const items=SHOP.filter(i=>i.cat===shopCat&&(shF==='alle'||shF==='meins'&&owns(i)||shF==='kauf'&&!owns(i)&&P.vor>=(i.pr||0)&&!(i.need&&!P.own.includes(i.need)))),subs=[...new Set(items.map(i=>i.sub))];
  $('shList').innerHTML=subs.map(sb=>`<h3 class="shsub">${sb}</h3><div class="shgrid">`+items.filter(i=>i.sub===sb).map(i=>{const o=owns(i),on=i.eq?P.eq[i.eq[0]]===i.eq[1]:i.tog?!!P.eq.tog[i.tog]:false,lock=i.need&&!P.own.includes(i.need);
   const prev=on?'':`<button class="btn sm2" data-prev="${i.id}">${i.cat==='sound'?'Anhören':'Anprobieren'}</button>`;
   const act=i.perk?(o?'<span class="own">Aktiv</span>':`<button class="btn pri sm2" data-buy="${i.id}" ${P.vor<i.pr||lock?'disabled':''}>${lock?'Gesperrt':'Kaufen'}</button>`):
    !o?`<button class="btn pri sm2" data-buy="${i.id}" ${P.vor<i.pr?'disabled':''}>Kaufen</button>`:i.tog?`<button class="btn sm2 ${on?'on':''}" data-tog="${i.id}">${on?'An':'Aus'}</button>`:on?'<span class="own">Ausgerüstet</span>':`<button class="btn sm2" data-eq="${i.id}">Ausrüsten</button>`;
-  return`<div class="shi ${on?'on':''} ${o?'owned':''} ${i.lux?'lux':''}">${i.lux?'<span class="luxb">LUXUS</span>':''}<div class="shart" data-art="${i.id}">${shopArt(i)}</div><b>${esc(i.n)}</b><p>${esc(i.d)}</p><div class="shrow"><span class="price">${i.pr?(o?'Gekauft':i.pr.toLocaleString('de-DE')+' Vorräte'):'Gratis'}</span>${prev}${act}</div></div>`}).join('')+'</div>').join('');
+  return`<div class="shi ${on?'on':''} ${o?'owned':''} ${i.lux?'lux':''}">${i.lux?'<span class="luxb">LUXUS</span>':''}<div class="shart" data-art="${i.id}">${shopArt(i)}</div><b>${esc(i.n)}</b><p>${esc(i.d)}</p><div class="shrow"><span class="price">${i.pr?(o?'Gekauft':i.pr.toLocaleString('de-DE')+' Vorräte'):'Gratis'}</span>${prev}${act}</div></div>`}).join('')+'</div>').join('')||'<p class="mut" style="padding:16px 0">Hier ist gerade nichts. Probier einen anderen Filter.</p>';
  }
 const openShop=()=>{SFX.tap();renderShop();show('sShop');refreshMe().then(()=>{if(!$('sShop').classList.contains('hide'))renderShop()}).catch(()=>{})};
 function shopArt(i){const k=i.eq?i.eq[1]:i.tog||i.id;
@@ -293,6 +306,7 @@ function shopArt(i){const k=i.eq?i.eq[1]:i.tog||i.id;
  const ic={Musik:'♫','Effekt-Paket':'✹',Partikel:'✦',Farbthema:'◐',Effekt:'⚡',Deko:'⌂',Ausrüstung:'⛨'}[i.sub]||'•';
  const col={th:{std:'#ff6a1a',toxic:'#7dff3a',eis:'#3fd0ff',neon:'#ff3fd0',gold:'#ffb800'}}.th[k]||{glut:'#ff8a2a',asche:'#9a8a80',schnee:'#e8f0ff',radio:'#7dff3a',funken:'#5fd0ff',matrix:'#3aff6a'}[k]||'#ffd23f';
  return`<span class="shic" style="--ic:${col}">${ic}</span>`}
+$('shFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;shF=b.dataset.f;SFX.tap();renderShop()});
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;shopCat=b.dataset.cat;SFX.tap();renderShop()});
 /* ---------- Anprobieren: Artikel 12 s lang testen, ohne zu kaufen. Danach wird automatisch zurückgestellt. ---------- */
 let tryT=null,tryEnd=0,tryIso=null,realEq=null;
@@ -421,8 +435,8 @@ $('bLock').onclick=async()=>{if(G.sel<0||G.stop<0||G.locked)return;G.locked=true
 $('bNext2').onclick=async()=>{SFX.tap();if(G.mode==='multi'){if(!MR)return;$('bNext2').disabled=true;try{mApply(await api('api_room_next',{code:mCode,idx:G.i}))}catch(e){}finally{$('bNext2').disabled=false}return}
  if(G.fell){finish();return}if(G.i<G.deck.length-1){G.i++;loadCard()}else finish()};
 $('bSolo').onclick=startSolo;$('eAgain').onclick=startSolo;
-$('bBunker').onclick=()=>{SFX.tap();renderBunker()};$('bShop').onclick=openShop;$('bShop2').onclick=openShop;$('eShop').onclick=()=>{mLeave(true);openShop()};$('shBack').onclick=()=>{SFX.tap();renderStart()};$('eBunker').onclick=()=>{mLeave(true);renderBunker()};$('bBack').onclick=()=>{SFX.tap();renderStart()};
-$('eHome').onclick=()=>{mLeave(true);renderStart()};$('bQuit').onclick=()=>{mLeave(false);G.mode='';renderStart()};
+$('bBunker').onclick=()=>{SFX.tap();renderBunker()};$('mEnd').onclick=()=>{SFX.init();SFX.tap();renderEndzeit()};$('ezBack').onclick=()=>{SFX.tap();renderStart()};$('mSp').onclick=()=>{SFX.init();window.SP&&SP.home()};$('mAu').onclick=()=>{SFX.init();window.AUGE&&AUGE.home()};$('bShop').onclick=openShop;$('bShop2').onclick=openShop;$('eShop').onclick=()=>{mLeave(true);openShop()};$('shBack').onclick=()=>{SFX.tap();renderEndzeit()};$('eBunker').onclick=()=>{mLeave(true);renderBunker()};$('bBack').onclick=()=>{SFX.tap();renderEndzeit()};
+$('eHome').onclick=()=>{mLeave(true);renderEndzeit()};$('bQuit').onclick=()=>{mLeave(false);G.mode='';renderEndzeit()};
 
 /* ---------- Mehrspieler: Zustand liegt auf dem Server ---------- */
 let MR=null,mCode='',mPoll=null,mHb=null,mUn=null,mFetching=false,mQueued=false,mRtTimer=null;
@@ -524,7 +538,7 @@ function renderChat(){const ms=(MR&&MR.msgs)||[],pl=players(),col=n=>(pl.find(p=
 async function sendChat(inp){const t=$(inp).value.trim().slice(0,140);if(!t||!mCode)return;$(inp).value='';SFX.tap();try{mApply(await api('api_room_chat',{code:mCode,msg:t}))}catch(e){$(inp).value=t}}
 $('bHost').onclick=()=>mJoin('',true);$('resume').addEventListener('click',e=>{const b=e.target.closest('[data-resume]');if(b)mJoin(b.dataset.resume,false)});
 $('bJoin').onclick=()=>{const c=$('jc').value.trim();if(c.length<5){toast('Bitte den 5-stelligen Code eingeben.','#ff3b3b');return}mJoin(c,false)};
-$('bLeave').onclick=()=>{mLeave(true);renderStart()};
+$('bLeave').onclick=()=>{mLeave(true);renderEndzeit()};
 $('bCopy').onclick=async()=>{const link=location.origin+location.pathname+'#raum-'+mCode;try{await navigator.clipboard.writeText(`Spiel mit mir Endzeit! Raum-Code ${mCode}: ${link}`);$('bCopy').textContent='Einladung kopiert'}catch(e){$('bCopy').textContent=link}};
 $('bStart').onclick=async()=>{$('bStart').disabled=true;try{mApply(await api('api_room_start',{code:mCode}))}catch(e){$('bStart').disabled=false}};
 $('bReveal').onclick=async()=>{try{mApply(await api('api_room_reveal',{code:mCode}))}catch(e){}};
@@ -556,7 +570,7 @@ async function afterIntro(){if(booted)return;booted=true;$('tlines').textContent
 applyEq();setDoom(.35);
 if(window.ENDZEIT&&window.ENDZEIT.env&&window.ENDZEIT.env!=='live'){const t=document.createElement('div');t.className='envtag';t.textContent='Testversion: '+window.ENDZEIT.env;document.body.appendChild(t)}
 addEventListener('error',e=>{try{toast('Kurzer Fehler: '+String(e.message||'').slice(0,80),'#ff3b3b')}catch(_){}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.id){refreshMe().then(()=>{if(!$('sStart').classList.contains('hide'))renderStart2();if(!$('sBunker').classList.contains('hide'))renderBunker()}).catch(()=>{});if(mCode)mFetch()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P.id){refreshMe().then(()=>{if(!$('sEndzeit').classList.contains('hide'))renderStart2();if(!$('sBunker').classList.contains('hide'))renderBunker()}).catch(()=>{});if(mCode)mFetch()}});
 // Schnittstelle für Zusatz-Module (spirit.js)
 window.APP={$,esc,api,toast,show,renderStart,wait,get P(){return P}};
 }

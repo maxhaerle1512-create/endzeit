@@ -55,7 +55,7 @@ $('spItems').addEventListener('click',e=>{const b=e.target.closest('button');if(
 document.querySelectorAll('#spTabs .btn,.spnode').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;SFX.tap();renderShop();if(b.classList.contains('spnode'))$('spShop').scrollIntoView({behavior:'smooth',block:'nearest'})}));
 $('spTryX').onclick=()=>stopPreview();$('spTryBuy').onclick=()=>{const id=$('spTryBuy').dataset.id,sec=$('spTryBuy').dataset.sec;stopPreview(true);shop({act:'buy',id,...(sec==='gad'?{expect:L(id)}:{})})};
 $('spBack').onclick=()=>{stopPreview(true);music(prevMus);prevMus=null;stopRoom();renderStart()};
-$('bSpirit').onclick=()=>{SFX.init();home()};
+
 $('spHost').onclick=async()=>{const s=await api('api_sp_create');if(s)enter(s)};
 $('spJoin').onclick=()=>{const c=$('spCode').value.trim().toUpperCase();if(c.length!==5)return toast('Bitte 5-stelligen Code eingeben','#ff4fd8');join(c)};
 

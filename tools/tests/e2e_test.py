@@ -15,7 +15,7 @@ def boot(b, vw, email, name, reg=True):
         pg.click('#authTabs [data-m="reg"]'); pg.fill('#aName', name); pg.fill('#aMail', email); pg.fill('#aPw', 'geheim1234'); pg.click('#aGo')
     else:
         pg.wait_for_selector('#welcome:not(.hide)', timeout=15000); pg.click('#enter')
-    pg.wait_for_selector('#sStart:not(.hide)', timeout=15000); pg.wait_for_timeout(700)
+    pg.wait_for_selector('#sStart:not(.hide)', timeout=15000); pg.click('#mEnd'); pg.wait_for_selector('#sEndzeit:not(.hide)'); pg.wait_for_timeout(700)
     return ctx, pg
 def vote(pg, t, s):
     pg.wait_for_selector('#sPlay:not(.hide)', timeout=15000); pg.wait_for_timeout(300)
@@ -31,7 +31,7 @@ with sync_playwright() as p:
     # Einzelspieler: eine Akte
     A.click('#bSolo'); vote(A, 1, 2); A.wait_for_selector('#bNext2:not(.hide)', timeout=20000); log('Einzelspieler: Akte vom Server ausgewertet')
     A.screenshot(path=SHOTS + 'solo_a.png', full_page=True)
-    A.click('#bQuit'); A.wait_for_selector('#sStart:not(.hide)')
+    A.click('#bQuit'); A.wait_for_selector('#sEndzeit:not(.hide)')
     # Mehrspieler
     A.click('#bHost'); A.wait_for_selector('#sLobby:not(.hide)'); code = A.inner_text('#lcode').strip(); log(f'Raum {code} erstellt')
     B.fill('#jc', code); B.click('#bJoin'); B.wait_for_selector('#sLobby:not(.hide)')

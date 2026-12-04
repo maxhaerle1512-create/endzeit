@@ -407,6 +407,47 @@ body.auge{background:#030806;min-height:100vh;min-height:100dvh}html:has(body.au
 @keyframes ahaI{0%,100%{opacity:0}8%{opacity:1}14%{opacity:.2}20%{opacity:.9}30%{opacity:.4}60%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.ac.aha,.afloat{animation:none}#ahaOv.go i,#ahaOv.go b{animation-duration:1.2s}}
 @media(max-width:520px){.acs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.atop{gap:10px}.aakte{width:78px}}
+/* ---------- Startseite: drei Spielmodi ---------- */
+.mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:6px 0 16px}
+.mtitle{margin:0;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;font-size:clamp(38px,8vw,64px);letter-spacing:.06em;color:var(--haz);text-shadow:0 0 24px rgba(255,176,0,.35)}
+.mhead .acct{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.modes{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mode{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;font:inherit;color:#fff;border:2px solid var(--mc);background:var(--mbg);box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .25s,box-shadow .25s}
+.mode:hover,.mode:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 1px var(--mc),0 0 36px var(--mg),0 14px 40px rgba(0,0,0,.5)}
+.mpic{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000}.mpic img,.mpic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mpic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,var(--mbg))}
+.mtxt{display:grid;gap:6px;padding:14px 16px 50px}.mtxt b{font-size:24px;line-height:1.1;font-weight:800}.mtxt p{margin:0;font-size:14.5px;opacity:.85;line-height:1.4}
+.mkick{font:800 11.5px Barlow,Arial;letter-spacing:.12em;text-transform:uppercase;color:var(--mc)}
+.mstat{font-size:13px;font-weight:700;color:var(--mc)}
+.mgo{position:absolute;right:14px;bottom:12px;padding:6px 14px;border-radius:999px;background:var(--mc);color:#0b0706;font-weight:800;font-size:14px}
+.m-end{--mc:#ffb000;--mg:rgba(255,176,0,.45);--mbg:#140c06}.m-end .mtxt b{font-family:'Black Ops One',Impact,sans-serif;font-weight:400;letter-spacing:.02em}
+.m-sp{--mc:#3ff2e0;--mg:rgba(160,110,255,.55);--mbg:#160b36}.m-sp .mgo{background:linear-gradient(120deg,#3ff2e0,#a06bff,#ff4fd8)}
+.m-au{--mc:#ff2a3d;--mg:rgba(255,42,61,.45);--mbg:#040a07}.m-au .mtxt b{letter-spacing:.08em}.m-au .mgo{color:#fff}
+@media(max-width:900px){.modes{grid-template-columns:minmax(0,1fr)}.mpic{aspect-ratio:16/8}}
+/* ---------- Endzeit-Übersicht ---------- */
+.hubhead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin:4px 0 14px}
+.hubh{margin:18px 0 8px;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;color:var(--haz);letter-spacing:.05em}
+.ezgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch}
+.ezbunker{position:relative;padding:0;border:2px solid var(--haz);border-radius:18px;overflow:hidden;background:#05080e;cursor:pointer;min-height:220px;box-shadow:0 0 30px rgba(255,176,0,.15)}
+.ezbunker img{display:block;width:100%;height:100%;object-fit:cover}
+.ezlbl{position:absolute;left:12px;bottom:12px;padding:8px 10px;border-radius:10px;background:repeating-linear-gradient(45deg,#ffd23f 0 10px,#1a1208 10px 20px)}.ezlbl .hz{background:#120c06;padding:4px 10px;border-radius:6px;color:#ffd23f;font-family:'Black Ops One',Impact,sans-serif;font-size:16px}
+.ezbunker:hover{box-shadow:0 0 40px rgba(255,176,0,.4)}
+.ezplay{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.eztile{display:grid;gap:8px;align-content:start}.eztile b{font-size:20px}.eztile p{margin:0}
+@media(max-width:760px){.ezgrid,.ezplay{grid-template-columns:minmax(0,1fr)}.ezbunker{min-height:0;aspect-ratio:16/10}}
+/* ---------- Shops übersichtlicher ---------- */
+.shfilter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.shfilter .btn{min-height:34px;padding:3px 12px;font-size:13px}.shfilter .btn.on{background:var(--haz);color:#1a1208}
+#shTabs{position:sticky;top:0;z-index:20;padding:8px 0;background:linear-gradient(var(--bg,#0b0706) 70%,transparent)}
+#shTabs .btn{flex:1 1 0;min-height:46px;font-size:16px}#shTabs .btn.on{background:var(--haz);color:#1a1208;border-color:var(--haz)}
+.shcnt{font-size:12px;opacity:.75;margin-left:4px}
+.hubshop h3.shoph{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#spTabs,#auTabs{position:sticky;top:0;z-index:5;padding:6px 0}
+#spTabs .btn,#auTabs .btn{flex:1 1 0}
+#sSpirit .grid2,#sAuge .grid2{grid-template-columns:minmax(0,1fr)}#spShop,#auShop{order:2}
+.spplay{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#shTabs .btn,#spTabs .btn,#auTabs .btn{white-space:nowrap}
+.hubshop h3.shoph{flex-wrap:wrap}
+@media(max-width:520px){.spstage,.austage{min-height:0}#shTabs .btn,#spTabs .btn,#auTabs .btn{font-size:14px;padding:6px 8px}}
 #arena{margin-top:14px}
 .arena{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ab{position:relative;border-radius:14px;overflow:hidden;border:2px solid #3a3a3e;background:#05080e;transition:border-color .3s}
@@ -493,32 +534,36 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 <div id="outOv" class="hide" role="alertdialog" aria-labelledby="outH"><div class="outc"><h2 id="outH">AUSGESCHIEDEN</h2><p id="outT"></p><button class="btn pri" id="outOk">Zuschauen</button></div></div>
 <div class="wrap">
 <section id="sStart" class="hide">
- <div class="hero"><div class="art" id="heroArt"></div>
-  <div class="over"><div class="clock"><span>Doomsday Clock 2026</span><b>85 Sek.</b><span>bis Mitternacht</span></div><h2 id="hello" style="font-size:clamp(24px,4.5vw,40px);color:#fff"></h2>
-   <p>Über 50 Weltuntergänge von TikTok, Reddit und aus der Forschung. Zieh sie in die richtige Stufe, schlag die Experten und halte deinen Bunker am Leben.</p></div></div>
- <div class="startgrid">
-  <div class="panel"><div class="menu">
-   <div class="acct"><span class="sm mut">Angemeldet als <b id="accName"></b></span><button class="btn sm2" id="bName">Name ändern</button><button class="btn sm2" id="bLogout">Abmelden</button></div>
-   <form id="nameF" class="row hide" style="gap:6px;margin:0 0 10px"><input type="text" id="nmNew" maxlength="20" style="flex:1 1 140px" aria-label="Neuer Spielername"><button class="btn sm2">Speichern</button></form><span id="nameRow" class="hide"></span>
-   <button class="btn pri" id="bSolo">Einsatz starten</button>
-   <button class="btn haz" id="bBunker"><span class="hz">Mein Bunker</span></button>
-   <button class="btn shopb" id="bShop">Schwarzmarkt · Shop</button>
-   <button class="btn spb" id="bSpirit">✦ Spirituelles Erwachen <span class="sm" style="opacity:.8">· ab 3 Spielern</span></button>
-   <button class="btn aub" id="bAuge">◉ DAS AUGE · Verschwörungstheorien <span class="sm" style="opacity:.8">· allein oder ab 3</span></button>
-   <div class="stripe"></div>
-      <button class="btn" id="bHost">Mehrspieler-Raum erstellen</button>
-   <div class="row"><input type="text" id="jc" maxlength="5" placeholder="Code" style="flex:1 1 120px;text-transform:uppercase"><button class="btn" id="bJoin">Beitreten</button></div>
-   <p class="sm mut" id="mpStat" style="margin:6px 0 0">Erstelle einen Raum und schick deinen Freunden den Code oder Link. Bis zu 6 Spieler.</p><div id="resume"></div>
-   
-  </div></div>
-  <div class="panel">
-   <div class="stat"><span>Rang</span><b id="sRank"></b></div><div class="rank" style="margin:4px 0 8px"><i id="sRankBar"></i></div>
-   <div class="stat"><span>Bunker-HP</span><b id="sCore"></b></div><div class="stat"><span>Vorräte</span><b id="sVor"></b></div><div class="stat"><span>Ausbau</span><b id="sUp"></b></div>
-   <details><summary>So funktioniert's</summary><div class="legend" id="legend"></div>
-    <p class="sm mut">Zieh jede Akte in eine Stufe und die Sanduhr auf den Zeitpunkt. Liegst du richtig, hält das Schutzschild. Liegst du daneben, schlägt die Katastrophe in deinen Bunker ein: Passende Module fangen Schaden ab, gehen dabei kaputt und können komplett zerstört werden. Fällt der Kern auf 0, bricht der Bunker zusammen.</p>
-    <p class="sm mut">Experten-Werte sind Näherungen aus Bulletin of the Atomic Scientists, Toby Ord („The Precipice"), IPCC, WHO und Faktenchecks. Ab 20 Community-Stimmen zählt die Community mit und kann die Wertung kippen.</p></details>
-  </div>
+ <div class="mhead"><div><h1 class="mtitle">ENDZEIT</h1><p class="mut" style="margin:2px 0 0">Wähle deinen Spielmodus. Jeder Modus hat seine eigene Basis, Währung und seinen eigenen Shop.</p></div>
+  <div class="acct"><span class="sm mut">Angemeldet als <b id="accName"></b></span><button class="btn sm2" id="bName">Name ändern</button><button class="btn sm2" id="bLogout">Abmelden</button></div></div>
+ <form id="nameF" class="row hide" style="gap:6px;margin:0 0 10px"><input type="text" id="nmNew" maxlength="20" style="flex:1 1 140px" aria-label="Neuer Spielername"><button class="btn sm2">Speichern</button></form><span id="nameRow" class="hide"></span>
+ <div class="modes">
+  <button class="mode m-end" id="mEnd"><div class="mpic"><img id="mEndImg" alt=""></div><div class="mtxt"><span class="mkick">☢ Modus 1 · allein oder bis 6</span><b>Endzeit-Einschätzung</b><p>Weltuntergänge einordnen, Experten schlagen, deinen Bunker am Leben halten.</p><span class="mstat" id="mEndSt"></span></div><span class="mgo">Öffnen →</span></button>
+  <button class="mode m-sp" id="mSp"><div class="mpic"><canvas id="mSpCv"></canvas></div><div class="mtxt"><span class="mkick">✦ Modus 2 · ab 3 Spielern</span><b>Spirituelles Erwachen</b><p>Tiefe Fragen, anonyme Antworten, ein Beurteiler wählt. Deine Basis erwacht mit jedem Licht.</p><span class="mstat" id="mSpSt"></span></div><span class="mgo">Öffnen →</span></button>
+  <button class="mode m-au" id="mAu"><div class="mpic"><canvas id="mAuCv"></canvas></div><div class="mtxt"><span class="mkick">◉ Modus 3 · allein oder ab 3</span><b>DAS AUGE</b><p>Verschwörungstheorien von S bis F einordnen und herausfinden, was wirklich dran ist.</p><span class="mstat" id="mAuSt"></span></div><span class="mgo">Öffnen →</span></button>
  </div>
+</section>
+
+<section id="sEndzeit" class="hide">
+ <div class="hubhead"><div><span class="mkick" style="color:var(--haz)">☢ Modus 1</span><h2 id="hello" style="margin:0"></h2></div>
+  <div class="row" style="gap:10px;align-items:center"><span class="vorr">Vorräte <b id="sVor"></b></span><button class="btn" id="ezBack">← Modi</button></div></div>
+ <div class="ezgrid">
+  <button class="ezbunker" id="bBunker" aria-label="Mein Bunker öffnen"><img id="ezImg" alt=""><span class="ezlbl"><span class="hz">Mein Bunker öffnen →</span></span></button>
+  <div class="panel ezstats">
+   <div class="stat"><span>Rang</span><b id="sRank"></b></div><div class="rank" style="margin:4px 0 8px"><i id="sRankBar"></i></div>
+   <div class="stat"><span>Bunker-HP</span><b id="sCore"></b></div><div class="stat"><span>Ausbau</span><b id="sUp"></b></div>
+   <button class="btn shopb" id="bShop" style="width:100%;margin-top:10px">Schwarzmarkt · Shop</button></div>
+ </div>
+ <h3 class="hubh">Spielen</h3>
+ <div class="ezplay">
+  <div class="panel eztile"><b>Allein</b><p class="sm mut">Akten einordnen, Experten schlagen, Vorräte verdienen.</p><button class="btn pri" id="bSolo">Einsatz starten</button></div>
+  <div class="panel eztile"><b>Mehrspieler</b><p class="sm mut" id="mpStat">Basis gegen Basis, bis zu 6 Spieler. Schick den Code oder Link.</p>
+   <button class="btn" id="bHost">Raum erstellen</button>
+   <div class="row"><input type="text" id="jc" maxlength="5" placeholder="Code" style="flex:1 1 100px;text-transform:uppercase"><button class="btn" id="bJoin">Beitreten</button></div><div id="resume"></div></div>
+ </div>
+ <details class="panel" style="margin-top:14px"><summary>So funktioniert's</summary><div class="legend" id="legend"></div>
+  <p class="sm mut">Zieh jede Akte in eine Stufe und die Sanduhr auf den Zeitpunkt. Liegst du richtig, hält das Schutzschild. Liegst du daneben, schlägt die Katastrophe in deinen Bunker ein: Passende Module fangen Schaden ab, gehen dabei kaputt und können komplett zerstört werden. Fällt der Kern auf 0, bricht der Bunker zusammen.</p>
+  <p class="sm mut">Experten-Werte sind Näherungen aus Bulletin of the Atomic Scientists, Toby Ord („The Precipice"), IPCC, WHO und Faktenchecks. Ab 20 Community-Stimmen zählt die Community mit und kann die Wertung kippen.</p></details>
 </section>
 
 <section id="sBunker" class="hide">
@@ -583,12 +628,12 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 
 <section id="sSpirit" class="hide sp">
   <div class="sphead"><div><h2 style="margin:0">✦ Spirituelles Erwachen</h2><span class="sm" style="color:#cbbcff">Eigene Basis, eigenes Licht. Hat nichts mit dem Bunker zu tun.</span></div>
-   <div class="row" style="gap:10px;align-items:center"><span class="splicht" id="spLicht">0 ✦ <small>Licht</small></span><button class="btn" id="spBack">Zurück</button></div></div>
+   <div class="row" style="gap:10px;align-items:center"><span class="splicht" id="spLicht">0 ✦ <small>Licht</small></span><button class="btn" id="spBack">← Modi</button></div></div>
   <div class="spstage" id="spStage"><canvas id="spCv"></canvas>
    <button class="spnode" data-tab="gad" style="left:20%;top:62%">Gadgets</button><button class="spnode" data-tab="mus" style="left:80%;top:58%">Musik</button><button class="spnode" data-tab="fx" style="left:50%;top:86%">Effekte</button></div>
   <div id="spTry" class="hide"><span>Vorschau: <b id="spTryN"></b> · noch <span id="spTryL">12 s</span> · nicht gekauft</span><span class="row" style="gap:6px"><button class="btn spg" id="spTryBuy">Kaufen</button><button class="btn" id="spTryX">Beenden</button></span></div>
   <div class="grid2" style="margin-top:14px">
-   <div class="panel" id="spShop"><div class="sptabs" id="spTabs"><button class="btn on" data-tab="gad">Gadgets</button><button class="btn" data-tab="mus">Musik</button><button class="btn" data-tab="fx">Effekte</button></div><div id="spItems"></div></div>
+   <div class="panel hubshop" id="spShop"><h3 class="shoph">Shop der Basis <span class="sm" style="color:#cbbcff">Alles 12 s vorher ansehen</span></h3><div class="sptabs" id="spTabs"><button class="btn on" data-tab="gad">🔮 Gadgets</button><button class="btn" data-tab="mus">🎵 Musik</button><button class="btn" data-tab="fx">✨ Effekte</button></div><div id="spItems"></div></div>
    <div class="panel"><h3 style="margin-top:0">Spielen</h3>
     <p class="sm" style="color:#cbbcff;margin-top:0">Eine Frage, alle schreiben – bis auf den Beurteiler. Er sieht die Antworten ohne Namen und wählt seine liebste. Der Beurteiler wechselt reihum, jeder ist zweimal dran.</p>
     <button class="btn spg" id="spHost" style="width:100%">Raum erstellen</button>
@@ -609,7 +654,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
   <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="sgLeave">Raum verlassen</button></div></div></section>
 <section id="sAuge" class="hide au">
   <div class="auhead"><div><h2 style="margin:0">◉ DAS AUGE</h2><span class="sm amut">Verschwörungstheorien einordnen. Eigene Kammer, eigene Indizien – hat nichts mit dem Bunker zu tun.</span></div>
-   <div class="row" style="gap:10px;align-items:center"><span class="auind" id="auInd">0 <small>Indizien</small></span><button class="btn" id="auBack">Zurück</button></div></div>
+   <div class="row" style="gap:10px;align-items:center"><span class="auind" id="auInd">0 <small>Indizien</small></span><button class="btn" id="auBack">← Modi</button></div></div>
   <div class="austage" id="auStage"><canvas id="auCv"></canvas>
    <button class="aunode" data-tab="gad" style="left:18%;top:80%">GADGETS</button><button class="aunode" data-tab="mus" style="left:50%;top:90%">MUSIK</button><button class="aunode" data-tab="fx" style="left:82%;top:80%">EFFEKTE</button></div>
   <p class="sm amut" id="auStats" style="margin:8px 2px 0"></p>
@@ -624,7 +669,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
     <div class="row" style="margin-top:8px"><input type="text" id="auCode" maxlength="5" placeholder="Code" style="flex:1 1 120px;text-transform:uppercase"><button class="btn" id="auJoin">Beitreten</button></div>
     <div id="auResume"></div>
     <p class="sm amut">Mehrspieler: Alle ordnen ein und begründen kurz, ein Beurteiler wählt anonym die beste Einordnung. Wer zuerst das Punkteziel erreicht, gewinnt.</p></div>
-   <div class="panel" id="auShop"><div class="autabs" id="auTabs"><button class="btn on" data-tab="gad">Gadgets</button><button class="btn" data-tab="mus">Musik</button><button class="btn" data-tab="fx">Effekte</button></div><div id="auItems"></div></div></div>
+   <div class="panel hubshop" id="auShop"><h3 class="shoph">Shop der Kammer <span class="sm amut">Alles 12 s vorher ansehen</span></h3><div class="autabs" id="auTabs"><button class="btn on" data-tab="gad">📺 Gadgets</button><button class="btn" data-tab="mus">🎵 Musik</button><button class="btn" data-tab="fx">✨ Effekte</button></div><div id="auItems"></div></div></div>
 </section>
 <section id="sASolo" class="hide au"><div style="max-width:760px;margin:0 auto">
   <div class="auhead"><span class="sm amut" id="asHead"></span><span class="auind" id="asScore" style="font-size:18px"></span></div>
@@ -648,8 +693,9 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 <div id="tryBar" class="hide" role="status"><span>Vorschau: <b id="tryName"></b> · noch <span id="tryLeft">12 s</span> · nicht gekauft</span><span class="row" style="gap:6px"><button class="btn pri sm2" id="tryBuy">Kaufen</button><button class="btn sm2" id="tryStop">Beenden</button></span></div>
 <section id="sShop" class="hide">
  <div class="hud"><h2>Schwarzmarkt</h2><div class="row" style="gap:10px"><span class="vorr">Vorräte <b id="shVor">0</b></span><button class="btn" id="shBack">Zurück</button></div></div>
- <p class="sm mut" style="margin:-4px 0 12px">Hier tauschst du Vorräte gegen Musik, Effekte und Ausbauten. Vorräte bekommst du nur für gute Einschätzungen, also wird es dauern.</p>
- <div class="row" id="shTabs" style="gap:8px;margin-bottom:12px"><button class="btn tab" data-cat="sound">Sound</button><button class="btn tab" data-cat="vis">Visuals</button><button class="btn tab" data-cat="bunker">Bunker</button></div>
+ <p class="sm mut" style="margin:-4px 0 6px">Vorräte gegen Musik, Effekte und Ausbauten tauschen. Alles lässt sich vorher 12 s anhören oder anprobieren.</p>
+ <div class="row" id="shTabs" style="gap:8px;margin-bottom:12px"><button class="btn tab" data-cat="sound" data-lbl="🎵 Sound">🎵 Sound</button><button class="btn tab" data-cat="vis" data-lbl="✨ Visuals">✨ Visuals</button><button class="btn tab" data-cat="bunker" data-lbl="🛡 Bunker">🛡 Bunker</button></div>
+ <div class="shfilter" id="shFilter"><button class="btn on" data-f="alle">Alle</button><button class="btn" data-f="kauf">Kann ich kaufen</button><button class="btn" data-f="meins">Gekauft</button></div>
  <div id="shList"></div>
 </section>
 

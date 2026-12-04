@@ -13,10 +13,10 @@ const ISLES={gad:[.2,.64],mus:[.8,.6],fx:[.5,.86]};
 // fester Zufall, damit der Baum bei jedem Bild gleich wächst
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function mount(cv,opt={}){
- const mini=!!opt.mini;let st={lvl:{},fx:{},glow:0},W=0,H=0,dpr=1,raf=0,t0=performance.now(),alive=true,vis=true;
+ const mini=!!opt.mini;let st={lvl:{},fx:{},glow:0},W=0,H=0,dpr=1,raf=0,t0=performance.now(),alive=true,vis=true,drawn=false;
  const sp=[],rain=[],waves=[],burst=[];let lastWave=0,lastBeat=0,flare=0,grow=0,tree=null;
  const ctx=cv.getContext('2d');
- function size(){const r=cv.getBoundingClientRect();dpr=Math.min(mini?1.5:2,devicePixelRatio||1);W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=W*dpr;cv.height=H*dpr;tree=null}
+ function size(){const r=cv.getBoundingClientRect();dpr=Math.min(mini?1.5:2,devicePixelRatio||1);W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=W*dpr;cv.height=H*dpr;tree=null;drawn=false;if(!raf&&alive)raf=requestAnimationFrame(frame)}
  const ro=new ResizeObserver(size);ro.observe(cv);size();
  const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&alive&&!raf)raf=requestAnimationFrame(frame)});io.observe(cv);
  const L=k=>Math.max(0,+(st.lvl||{})[k]||0),F=k=>!!(st.fx||{})[k];
@@ -27,7 +27,7 @@ function mount(cv,opt={}){
   // Wurzeln nach unten
   for(let i=0;i<5+L('knoten')*2;i++){const a=Math.PI/2+(i/(4+L('knoten')*2)-.5)*2.4;br.push({x:0,y:.02,x2:Math.cos(a)*.62,y2:.55+R()*.1,mx:Math.cos(a)*.15,my:.38,d:-1,ph:R()*TAU})}
   return br}
- function frame(now){raf=0;if(!alive||!vis)return;const t=(now-t0)/1000*(RM?.3:1),c=ctx;c.setTransform(dpr,0,0,dpr,0,0);if(!tree)tree=buildTree();
+ function frame(now){raf=0;if(!alive||!vis&&drawn)return;drawn=true;const t=(now-t0)/1000*(RM?.3:1),c=ctx;c.setTransform(dpr,0,0,dpr,0,0);if(!tree)tree=buildTree();
   const breath=.5+.5*Math.sin(t*TAU/5.2),cx=W/2,cy=H*.44,R=Math.min(W,H*1.25),glow=Math.min(1,st.glow||0);
   flare*=.965;grow+=((flare>.05?1:0)-grow)*.04;const sc=1+.025*breath+.06*grow;
   const hue=(t*6+(F('puls')?Math.sin(t*.5)*50:0))%360;
@@ -115,7 +115,7 @@ function mount(cv,opt={}){
   if(F('regenbogen')||L('kosmos')){for(let k=0;k<7;k++){c.strokeStyle=hsl((k*51+t*30)%360,100,62,(.05+.04*breath)*(L('kosmos')?1.4:1));c.lineWidth=R*.018;c.beginPath();c.ellipse(cx,cy,R*(.42+k*.035)*sc,R*(.42+k*.035)*.45*sc,0,0,TAU);c.stroke()}}
   c.restore();
   if(flare>.05){c.fillStyle=`rgba(255,240,200,${flare*.25})`;c.fillRect(0,0,W,H)}
-  raf=requestAnimationFrame(frame)}
+  if(vis)raf=requestAnimationFrame(frame)}
  function island(c,x,y,r,t,big,hue){c.save();const gg=c.createLinearGradient(x,y-r*.3,x,y+r*1.1);gg.addColorStop(0,'#5a3fa8');gg.addColorStop(1,'rgba(30,15,70,0)');c.fillStyle=gg;
   c.beginPath();c.moveTo(x-r,y);c.quadraticCurveTo(x-r*.4,y+r*1.1,x,y+r*1.3);c.quadraticCurveTo(x+r*.4,y+r*1.1,x+r,y);c.fill();
   c.fillStyle='#2a1a5c';c.beginPath();c.ellipse(x,y,r,r*.3,0,0,TAU);c.fill();c.strokeStyle=hsl((hue+180)%360,100,65,.7);c.lineWidth=1.5;c.stroke();

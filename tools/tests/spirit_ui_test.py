@@ -15,12 +15,12 @@ def boot(b, name, w=1100, h=900):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     (ca, A), (cb, B), (cc, C) = boot(b, 'Luna'), boot(b, 'Mika', 390, 844), boot(b, 'Noa')
-    A.click('#bSpirit'); A.wait_for_selector('#sSpirit:not(.hide)'); A.wait_for_timeout(1500)
+    A.click('#mSp'); A.wait_for_selector('#sSpirit:not(.hide)'); A.wait_for_timeout(1500)
     assert A.evaluate("document.body.classList.contains('spirit')"); A.screenshot(path='/tmp/sp_basis_leer.png'); log('spirituelle Basis geöffnet (eigene Welt, Licht 0)')
     A.click('#spHost'); A.wait_for_selector('#sSLobby:not(.hide)'); code = A.inner_text('#slCode').strip()
     assert A.is_disabled('#slStart'); log(f'Raum {code}: mit 1 Spieler nicht startbar')
     for pg in (B, C):
-        pg.click('#bSpirit'); pg.wait_for_selector('#sSpirit:not(.hide)'); pg.fill('#spCode', code); pg.click('#spJoin'); pg.wait_for_selector('#sSLobby:not(.hide)')
+        pg.click('#mSp'); pg.wait_for_selector('#sSpirit:not(.hide)'); pg.fill('#spCode', code); pg.click('#spJoin'); pg.wait_for_selector('#sSLobby:not(.hide)')
     A.wait_for_function("!document.querySelector('#slStart').disabled", timeout=8000); A.wait_for_timeout(800); A.screenshot(path='/tmp/sp_lobby.png'); log('3 Spieler in der Lobby, Start frei, Basen aller Spieler sichtbar')
     # Wackel-Test: auf dem Handy nach unten scrollen, 6 s warten (3 Aktualisierungen) – die Position darf sich nicht ändern
     B.evaluate("window.__jumps=0;window.__so=window.scrollTo;window.scrollTo=(...a)=>{window.__jumps++;window.__so(...a)};new MutationObserver(m=>m.forEach(x=>{if(x.target.classList.contains('enter'))window.__jumps++})).observe(document.getElementById('sSLobby'),{attributes:true,attributeFilter:['class']})")
@@ -55,7 +55,7 @@ with sync_playwright() as p:
     A.click('#sgHome'); A.wait_for_selector('#sSpirit:not(.hide)'); A.wait_for_timeout(500)
     licht = int(A.inner_text('#spLicht').split()[0].replace('.', '')); assert licht > 0; log(f'Licht im Profil: {licht}')
     # Shop: ersten Ring, Musik, Effekt kaufen (Licht für den Test aufgestockt)
-    sql("update s_profile sp set licht = 60000 from players p where p.id=sp.user_id and p.name='Luna'"); A.click('#spBack'); A.click('#bSpirit'); A.wait_for_timeout(800)
+    sql("update s_profile sp set licht = 60000 from players p where p.id=sp.user_id and p.name='Luna'"); A.click('#spBack'); A.click('#mSp'); A.wait_for_timeout(800)
     for t, ids in (('gad', ['ring', 'ring', 'ring', 'ring', 'ring', 'insel', 'insel', 'insel', 'waechter', 'waechter', 'knoten']), ('mus', ['sp_medi']), ('fx', ['aura', 'sporen', 'herz', 'mandala'])):
         A.click(f'#spTabs [data-tab="{t}"]')
         for i in ids: A.locator(f'#spItems [data-buy="{i}"]').click(); A.wait_for_timeout(350)

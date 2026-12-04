@@ -9,10 +9,10 @@ const RED='#ff2a3d',GRN='#3dff8a';
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 const HEAD=['GEHEIM','AKTE X-17','VERTUSCHT?','ZEUGE SPRICHT','WER WUSSTE ES?','STRENG VERTRAULICH','FREIGEGEBEN 1997','BEWEIS?','ZUFALL?','SIE WISSEN ES'];
 function mount(cv,opt={}){
- const mini=!!opt.mini;let st={lvl:{},fx:{},glow:0},W=0,H=0,dpr=1,raf=0,t0=performance.now(),alive=true,vis=true,aha=0,lay=null;
+ const mini=!!opt.mini;let st={lvl:{},fx:{},glow:0},W=0,H=0,dpr=1,raf=0,t0=performance.now(),alive=true,vis=true,aha=0,lay=null,drawn=false;
  const ctx=cv.getContext('2d'),dust=[];
  const L=k=>Math.max(0,+(st.lvl||{})[k]||0),F=k=>!!(st.fx||{})[k];
- function size(){const r=cv.getBoundingClientRect();dpr=Math.min(mini?1.5:2,devicePixelRatio||1);W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=W*dpr;cv.height=H*dpr;lay=null}
+ function size(){const r=cv.getBoundingClientRect();dpr=Math.min(mini?1.5:2,devicePixelRatio||1);W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=W*dpr;cv.height=H*dpr;lay=null;drawn=false;if(!raf&&alive)raf=requestAnimationFrame(frame)}
  const ro=new ResizeObserver(size);ro.observe(cv);size();
  const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&alive&&!raf)raf=requestAnimationFrame(frame)});io.observe(cv);
  // Aufbau der Kammer (fest pro Ausbaustand, damit nichts springt)
@@ -45,7 +45,7 @@ function mount(cv,opt={}){
   if(F('rauschen')&&!mini)for(let i=0;i<w*h/90;i++){c.fillStyle=`rgba(200,255,220,${Math.random()*.25})`;c.fillRect(x+Math.random()*w,y+Math.random()*h,1.5,1.5)}
   c.fillStyle='rgba(0,0,0,.18)';for(let yy=y;yy<y+h;yy+=3)c.fillRect(x,yy,w,1);c.restore();
   if((t*1.5+m.ph)%2<1){c.fillStyle=RED;c.beginPath();c.arc(x+w-6,y+6,2.4,0,TAU);c.fill()}}
- function frame(now){raf=0;if(!alive||!vis)return;const t=(now-t0)/1000*(RM?.35:1),c=ctx;c.setTransform(dpr,0,0,dpr,0,0);if(!lay)lay=layout();const o=lay;
+ function frame(now){raf=0;if(!alive||!vis&&drawn)return;drawn=true;const t=(now-t0)/1000*(RM?.35:1),c=ctx;c.setTransform(dpr,0,0,dpr,0,0);if(!lay)lay=layout();const o=lay;
   aha*=.965;const glow=Math.min(1,st.glow||0),en=L('enthuellung')>0,all=L('allsehend')>0,neon=.35+.3*glow+.5*aha;
   c.save();
   if(F('zoom')&&!RM){const z=1+.04*(.5+.5*Math.sin(t*TAU/14)),fx=W*(.5+.08*Math.sin(t*.2)),fy=H*.4;c.translate(fx,fy);c.scale(z,z);c.translate(-fx,-fy)}
@@ -107,7 +107,7 @@ function mount(cv,opt={}){
    c.fillText('AHA!',W/2,H*.5-(1-aha)*H*.1);c.restore()}}
   // Vignette
   const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.65)');c.fillStyle=v;c.fillRect(0,0,W,H);
-  raf=requestAnimationFrame(frame)}
+  if(vis)raf=requestAnimationFrame(frame)}
  raf=requestAnimationFrame(frame);
  return{set(s){const k=JSON.stringify(s.lvl||{});if(k!==JSON.stringify(st.lvl||{}))lay=null;st={...st,...s}},aha(){aha=1;if(!raf&&alive&&vis)raf=requestAnimationFrame(frame)},
   destroy(){alive=false;cancelAnimationFrame(raf);ro.disconnect();io.disconnect()}}}

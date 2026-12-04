@@ -14,7 +14,7 @@ def boot(b, name, w=1100, h=900):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     (ca, A), (cb, B), (cc, C) = boot(b, 'Ida'), boot(b, 'Jon', 390, 844), boot(b, 'Kim')
-    A.click('#bAuge'); A.wait_for_selector('#sAuge:not(.hide)'); A.wait_for_timeout(1500)
+    A.click('#mAu'); A.wait_for_selector('#sAuge:not(.hide)'); A.wait_for_timeout(1500)
     assert A.evaluate("document.body.classList.contains('auge')"); A.screenshot(path='/tmp/au_kammer_leer.png'); log('Kammer „Das Auge“ geöffnet (eigene Welt)')
     # ---------- Einzelspieler ----------
     A.click('#auSolo'); A.wait_for_selector('#sASolo:not(.hide) .atb'); A.wait_for_timeout(300)
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     A.wait_for_selector('#asAgain'); A.screenshot(path='/tmp/au_solo_ende.png'); log('Einzelspiel-Auswertung nach 10 Akten')
     A.click('#asHome'); A.wait_for_selector('#sAuge:not(.hide)'); ind = int(A.inner_text('#auInd').split()[0].replace('.', '')); assert ind > 0; log(f'{ind} Indizien gutgeschrieben')
     # ---------- Shop ----------
-    sql("update c_profile c set indizien = 200000 from players p where p.id=c.user_id and p.name='Ida'"); A.click('#auBack'); A.click('#bAuge'); A.wait_for_timeout(800)
+    sql("update c_profile c set indizien = 200000 from players p where p.id=c.user_id and p.name='Ida'"); A.click('#auBack'); A.click('#mAu'); A.wait_for_timeout(800)
     A.click('#auTabs [data-tab="gad"]'); A.locator('[data-pv="gad"][data-id="allsehend"]').click(); A.wait_for_timeout(1500)
     assert not A.locator('#auTry').is_hidden(); A.screenshot(path='/tmp/au_vorschau_auge.png'); log('Vorschau „Allsehendes Auge“ ohne Kauf'); A.click('#auTryX')
     plan = (('gad', ['monitor'] * 5 + ['faden'] * 3 + ['pinnwand'] * 3 + ['akten'] * 3 + ['kamera'] * 2 + ['enthuellung', 'allsehend']), ('mus', ['c_paranoia']), ('fx', ['leucht', 'flackern', 'lupe']))
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     # ---------- Mehrspieler ----------
     A.click('#auHost'); A.wait_for_selector('#sALobby:not(.hide)'); code = A.inner_text('#alCode').strip()
     for pg in (B, C):
-        pg.click('#bAuge'); pg.wait_for_selector('#sAuge:not(.hide)'); pg.fill('#auCode', code); pg.click('#auJoin'); pg.wait_for_selector('#sALobby:not(.hide)')
+        pg.click('#mAu'); pg.wait_for_selector('#sAuge:not(.hide)'); pg.fill('#auCode', code); pg.click('#auJoin'); pg.wait_for_selector('#sALobby:not(.hide)')
     A.wait_for_function("!document.querySelector('#alStart').disabled", timeout=8000); A.click('#alTarget [data-t="2"]'); A.wait_for_timeout(600); A.screenshot(path='/tmp/au_lobby.png'); log('Lobby mit 3 Kammern, Ziel 2 Punkte')
     B.evaluate("window.__jumps=0;window.__so=window.scrollTo;window.__st=[];window.scrollTo=(...a)=>{window.__jumps++;window.__st.push(new Error().stack);window.__so(...a)};0"); B.wait_for_timeout(4500); assert B.evaluate('window.__jumps') == 0, B.evaluate('window.__st.slice(0,2)'); log('kein Springen in der Lobby')
     A.click('#alStart')

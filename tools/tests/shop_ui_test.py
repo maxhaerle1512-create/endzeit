@@ -13,7 +13,7 @@ with sync_playwright() as p:
     name = 'Shopper' + uuid.uuid4().hex[:4]
     pg.goto(URL); pg.wait_for_timeout(400); pg.click('#intro'); pg.wait_for_timeout(200); pg.click('#skip')
     pg.wait_for_selector('#authbox:not(.hide)'); pg.click('#authTabs [data-m="reg"]'); pg.fill('#aName', name); pg.fill('#aMail', f'{name.lower()}@t.de'); pg.fill('#aPw', 'geheim1234'); pg.click('#aGo')
-    pg.wait_for_selector('#sStart:not(.hide)')
+    pg.wait_for_selector('#sStart:not(.hide)'); pg.click('#mEnd'); pg.wait_for_selector('#sEndzeit:not(.hide)')
     sql(f"update players set vor = 25000, bk = jsonb_set(bk,'{{lv}}','{{\"gen\":5,\"cmd\":5,\"lager\":5,\"werk\":5}}') where name='{name}'")
     pg.click('#bShop'); pg.wait_for_selector('#sShop:not(.hide)'); pg.wait_for_timeout(1200)
     pg.click('#shTabs [data-cat="vis"]'); pg.wait_for_timeout(300)
@@ -28,15 +28,15 @@ with sync_playwright() as p:
     pg.locator('#tryBuy').click(); pg.wait_for_timeout(1200); vor = int(sql(f"select vor from players where name='{name}'")); assert vor == 0, vor; log('Luxus-Statue aus der Vorschau gekauft (25.000 Vorräte)')
     pg.click('#shTabs [data-cat="sound"]'); pg.wait_for_timeout(300); pg.locator('[data-prev="m_symph"]').click(); pg.wait_for_timeout(500)
     assert pg.evaluate("SFX.track") == 'symph'; pg.click('#tryStop'); pg.wait_for_timeout(200); assert pg.evaluate("SFX.track") != 'symph'; log('Symphonie probegehört, danach wieder eigene Musik')
-    pg.click('#shBack'); pg.wait_for_selector('#sStart:not(.hide)'); pg.click('#bBunker'); pg.wait_for_selector('#sBunker:not(.hide)'); pg.wait_for_timeout(800)
+    pg.click('#shBack'); pg.wait_for_selector('#sEndzeit:not(.hide)'); pg.click('#bBunker'); pg.wait_for_selector('#sBunker:not(.hide)'); pg.wait_for_timeout(800)
     pg.locator('#bkNav [data-v="gad"]').click() if pg.locator('#bkNav [data-v="gad"]').count() else None; pg.wait_for_timeout(400)
     if pg.locator('[data-gview]').count():
         pg.locator('[data-gview="tesla"]').click(); pg.wait_for_selector('#tryBox:not(.hide)'); pg.wait_for_timeout(1500); pg.locator('#tryBox').screenshot(path='/tmp/shop_gadget_tesla.png'); pg.click('#tryStop'); log('Gadget (Tesla-Turm) am eigenen Bunker angesehen')
     # Spiritueller Shop
     pg.click('#bkBack') if pg.locator('#bkBack').count() else pg.evaluate("APP.renderStart()")
-    pg.wait_for_timeout(500); pg.evaluate("APP.renderStart()"); pg.click('#bSpirit'); pg.wait_for_selector('#sSpirit:not(.hide)'); pg.wait_for_timeout(800)
+    pg.wait_for_timeout(500); pg.evaluate("APP.renderStart()"); pg.click('#mSp'); pg.wait_for_selector('#sSpirit:not(.hide)'); pg.wait_for_timeout(800)
     sql(f"update s_profile sp set licht = 160000, lvl='{{\"ring\":5,\"insel\":3,\"waechter\":2,\"kugel\":1,\"portal\":2}}' from players p where p.id=sp.user_id and p.name='{name}'")
-    pg.click('#spBack'); pg.click('#bSpirit'); pg.wait_for_timeout(1000)
+    pg.click('#spBack'); pg.click('#mSp'); pg.wait_for_timeout(1000)
     pg.locator('#spItems [data-pv="gad"][data-id="kosmos"]').click(); pg.wait_for_timeout(2200); pg.locator('#spStage').screenshot(path='/tmp/shop_sp_vorschau_kosmos.png')
     assert pg.is_visible('#spTry'); log('Kosmisches Bewusstsein (Luxus) in der Vorschau')
     pg.click('#spTryX'); pg.click('#spTabs [data-tab="fx"]'); pg.locator('#spItems [data-pv="fx"][data-id="kaleido"]').click(); pg.wait_for_timeout(1500); pg.locator('#spStage').screenshot(path='/tmp/shop_sp_vorschau_kaleido.png'); pg.click('#spTryX'); log('Kaleidoskop-Effekt in der Vorschau')
