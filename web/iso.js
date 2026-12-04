@@ -32,11 +32,21 @@ function order(L){const n=L.length,dep=Array.from({length:n},()=>[]),ov=(a0,a1,b
   if(r<0)dep[j].push(i);else if(r>0)dep[i].push(j)}}
  const out=[],st=new Uint8Array(n);const vis=i=>{if(st[i])return;st[i]=1;for(const d of dep[i])vis(d);out.push(L[i])};for(let i=0;i<n;i++)vis(i);return out}
 
+/* ---------- Zustand von Gegenständen (Server liefert ihp 0–100) ---------- */
+const IST=h=>h==null?0:h<=0?3:h<40?2:h<80?1:0;
+function istate(st){const ih=st.ihp||{},o={};for(const k in ih)o[k]=IST(+ih[k]);return o}
+// Schadensdarstellung an der Position eines Gegenstands: 1 Rauch+Funken, 2 Feuer, 3 Wrack
+function itemFx(s,IS,own,pos){for(const k in pos){const st=IS[k]||0,p=pos[k];if(!st||!own[k]||!p)continue;const[x,y,z]=p;
+ if(st===3){s.box(x-.32,y-.26,z,.64,.52,.16,'#2a2420',{top:'#1a1612'});s.box(x-.1,y-.2,z+.16,.5,.12,.08,'#3a322a');s.box(x-.3,y+.05,z+.16,.12,.35,.1,'#4a3e34');s.emit(x,y,z+.3,'smoke',2.2);s.glow(x,y,z+.2,.5,'#ff3b1a',.35,{bl:1.3})}
+ else if(st===2){s.emit(x,y,z+.4,'fire',3);s.emit(x,y,z+.5,'smoke',2);s.emit(x,y,z+.3,'spark',2.5);s.glow(x,y,z+.4,.6,'#ff3b1a',.5,{bl:.6})}
+ else{s.emit(x,y,z+.4,'smoke',1);s.emit(x,y,z+.3,'spark',1.2);s.glow(x,y,z+.35,.35,'#ffb030',.35,{fl:1})}}}
 /* ---------- Szene: Außenansicht ---------- */
 function lvOf(st){const l=st.lv||{};return{gen:l.gen||1,cmd:l.cmd||1,lager:l.lager||1,werk:l.werk||1}}
-function buildOut(st){const s=mk(),w=WORLD[st.world]||WORLD.wald,R=rng(1337),lv=lvOf(st),g=st.gad||{},dk=st.deko||{};
+function buildOut(st){const s=mk(),w=WORLD[st.world]||WORLD.wald,R=rng(1337),lv=lvOf(st),gAll=st.gad||{},IS=istate(st),g=Object.fromEntries(Object.entries(gAll).filter(([k])=>IS[k]!==3)),dk0=st.deko||{};
  const T=lv.gen+lv.cmd+lv.lager+lv.werk,hpf=st.dead?0:Math.max(0,Math.min(1,st.hpf??1)),dm=st.dead?4:hpf>.75?0:hpf>.5?1:hpf>.25?2:3;
  const hs=2.5+(T-4)*.09,HH=st.dead?.75:1.7,F=hs+5.4,con=dm>=2?'#4a4e58':'#565c6a',dark='#2e323a';
+ // zerstörte Deko fehlt, der Hund geht bei schweren Schäden in Deckung
+ const dk={...dk0,lichter:dk0.lichter&&IS.lichter!==3,flagge:dk0.flagge&&IS.flagge!==3,hund:dk0.hund&&dm<2};
  const anchors={roof:[0,0,HH],door:[0,hs,0],gen:[hs+1.2,0,1.2],cmd:[-hs+1.3,-hs+1.3,HH+1.4],lager:[-hs-2,hs+2,.6],werk:[1.5,-hs-2.4,1.2]};
  // Boden
  s.flat((c,P,k)=>{const q=[P(-14,-14),P(14,-14),P(14,14),P(-14,14)],gr=c.createLinearGradient(q[0][0],q[0][1],q[2][0],q[2][1]);gr.addColorStop(0,sh(w.g,-.25));gr.addColorStop(.55,w.g);gr.addColorStop(1,sh(w.g2,-.1));
@@ -133,12 +143,14 @@ function buildOut(st){const s=mk(),w=WORLD[st.world]||WORLD.wald,R=rng(1337),lv=
  if(!st.dead){const n=2+(dk.crew?3:0);for(let i=0;i<n;i++){const paths=[[[1.4,hs+.8],[1.4,F-1],[-3,F-1.2],[-3,hs+1.2]],[[hs+.8,hs+.6],[F-1.4,hs+.6],[F-1.4,-2]],[[-hs-.6,hs+3],[-hs-.6,-hs-.8],[1,-hs-.8]],[[0,F-.8],[0,12]],[[-F+1.2,-F+1.6],[F-1.6,-F+1.6]]];s.anim({t:'walker',path:paths[i%paths.length],sp:.5+i*.07,col:['#ff7a1a','#ffd23f','#5fe0ff','#e8e8e8','#7bd88f'][i%5],ph:i*1.7})}
   if(dk.hund)s.anim({t:'dog',path:[[1.6,hs+1],[F-1.5,hs+1],[F-1.5,F-1.5],[1.6,F-1.5]],sp:.9});
   if(g.schild)s.anim({t:'dome',r:hs+2.4,h:hs+1.6})}
+ if(!st.dead)itemFx(s,IS,{...gAll,lichter:dk0.lichter,flagge:dk0.flagge},{abc:[.2,-hs+.6,HH+.5],tesla:[hs-.6,hs-.6,HH+.8],akku:[hs+.4,2.25,.6],notstrom:[hs+(1.6+lv.gen*.35)+.85,-.8,.5],wasser:[-hs-3.6,hs+2.6,2.4],
+   funk:[-hs-.9,-hs-.9,.4],sensor:[F-.4,0,1.5],blei:[-hs+.3,hs,.6],faraday:[hs-.2,-hs+.3,.8],schild:[0,0,HH+.6],repbot:[hs+1,hs+1.5,0],lichter:[-F+.6,.4,.3],flagge:anchors.cmd});
  return{s,anchors,hit:[[-hs,-hs,0],[hs+2,-hs,0],[hs+2,hs,0],[-hs,hs,0]],hitZ:HH,bounds:[-9.6,9.6,-9.6,9.6,0,4.6],w,dm}}
 
 /* ---------- Szene: Schnittansicht ---------- */
 const RN={gen:'Generatorraum',cmd:'Kommandozentrale',lager:'Vorratslager',werk:'Werkstatt'};
 function roomGeo(st){const lv=lvOf(st),sz=id=>4.3+lv[id]*.42,gp=1.3,g=gp/2;return{gen:[-sz('gen')-g,-sz('gen')-g,sz('gen')],cmd:[g,-sz('cmd')-g,sz('cmd')],lager:[-sz('lager')-g,g,sz('lager')],werk:[g,g,sz('werk')]}}
-function buildIn(st){const s=mk(),lv=lvOf(st),geo=roomGeo(st),g=st.gad||{},R=rng(4242),rf=st.rfr||{},WH=2.3;const mn=Math.min(geo.gen[0],geo.lager[0])-.6,mny=Math.min(geo.gen[1],geo.cmd[1])-.6,mxx=Math.max(geo.cmd[0]+geo.cmd[2],geo.werk[0]+geo.werk[2])+.6,mxy=Math.max(geo.lager[1]+geo.lager[2],geo.werk[1]+geo.werk[2])+.6;
+function buildIn(st){const s=mk(),lv=lvOf(st),geo=roomGeo(st),gAll=st.gad||{},IS=istate(st),g=Object.fromEntries(Object.entries(gAll).filter(([k])=>IS[k]!==3)),R=rng(4242),rf=st.rfr||{},WH=2.3;const mn=Math.min(geo.gen[0],geo.lager[0])-.6,mny=Math.min(geo.gen[1],geo.cmd[1])-.6,mxx=Math.max(geo.cmd[0]+geo.cmd[2],geo.werk[0]+geo.werk[2])+.6,mxy=Math.max(geo.lager[1]+geo.lager[2],geo.werk[1]+geo.werk[2])+.6;
  const labels=[],hits={},anchors={};
  s.flat((c,P,k)=>{// Erdreich unter der Schnittkante
   const q=[P(mn,mxy,-.6),P(mxx,mxy,-.6),P(mxx,mxy,-2.6),P(mn,mxy,-2.6)],q2=[P(mxx,mny,-.6),P(mxx,mxy,-.6),P(mxx,mxy,-2.6),P(mxx,mny,-2.6)];
@@ -198,6 +210,8 @@ function buildIn(st){const s=mk(),lv=lvOf(st),geo=roomGeo(st),g=st.gad||{},R=rng
  // Leute + Bot
  const cw=st.deko&&st.deko.crew?7:4;for(let i=0;i<cw;i++){const paths=[[[mn+1,0],[mxx-1,0]],[[0,mny+1],[0,mxy-1]],[[geo.gen[0]+1,geo.gen[1]+geo.gen[2]*.85],[geo.gen[0]+geo.gen[2]-.6,geo.gen[1]+geo.gen[2]*.85]],[[geo.werk[0]+.6,geo.werk[1]+geo.werk[2]*.6],[geo.werk[0]+geo.werk[2]*.6,geo.werk[1]+geo.werk[2]*.6]],[[geo.cmd[0]+.6,geo.cmd[1]+geo.cmd[2]*.88],[geo.cmd[0]+geo.cmd[2]-.6,geo.cmd[1]+geo.cmd[2]*.88]],[[geo.lager[0]+geo.lager[2]*.9,geo.lager[1]+.6],[geo.lager[0]+geo.lager[2]*.9,geo.lager[1]+geo.lager[2]-.6]],[[mn+1.5,.25],[-1,.25]]];
   s.anim({t:'walker',path:paths[i%paths.length],sp:.35+i*.05,col:['#ff7a1a','#ffd23f','#5fe0ff','#e8e8e8','#7bd88f','#f78fb3','#c77dff'][i%7],ph:i*2.1})}
+ {const at=(id,u,v)=>{const[x0,y0,Z]=geo[id];return[x0+u*Z,y0+v*Z,.6]};
+   itemFx(s,IS,gAll,{akku:at('gen',.15,.86),notstrom:at('gen',.83,.5),sensor:at('cmd',.52,.92),funk:at('cmd',.64,.92),faraday:at('cmd',.76,.92),abc:at('lager',.87,.27),wasser:at('lager',.87,.52),tesla:at('werk',.16,.86),repbot:[.1,.1,.2]})}
  if(g.repbot)s.anim({t:'rover',path:[[mn+.8,.1],[mxx-.8,.1],[.1,.1],[.1,mxy-.8],[.1,mny+.8],[.1,.1],[mn+.8,.1]]});
  if(st.deko&&st.deko.hund)s.anim({t:'dog',path:[[.2,mny+1],[.2,mxy-1]],sp:.7});
  return{s,labels,hits,anchors,bounds:[mn-.2,mxx+.2,mny-.2,mxy+.2,-2.6,3.4]}}
@@ -329,4 +343,4 @@ function mount(cv,opt={}){const ctx=cv.getContext('2d');let W=1,H=1,dpr=1,k=20,o
   snapshot(){if(dirty)rebuild();const o=document.createElement('canvas');o.width=cache.width;o.height=cache.height;const c=o.getContext('2d');c.drawImage(cache,0,0);c.setTransform(dpr,0,0,dpr,0,0);useT(sc);c.globalCompositeOperation='lighter';for(const gl of sc.s.G)glowAt(c,P(...gl.p),gl.r*k,gl.c,gl.a);c.globalCompositeOperation='source-over';for(const a of sc.s.A)if(a.t!=='alarm')drawAnim(c,a,P,k,1.3,[]);return o.toDataURL('image/jpeg',.85)}};
  all.add(api);if(!opt.still)requestAnimationFrame(frame);return api}
 function thumb(st,view,w,h,focus){const cv=document.createElement('canvas');cv.style.cssText=`position:fixed;left:-9999px;top:0;width:${w}px;height:${h}px`;document.body.appendChild(cv);const a=mount(cv,{state:st,view,still:true,focus});const u=a.snapshot();a.stop();cv.remove();return u}
-return{mount,thumb,RN,WORLD}})();
+return{mount,thumb,RN,WORLD,istage:IST}})();

@@ -37,11 +37,30 @@ Der Browser darf Tabellen nur **lesen** (und nur die eigenen bzw. die seiner Rä
 ## Mehrspieler-Ablauf
 
 1. `api_room_create` legt einen Raum mit Code an, `api_room_join` lässt andere beitreten. In eine laufende Partie kommen nur Mitglieder zurück.
-2. `api_room_start` (nur Spielleiter) mischt 10 Akten.
+2. `api_room_start` (nur Spielleiter) mischt alle Akten. Ist der Stapel durch, hängt `api_room_next` einen neuen an; die zuletzt gespielten 20 Akten kommen darin ans Ende.
 3. `api_room_vote`: Sobald alle aktiven **und online** Spieler abgestimmt haben, deckt der Server **in derselben Transaktion** auf. Er berechnet Punkte, Schaden (inklusive Schild und Tesla-Turm des jeweiligen Bunkers) und wer ausscheidet. Danach steht das Ergebnis für alle gleich in `rooms.reveal`.
 4. `api_room_next` geht weiter oder beendet die Partie. Dann landen Belohnungen und Strafen genau einmal in den echten Bunkern.
 5. Online-Status: Der Browser meldet sich alle 10 s (`api_room_heartbeat`). Wer 40 s nichts sendet, gilt als offline und hält die Runde nicht mehr auf. Ist der Spielleiter 45 s weg, dürfen andere weiterschalten.
 6. Synchronisierung: Supabase Realtime meldet Änderungen sofort. Zusätzlich fragt jeder Browser regelmäßig den Zustand ab, falls Echtzeit-Nachrichten verloren gehen.
+
+## Schadenssystem (seit Migration 4)
+
+Zentrale Tabellen-Funktionen, an denen man erweitert:
+
+| Funktion | Inhalt |
+|---|---|
+| `g_items()` | zerstörbare Gegenstände mit Eigenschaften (`elektro`, `vernetzt`, `fragil`, `tank` …) und Reparaturpreis |
+| `g_hazards()` | 13 Gefahrenarten mit Anfälligkeit je Eigenschaft |
+| `card_hz(id, ty)` | Gefahrenart einer Akte; neue Akten erben die ihrer Kategorie |
+| `g_mp()` | Mehrspieler-Regeln: Endzeit-Druck, Bonus, Schutz-Obergrenze, Rotation |
+
+Ablauf eines Treffers (`bk_hit2` im Einzelspieler, `mp_hit` im Match):
+1. Gesamtschaden = Grundschaden × (1 − Schutz der passenden Gadgets) × (1 − Schild). Tesla-Turm kann alles abfangen.
+2. Ein bis zwei Räume verlieren Raum-HP.
+3. Ein bis zwei Gegenstände werden per gewichtetem Zufall nach Anfälligkeit ausgewählt und verlieren Zustand (eigener Topf, wird **nicht** zusätzlich von den Bunker-HP abgezogen). Der Faraday-Käfig schirmt Elektronik gegen Strom, Cyber und KI zusätzlich ab.
+4. Wirkung: Gadget-Stufe × Zustandsfaktor (1 / 0,6 / 0,3 / 0). Gekaufte Stufe bleibt immer erhalten.
+
+Im Mehrspieler hat jede Basis einen Match-Bunker (`room_players.mbk`), eine Kopie zum Start. Am Ende gehen Gegenstandsschäden in den echten Bunker über: Verlierer voll, alle anderen zur Hälfte.
 
 ## Sicherheit
 

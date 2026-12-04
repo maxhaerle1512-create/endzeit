@@ -70,7 +70,7 @@ check(err(call, A, 'api_room_start', {'code': code}) is not None, 'Start braucht
 check(err(call, B, 'api_room_state', {'code': code}) is not None, 'Nicht-Mitglied sieht den Raum nicht')
 call(B, 'api_room_join', {'code': code.lower()}); call(C, 'api_room_join', {'code': code})
 check(err(call, B, 'api_room_start', {'code': code}) is not None, 'nur der Spielleiter startet')
-rs = call(A, 'api_room_start', {'code': code}); check(rs['status'] == 'playing' and len(rs['deck']) == 10, 'Partie gestartet')
+rs = call(A, 'api_room_start', {'code': code}); check(rs['status'] == 'playing' and len(rs['deck']) == 1, 'Partie gestartet (künftige Akten bleiben verborgen)')
 D = user('d@t'); check('läuft' in (err(call, D, 'api_room_join', {'code': code}) or ''), 'laufende Partie: Fremde kommen nicht rein')
 mp = {A: (0, 0), B: (5, 6), C: (2, 3)}
 def vote(u, i): return call(u, 'api_room_vote', {'code': code, 'idx': i, 't': mp[u][0], 's': mp[u][1]})
@@ -89,7 +89,7 @@ while True:
         hp_a = {p['id']: p['hp'] for p in st['players']}
         check(hp_a == hp_b, 'beide Spieler sehen dieselben HP') if rnd == 0 else None
     st = call(A, 'api_room_next', {'code': code, 'idx': i}); call(A, 'api_room_next', {'code': code, 'idx': i}); rnd += 1
-    if rnd > 12: break
+    if rnd > 200: break
 fin = call(B, 'api_room_state', {'code': code})
 check(fin['status'] == 'ended' and fin['final']['standings'], 'Partie beendet, Endstand für alle gleich gespeichert')
 outs = [p for p in fin['players'] if p['out']]

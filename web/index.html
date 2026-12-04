@@ -268,6 +268,17 @@ body.glitching .wrap,body.glitching main,body.glitching section:not(.hide){anima
 /* Isometrischer Bunker */
 .isoc{display:block;width:100%;aspect-ratio:16/10;border-radius:14px;background:#05080e}
 .bfx{position:absolute;left:0;top:0;pointer-events:none}
+#arena{margin-top:14px}
+.arena{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ab{position:relative;border-radius:14px;overflow:hidden;border:2px solid #3a3a3e;background:#05080e;transition:border-color .3s}
+.ab.att{border-color:#ffb030}.ab.tgt{border-color:var(--red)}.ab .isoc{aspect-ratio:4/3;border-radius:0}
+.abl{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12.5px;display:grid;gap:3px;pointer-events:none}
+.abl b{font-size:13.5px}.abl .vsm{width:100%;flex:none}.abt{position:absolute;left:8px;top:6px;font:800 11px Barlow,Arial;letter-spacing:.06em;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.7);pointer-events:none}
+.afx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.ilist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ilist span{font-size:12px;padding:2px 8px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.istb{font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:6px}
+.irow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+@media(max-width:600px){.arena{gap:6px}.abl{font-size:11px}}
 #camBox canvas{position:static}#camBox canvas.bfx{position:absolute}
 .bkhead{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,rgba(30,36,48,.95),rgba(14,16,22,.95));border:1px solid rgba(120,180,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .bklv{display:flex;gap:12px;align-items:center}.bkbadge svg{width:44px;height:50px;filter:drop-shadow(0 0 10px rgba(255,176,0,.5))}
@@ -414,6 +425,9 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
    <div id="tl"><p class="step"><i>2</i>Wann wird es realistisch?</p><div id="hgTray"></div><div id="stops"></div></div>
    <div class="row" style="margin-top:14px"><button class="btn pri" id="bLock" disabled>Einordnung bestätigen</button><button class="btn hide" id="bReveal">Jetzt aufdecken</button></div>
    <p class="mut sm" id="wait"></p>
+   <div class="panel hide" id="arena"><div class="camhead"><h3 id="arT">Basis gegen Basis</h3><span class="rec" id="arR">RUNDE 1</span></div>
+    <div class="arena" id="arBox"><div class="ab" id="abL"><canvas class="isoc"></canvas><span class="abt" id="abLt">DU</span><div class="abl" id="abLi"></div></div><div class="ab" id="abR"><canvas class="isoc"></canvas><span class="abt" id="abRt">GEGNER</span><div class="abl" id="abRi"></div></div><canvas class="afx" id="arFx"></canvas></div>
+    <div class="hit" id="arHit"></div></div>
    <div class="res hide" id="res"><div class="row"><div class="pts" id="pts"></div><div class="brk" id="brk"></div></div></div>
    <div class="panel hide" id="cam"><div class="camhead"><h3 id="camT">Einschlag!</h3><span class="rec">BUNKER-KAMERA</span></div><div id="camBox"></div><div class="hit" id="hit"></div></div>
    <div class="hide" id="expl" style="margin-top:14px;display:grid;gap:12px">
@@ -448,7 +462,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="cards.js"></script>
-<script src="bunker.js"></script><script src="iso.js"></script>
+<script src="bunker.js"></script><script src="iso.js"></script><script src="arena.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

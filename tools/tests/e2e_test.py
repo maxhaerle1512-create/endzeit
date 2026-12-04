@@ -40,7 +40,7 @@ with sync_playwright() as p:
     A.click('#bStart'); A.wait_for_selector('#sPlay:not(.hide)', timeout=8000); B.wait_for_selector('#sPlay:not(.hide)', timeout=8000)
     ta, tb = A.inner_text('#ttl'), B.inner_text('#ttl'); assert ta == tb, (ta, tb); log(f'Partie gestartet, beide sehen dieselbe Akte: {ta}')
     rnd = 0; reloaded = False
-    while rnd < 12:
+    while rnd < 60:
         if A.locator('#sEnd').is_visible(): break
         def can(pg):
             try: pg.wait_for_selector('#bLock:not(.hide)', timeout=4000); return True
@@ -53,6 +53,8 @@ with sync_playwright() as p:
             B.wait_for_selector('#sPlay:not(.hide)', timeout=15000); reloaded = True; log('Neu laden mitten in der Partie: zurück in derselben Partie')
             b_in = can(B)
         if b_in: vote(B, 5, 6)
+        if rnd == 0:
+            A.wait_for_timeout(1300); A.screenshot(path=SHOTS + 'arena_flug_a.png'); B.screenshot(path=SHOTS + 'arena_flug_b.png')
         try: A.wait_for_selector('#bNext2:not(.hide)', timeout=25000)
         except Exception:
             A.screenshot(path=SHOTS+'fail_a.png',full_page=True);B.screenshot(path=SHOTS+'fail_b.png',full_page=True);print('A wait:',A.inner_text('#wait'),'B wait:',B.inner_text('#wait'),'errs',errs);raise
@@ -61,10 +63,12 @@ with sync_playwright() as p:
             A.screenshot(path=SHOTS + 'reveal_a.png', full_page=True); B.screenshot(path=SHOTS + 'reveal_b.png', full_page=True)
             ha = A.eval_on_selector_all('#vs .vsb', 'els=>els.map(e=>e.innerText)'); hb = B.eval_on_selector_all('#vs .vsb', 'els=>els.map(e=>e.innerText)')
             norm = lambda xs: sorted(x.replace(' (du)', '') for x in xs); assert norm(ha) == norm(hb), (ha, hb); log('HP-Anzeige bei beiden Spielern synchron')
+            assert A.is_visible('#arena') and B.is_visible('#arena'); ta2, tb2 = A.inner_text('#arT'), B.inner_text('#arT'); assert ta2 == tb2, (ta2, tb2); log(f'Angriffssequenz bei beiden gleich: {ta2}')
         for pg in (A, B):
             if pg.locator('#outOv').is_visible(): pg.screenshot(path=SHOTS + 'out.png'); pg.click('#outOk'); log('Basis zerstört: Niederlage-Anzeige erscheint')
         A.click('#bNext2'); A.wait_for_timeout(900); rnd += 1
     A.wait_for_selector('#sEnd:not(.hide)', timeout=15000); B.wait_for_selector('#sEnd:not(.hide)', timeout=15000)
+    log(f'Endlos-Partie lief {rnd} Runden bis nur eine Basis übrig war')
     ha, hb = A.inner_text('#eHead'), B.inner_text('#eHead'); log(f'Partie beendet bei beiden: A={ha}, B={hb}')
     assert {ha, hb} & {'SIEG'} and ({ha, hb} & {'NIEDERLAGE', 'BASIS GEFALLEN'}), (ha, hb)
     A.screenshot(path=SHOTS + 'end_a.png', full_page=True); B.screenshot(path=SHOTS + 'end_b.png', full_page=True)

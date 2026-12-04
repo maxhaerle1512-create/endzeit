@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.2.0 · Schadenssystem und Endlos-Mehrspieler (Dezember 2026, zuerst Testversion)
+- Mehrspieler läuft, bis nur noch eine Basis steht. Akten rotieren ohne Wiederholung innerhalb von 20 Runden; ab Runde 10 steigt der Endzeit-Druck.
+- Rundensieger-Bonus: 25 % weniger Schaden in der nächsten Runde, nicht stapelbar, nicht für Spieler mit über 40 HP Vorsprung.
+- Angriffssequenz: beide Basen nebeneinander, eigene Flugbahn für jede der 13 Gefahrenarten, danach Einschlag und neuer Zustand.
+- Gegenstände (11 Gadgets, Lichterkette, Flagge) haben 4 Zustände und eine Anfälligkeit je Gefahrenart. Beschädigte Gadgets schützen schwächer. Reparatur einzeln oder alles auf einmal; Besitz geht nie verloren.
+- Bunker-Zusammenbruch zerstört Gadgets nur noch (reparierbar), statt Stufen zu entfernen.
+- Jedes Aufdecken ist ein Ereignis mit eindeutiger ID (Tabelle room_events), doppelte Verbuchung ausgeschlossen.
+- Behoben: seltener Datenbank-Deadlock, wenn mehrere Spieler genau gleichzeitig abstimmen.
+
 ## 0.1.0 · Early Access (Dezember 2026)
 - Eigenständige Web-App mit Konten (Supabase Auth), Spielername, Abmelden, Passwort-Reset.
 - Spielstand, Bunker, Räume, Gadgets, Shop, Abzeichen und Historie dauerhaft in Postgres.
