@@ -6,7 +6,7 @@
   "scripts": {
     "db:reset": "sh tools/reset_local_db.sh",
     "dev": "node tools/devserver.mjs",
-    "test:db": "python3 tools/tests/db_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_schaden_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_spirit_test.py",
-    "test:e2e": "python3 tools/tests/e2e_test.py && python3 tools/tests/bunker_ui_test.py && python3 tools/tests/restart_test.py && python3 tools/tests/arena_ui_test.py && python3 tools/tests/spirit_ui_test.py"
+    "test:db": "python3 tools/tests/db_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_schaden_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_spirit_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_auge_test.py",
+    "test:e2e": "python3 tools/tests/e2e_test.py && python3 tools/tests/bunker_ui_test.py && python3 tools/tests/restart_test.py && python3 tools/tests/arena_ui_test.py && python3 tools/tests/spirit_ui_test.py && python3 tools/tests/auge_ui_test.py"
   }
 }

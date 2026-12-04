@@ -79,6 +79,14 @@ Zeitsteuerung: `s_tick()` läuft bei jeder Anfrage (Abruf alle 2 s, Echtzeit-Än
 
 Anonymität: In der Beurteilungs-Phase liefert der Server nur `{tok, text, mine}`. Namen stehen erst in `reveal`, nachdem gewählt wurde.
 
+## Modus „Verschwörungstheorien“ / Basis „DAS AUGE“ (Migration 8)
+- Tabellen: c_theories (Behauptung, Faktenlage, expert 0=S…5=F, image_url), c_votes (eine Stimme pro Person und Theorie), c_profile (Indizien, Ausbau, Besitz), c_solo (Einzelspieler-Läufe; Stapel und Position liegen auf dem Server).
+- Faktenlage und Stimmen sind nicht direkt lesbar (RLS ohne Policy); nur über api_c_*.
+- Community-Referenz: ref = (n·Mittel + k·expert) / (n + k), k = 5, ohne die eigene Stimme. Punkte: Abstand ≤ 0,5 → 100, ≤ 1,25 → 60, ≤ 2 → 25, sonst 0; Serie +10 % je Treffer (max. +50 %); Indizien = Punkte / 10.
+- Mehrspieler: s_rooms.mode ('erwachen' | 'auge'), s_rooms.target, s_rooms.cdeck, s_answers.tier. Regeln je Modus über s_cfg(mode). Ende, sobald jemand das Punkteziel hat oder nach 3 Beurteiler-Durchgängen. Einordnungen fließen am Rundenende in c_votes (src = 'mp').
+- Client: auge-base.js (Kammer auf Canvas, set/aha/destroy), auge.js (Basis, Shop, Einzelspieler, Räume, Vorlesen). Einladungslink #auge-CODE.
+- Theorien pflegen: tools/theorien.py bearbeiten, SQL erzeugen und als neue Migration einspielen (on conflict aktualisiert vorhandene Einträge).
+
 ## Sicherheit
 
 - Der anon key im Browser ist öffentlich und darf es sein. Was erlaubt ist, entscheiden die Zugriffsregeln und Funktionen.

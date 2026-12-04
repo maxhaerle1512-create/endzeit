@@ -60,7 +60,7 @@ $('spHost').onclick=async()=>{const s=await api('api_sp_create');if(s)enter(s)};
 $('spJoin').onclick=()=>{const c=$('spCode').value.trim().toUpperCase();if(c.length!==5)return toast('Bitte 5-stelligen Code eingeben','#ff4fd8');join(c)};
 
 /* ---------- Raum ---------- */
-async function join(c){const s=await api('api_sp_join',{code:c});if(s)enter(s);else if(!code)home()}
+async function join(c){const s=await api('api_sp_join',{code:c});if(s&&s.mode==='auge'&&window.AUGE)return AUGE.join(c);if(s)enter(s);else if(!code)home()}
 function enter(s){stopPreview(true);code=s.code;try{history.replaceState(null,'',location.pathname+location.search+'#erwachen-'+code)}catch(e){}
  if(prevMus===null)prevMus=(APP.P.eq&&APP.P.eq.music)||'';apply(s);clearInterval(poll);poll=setInterval(()=>refresh(true),2000);if(un)un();un=NET.subscribeSpirit(s.rid,()=>refresh(true))}
 function stopRoom(){for(const b in minis){Object.values(minis[b]).forEach(m=>m.base.destroy());for(const k in minis[b])delete minis[b][k];$(b).innerHTML='';$(b).dataset.room=''}clearInterval(poll);poll=null;if(un){un();un=null}code='';R=null;key='';try{if(/^#erwachen-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}}

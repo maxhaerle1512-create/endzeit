@@ -66,6 +66,17 @@ const TRACKS={
  sp_kristall:{bpm:40,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;if(s%4===0){const f=[523.3,587.3,659.3,784][(s/4+bar)%4];N0(f,t,sp*12,'sine',.07,d);N0(f*2.76,t,sp*6,'sine',.02,d)}if(s===0)N0(65.4,t,sp*16,'sine',.15,d)}},
  sp_kosmos:{bpm:58,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;if(s%4===0)N0(48,t,.5,'sine',.5,d);if(s===0)PAD([55,49,61.7,58.3][bar],t,sp*17,.08,d,600);if(s%2)N0([880,1046,1318,1567][(i*5)%4],t,sp*.8,'sine',.02,d)}},
  sp_om:{bpm:30,step(i,t,d,sp){const s=i%16;if(s===0){N0(68.3,t,sp*16.5,'sawtooth',.12,d,240);N0(136.6,t,sp*16.5,'sine',.1,d);N0(204.9,t,sp*16.5,'sine',.05,d);PAD(68.3*4,t,sp*16,.03,d,900)}if(s===8)N0(1093,t,sp*7,'sine',.015,d)}},
+ // DAS AUGE: Paranoia, Aktenkeller, Neon
+ c_paranoia:{bpm:62,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;if(s===0){N0(46.2,t,sp*16.5,'sawtooth',.13,d,160+bar*30);N0(49,t,sp*16.5,'sine',.08,d)}if(s===0||s===3)N0(41,t,.25,'sine',.5,d);
+  if(s%4===2&&Math.random()<.5)NZ(t,.04,'highpass',6000,.08,d);if(s===12&&bar===3)N0(740,t,sp*3,'triangle',.03,d,1200)}},
+ c_akten:{bpm:72,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;if(s===0)PAD([55,49,58.3,52][bar],t,sp*17,.06,d,500);if(s===0||s===10)KICK(t,d,.35);
+  if(Math.random()<.18)N0(1200+Math.random()*1400,t,.12,'sine',.025,d);if(s%8===4)NZ(t,.5,'lowpass',400,.06,d);if(s===6)N0([220,196,233,208][bar],t,sp*2,'triangle',.04,d,900)}},
+ c_neon:{bpm:84,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4,r=[110,98,123.5,92.5][bar];if(s%4===0)KICK(t,d,.55);if(s%4===2)NZ(t,.04,'highpass',8000,.1,d);if(s===0)PAD(r,t,sp*16,.05,d,900);
+  if([0,3,6,10,12].includes(s))N0(r*4*[1,1.189,1.498,1.335][(s+bar)%4],t,sp*1.4,'sawtooth',.045,d,2000);if(s%2===0)N0(r/2,t,sp*1.6,'sawtooth',.14,d,260)}},
+ c_funk:{bpm:90,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;NZ(t,sp*.95,'bandpass',1800+Math.sin(i*.3)*600,.03,d);if(s===0)N0(60,t,sp*16,'sine',.12,d);
+  const mo=[1,0,1,1,0,1,0,0,1,1,1,0,1,0,0,0][(s+bar*3)%16];if(mo)N0(880,t,sp*(s%3?.4:1.2),'sine',.04,d);if(s===8&&bar%2)NZ(t,.8,'bandpass',500,.08,d)}},
+ c_lux:{bpm:58,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%8,r=[55,51.9,49,46.2,55,58.3,49,41.2][bar];if(s===0){PAD(r*2,t,sp*17,.09,d,900);PAD(r*2*1.189,t,sp*17,.06,d,1100);PAD(r*3,t,sp*17,.05,d,1400);N0(r,t,sp*16,'sawtooth',.2,d,180)}
+  if([0,8].includes(s))TOM(t,s===0?60:75,d,.6);if(s===12&&bar%2)TOM(t,55,d,.5);if(s%4===2)N0(r*8*[1,1.189,1.498,1.888][(s/2+bar)%4|0],t,sp*2.5,'sine',.035,d);if(bar===7&&s>=8)NZ(t,.25,'bandpass',900+s*120,.09,d)}},
  march:{bpm:92,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;if([0,3,6,8,10].includes(s))TOM(t,s===0?90:110,d,.7);if(bar%2&&s>=12)NZ(t,.08,'bandpass',2500,.25,d);if(s===0)N0(55,t,sp*16,'sawtooth',.12,d,160);if(s===8&&bar===3)NZ(t,1.2,'bandpass',600,.12,d)}}};
 function stopMus(){if(mus){clearInterval(mus.timer);const g=mus.g;try{g.gain.setTargetAtTime(.0001,T(),.25)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},1600);mus=null}}
 function music(id){musId=id;if(!ac){want=id;return}stopMus();if(amb)amb.on=id==='drone';if(amb)amb.g.gain.setTargetAtTime(id==='drone'?.03+(amb.d||.3)*.07:0,T(),.5);

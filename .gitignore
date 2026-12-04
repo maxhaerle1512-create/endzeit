@@ -2,3 +2,4 @@ tools/.dev-users.json
 node_modules/
 *.dump
 .DS_Store
+__pycache__/

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.5.0 · Neuer Modus „Verschwörungstheorien“ mit Basis „DAS AUGE“ (Dezember 2026, Testversion)
+- 52 Theorien in 8 Kategorien: jede mit „Es wird behauptet:“ (Ich-Stimme eines Anhängers) und „Was dran ist“ (Faktenlage). Verteilung: 13 belegte Fälle (S), 6 plausibel, 2 offen, 4 unwahrscheinlich, 6 sehr unwahrscheinlich, 21 widerlegt/Satire. Theorien, die auf Hass gegen Gruppen beruhen, sind bewusst nicht enthalten.
+- Einordnung S–F nach „Wahrscheinlichkeit, dass es Fakt ist“.
+- Allein: 10 Akten, Wertung gegen die Community (Bayes-Mischung mit der Faktenlage, k = 5). Unter 8 Stimmen als Spaßmodus gekennzeichnet. Serie bis +50 %, Wiederholungen halbe Punkte, nur die erste Stimme pro Person zählt.
+- Mehrspieler ab 3: Stufe + kurze Begründung, Beurteiler wählt anonym, Punkteziel 2–5 (empfohlen 3), höchstens 3 Beurteiler-Durchgänge. Nutzt die Raumtechnik des Erwachens (mode = 'auge').
+- Eigene Kammer „DAS AUGE“ (Canvas): Bildschirmwand, Pinnwand, rote Fäden, Aktenschränke, Kameras, „Große Enthüllung“, Luxus „Allsehendes Auge“. Eigene Währung Indizien, eigener Shop mit Vorschau, 5 Musikstücke, 5 Effekte. „Aha!“ bei Punktgewinn: Bildschirme flackern, Fäden glühen.
+- Optional Vorlesen (Sprachausgabe des Browsers) für Behauptung und Faktenlage. Bildfeld image_url für spätere echte Bilder, bis dahin gezeichnete Akten.
+
 ## 0.4.0 · Mehr Shop, Vorschau, Erleuchtung (Dezember 2026, Testversion)
 - Bunker-Shop: 13 neue Artikel (Musik, Effekt-Paket, Partikel, Themen, Bildschirm-Effekte, Deko), dazu Luxus: Weltuntergangs-Symphonie, Diamant-Bunker, Goldene Statue (24.000–25.000 Vorräte, nur mit Lager Stufe 5 erreichbar).
 - Spiritueller Shop: Sternenportal, 3 neue Klänge, 3 neue Effekte; Luxus: Ewiges Om (50.000 Licht), Kosmisches Bewusstsein (100.000 Licht).
