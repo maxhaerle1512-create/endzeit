@@ -97,6 +97,11 @@ function buildOut(st){const s=mk(),w=WORLD[st.world]||WORLD.wald,R=rng(1337),lv=
   if(lv.cmd>=4){s.cyl(hs-1,-hs+1,HH,.18,.5,'#7a808a');s.anim({t:'dish',p:[hs-1,-hs+1,HH+.75],r:.75})}
   if(lv.cmd>=5)s.anim({t:'beam',p:[tx+tw/2,ty+tw/2,tz+th]});
   if(dk.flagge){s.box(tx+.15,ty+tw-.2,tz+th,.06,.06,1.6,'#c0c4cc');s.anim({t:'flag',p:[tx+.18,ty+tw-.17,tz+th+1.55]})}}
+ // Deko: Satellitenschüssel auf dem Dach, goldene Statue vor dem Bunker
+ if(dk.satellit&&!st.dead){const x=-hs+.9,y=hs-.9;s.box(x-.15,y-.15,HH,.3,.3,.5,'#5a5e68');s.cyl(x,y,HH+.5,.12,.5,'#8a8e98');s.anim({t:'dish',p:[x,y,HH+1.05],r:.9});s.glow(x,y,HH+1.1,.4,'#ff3b3b',.5,{bl:.9})}
+ if(dk.statue){const x=hs+3.1,y=hs+2.2,go='#e8b52a',gt='#ffe08a';s.box(x-.45,y-.45,0,.9,.9,.45,'#4a4e58',{top:'#6a6e78'});s.box(x-.5,y-.5,.45,1,1,.1,'#7a7e88');
+  s.box(x-.22,y-.12,.55,.16,.24,.7,go,{top:gt});s.box(x+.06,y-.12,.55,.16,.24,.7,go,{top:gt});s.box(x-.26,y-.16,1.25,.52,.32,.75,go,{top:gt});s.box(x-.14,y-.12,2,.28,.24,.3,go,{top:gt});
+  s.box(x+.26,y-.08,1.75,.12,.14,.8,go,{top:gt});s.box(x+.22,y-.12,2.5,.2,.2,.14,'#fff6c8');s.glow(x,y,1.6,1.4,'#ffd24a',.55,{bl:.25});s.glow(x+.32,y,2.6,.5,'#fff2a8',.7,{fl:1});s.emit(x,y,2.3,'spark',1.5)}
  // Dach-Gadgets
  if(!st.dead){if(g.abc)for(let i=0;i<g.abc;i++){const x=.2+i*.8,y=-hs+.6;s.cyl(x,y,HH,.28,.55,'#7a8a6a');s.cyl(x,y,HH+.55,.32,.1,'#5a6a4a');s.emit(x,y,HH+.7,'steam',2)}
   if(g.tesla){const x=hs-.6,y=hs-.6;s.cyl(x,y,HH,.16,1.3+g.tesla*.3,'#6a6e78');s.cyl(x,y,HH+1.3+g.tesla*.3,.34,.14,'#b8bec8');s.glow(x,y,HH+1.4+g.tesla*.3,.9,'#9fd8ff',.6,{bl:.4});s.anim({t:'tesla',p:[x,y,HH+1.45+g.tesla*.3]})}

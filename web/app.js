@@ -58,7 +58,7 @@ const cap=()=>Math.round(CAPS[rl('lager')-1]*(rfr('lager')>0?1:.5)),slots=()=>1+
 const repSecs=miss=>Math.max(8,Math.round((20+miss*1.4)*(1-.12*(rl('werk')-1))*(rfr('werk')>0?1:1.6))),repCost=miss=>Math.ceil(miss*6);
 const protFor=ty=>{const e=eff();let p=0;GADS.forEach(g=>{if(g.ty&&g.ty.includes(ty))p+=ge(g.id)*.14*e});return Math.min(.75,p)},shieldF=()=>ge('schild')*.08*eff();
 const stateOf=h=>h<=0?['Zerstört','#ff2b2b']:h<.25?['Kritischer Zustand','#ff3b3b']:h<.5?['Schwere Beschädigungen','#ff8a2a']:h<.75?['Leichte Beschädigungen','#ffd23f']:['Bunker intakt','#5fe08a'];
-function deko(){return{lichter:!!P.eq.tog.lichter,flagge:!!P.eq.tog.flagge,hund:!!P.eq.tog.hund,crew:!!P.eq.tog.crew}}
+function deko(){return{lichter:!!P.eq.tog.lichter,flagge:!!P.eq.tog.flagge,hund:!!P.eq.tog.hund,crew:!!P.eq.tog.crew,satellit:!!P.eq.tog.satellit,statue:!!P.eq.tog.statue}}
 function isoSt(o={}){return{lv:{...P.bk.lv},hpf:o.hpf??hpf(),gad:{...P.bk.gad},world:P.eq.sky||'wald',deko:deko(),rfr:Object.fromEntries(RIDS.map(id=>[id,rfr(id)])),ihp:{...(P.bk.ihp||{})},dead:!!o.dead}}
 let repBusy=false;function checkRep(){const j=P.bk&&P.bk.rep;if(!j){if(window.__bkIso)__bkIso.setRep(null);return}const left=j.end-nowS();
  if(left>0){if(window.__bkIso)__bkIso.setRep({id:j.id,p:1-left/(j.dur*1000),left:fmtT(Math.ceil(left/1000))});return}
@@ -76,7 +76,7 @@ function badge(id){return false}/* Abzeichen vergibt der Server */
 let D=.3;const fx=$('fx'),cx=fx.getContext('2d');let parts=[];
 function setDoom(d){D=Math.max(0,Math.min(1,d));document.documentElement.style.setProperty('--d',D.toFixed(3));$('siren').style.opacity=Math.max(0,(D-.55)*1.6).toFixed(2);SFX.ambient(D)}
 function resize(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}addEventListener('resize',resize);resize();
-const PST={glut:{up:1,cols:['#ffb347','#ff5a2a'],ash:.35},asche:{up:0,cols:['#8a7a70','#b0a49a'],ash:1,n:1.6,r:1.5},schnee:{up:0,cols:['#e8f0ff','#ffffff'],ash:0,n:1.4,r:1.4,v:.5},radio:{up:1,cols:['#7dff3a','#c8ff7a'],ash:0,glow:1,v:.5},funken:{up:1,cols:['#5fd0ff','#d0f4ff'],ash:0,spark:1,v:2.2},matrix:{up:0,cols:['#3aff6a','#a8ffb8'],ash:0,code:1,n:.45,v:1.4}};
+const PST={glut:{up:1,cols:['#ffb347','#ff5a2a'],ash:.35},asche:{up:0,cols:['#8a7a70','#b0a49a'],ash:1,n:1.6,r:1.5},schnee:{up:0,cols:['#e8f0ff','#ffffff'],ash:0,n:1.4,r:1.4,v:.5},radio:{up:1,cols:['#7dff3a','#c8ff7a'],ash:0,glow:1,v:.5},funken:{up:1,cols:['#5fd0ff','#d0f4ff'],ash:0,spark:1,v:2.2},matrix:{up:0,cols:['#3aff6a','#a8ffb8'],ash:0,code:1,n:.45,v:1.4},gluehw:{up:1,cols:['#d8ff6a','#ffe98a'],ash:0,glow:1,n:.5,v:.25,r:1.3},gold:{up:0,cols:['#ffd24a','#fff0a8'],ash:0,glow:1,spark:1,n:1.2,v:.7}};
 function tick(){const W=fx.width,H=fx.height,ps=PST[P.eq&&P.eq.part]||PST.glut,dpr=devicePixelRatio,want=Math.round((25+D*170)*(ps.n||1));
  while(parts.length<want)parts.push({x:Math.random()*W,y:ps.up?H+Math.random()*H*.3:-Math.random()*H,v:(.3+Math.random()*1.2)*(ps.v||1),r:(.6+Math.random()*2.2)*dpr*(ps.r||1),a:Math.random()*6.28,ash:Math.random()<ps.ash,ch:String.fromCharCode(0x30A0+Math.random()*96|0)});
  if(parts.length>want)parts.length=want;cx.clearRect(0,0,W,H);if(ps.code){cx.font=`${12*dpr}px monospace`}
@@ -132,7 +132,7 @@ async function introTitle(){$('ititle').classList.remove('hide');SFX.stamp();sha
 $('intro').addEventListener('pointerdown',async e=>{if($('intro').dataset.st)return;$('intro').dataset.st='1';await runIntro();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');introTitle()},{once:false});
 $('skip').onclick=e=>{e.stopPropagation();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');if($('ititle').classList.contains('hide'))introTitle()};
 /* ---------- Bildschirme ---------- */
-const show=id=>{document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
+const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
 function renderStart(){show('sStart');try{renderStart2()}catch(e){console.error(e)}}
 function renderStart2(){setDoom(.35);$('heroArt').innerHTML=art('atom');$('hello').textContent='Willkommen im Bunker, '+name()+'.';const k=rankOf(P.pts);$('sRank').textContent=RANKS[k][1];
  const nx=RANKS[k+1];$('sRankBar').style.width=(nx?Math.round((P.pts-RANKS[k][0])/(nx[0]-RANKS[k][0])*100):100)+'%';$('sVor').textContent=P.vor.toLocaleString('de-DE');
@@ -192,7 +192,7 @@ function bkPanel(){bkHead();const sd=$('bkSide');let h='';
  else{const e=eff();h=`<h3>Gadgets</h3><p class="sm mut">Plätze ${usedSlots()} / ${slots()} · max. Stufe ${gMax()} (Werkstatt) · Energie ${Math.round(ePro())} / ${Math.round(eUse())}${eUse()>ePro()?` · <b style="color:var(--red)">Strommangel ${Math.round(e*100)} %</b>`:''}</p><div class="ggrid">`+GADS.map(g=>{const l=gl(g.id),nxt=g.pr[l],lockN=g.need&&rl(g.need[0])<g.need[1],noSlot=!l&&usedSlots()>=slots(),maxW=l>=gMax()&&l<3,full=l>=3;
    const why=lockN?`Braucht ${ROOMS[g.need[0]].n} Lv ${g.need[1]}`:noSlot?'Kein freier Platz: Kommandozentrale ausbauen':maxW?`Werkstatt Lv ${l+1} nötig`:'';
    return`<div class="gi ${l?'own':''}"><div class="gic">${gIcon(g.id)}${l?`<span class="glv">Lv ${l}</span>`:''}</div><b>${g.n}</b>${l?istBadge(g.id):''}<p>${g.d}</p>${g.ty?`<p class="sm"><span class="mut">Schützt vor:</span> ${g.ty.map(t=>TYN[t]).join(', ')}</p>`:''}${g.use?`<p class="sm mut">Energie: ${g.use} je Stufe</p>`:''}
-    ${full?'<span class="own">Maximal ausgebaut</span>':why?`<span class="lockr">${why}</span>`:`<button class="btn pri sm2" data-gad="${g.id}" ${P.vor<nxt?'disabled':''}>${l?'Stufe '+(l+1):'Kaufen'} · ${nxt.toLocaleString('de-DE')}</button>`}</div>`}).join('')+'</div>'}
+    ${full?'':`<button class="btn sm2" data-gview="${g.id}">Ansehen</button>`}${full?'<span class="own">Maximal ausgebaut</span>':why?`<span class="lockr">${why}</span>`:`<button class="btn pri sm2" data-gad="${g.id}" ${P.vor<nxt?'disabled':''}>${l?'Stufe '+(l+1):'Kaufen'} · ${nxt.toLocaleString('de-DE')}</button>`}</div>`}).join('')+'</div>'}
  sd.innerHTML=h;document.querySelectorAll('#bkNav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===bkTab));$('bkEnter').classList.toggle('hide',bkIso&&bkIso.viewName==='in');$('bkOut').classList.toggle('hide',!(bkIso&&bkIso.viewName==='in'));
  $('bkHint').textContent=bkIso&&bkIso.viewName==='in'?'Schnittansicht · Raum antippen':'Außenansicht · Bunker antippen zum Betreten';
  $('badges').innerHTML=BADGES.map(b=>`<div class="badge ${P.badges.includes(b[0])?'on':''}"><b>${b[1]}</b>${b[2]}</div>`).join('');topbar()}
@@ -210,6 +210,7 @@ $('bkSide').addEventListener('click',async e=>{const b=e.target.closest('button'
  try{
   if(b.dataset.up){const id=b.dataset.up,l=rl(id);const s=await api('api_room_upgrade',{room:id,expect:l});setState(s);SFX.build();setTimeout(SFX.coin,500);
    bkIso.set(isoSt());selRoom=id;bkIso.select(id);if(bkIso.viewName!=='in'&&bkTab!=='up'){bkTab='in';bkIso.view('in',true)}setTimeout(()=>{bkIso.heal(id);bkIso.text('LEVEL '+rl(id),'#ffd23f',id)},bkIso.viewName==='in'?60:1000);if(!s.dup)toast(ROOMS[id].n+' auf Level '+rl(id))}
+  else if(b.dataset.gview){gadgetView(b.dataset.gview);return}
   else if(b.dataset.gad){const g=gById[b.dataset.gad],l=gl(g.id);const s=await api('api_gadget_buy',{id:g.id,expect:l});setState(s);SFX.build();setTimeout(SFX.coin,500);bkIso.set(isoSt());
    setTimeout(()=>{bkIso.heal();bkIso.text(l?g.n+' Stufe '+(l+1):g.n+' installiert','#4fd0ff')},80);if(!s.dup)toast(l?g.n+' verbessert':g.n+' installiert')}
   else if(b.dataset.rep){const s=await api('api_repair',{target:b.dataset.rep});setState(s);SFX.build();checkRep();toast('Reparatur gestartet: '+fmtT(s.bk.rep.dur))}
@@ -229,25 +230,36 @@ const SHOP=[
  {id:'m_march',cat:'sound',sub:'Musik',n:'Kriegstrommeln',d:'Dumpfe Trommeln und ein bedrohlicher Bass.',pr:3200,eq:['music','march']},
  {id:'m_synth',cat:'sound',sub:'Musik',n:'Synthwave-Apokalypse',d:'Treibender 80er-Synth zum Weltuntergang.',pr:4200,eq:['music','synth']},
  {id:'m_geiger',cat:'sound',sub:'Musik',n:'Geiger-Techno',d:'Harter Beat mit knackendem Geigerzähler.',pr:5500,eq:['music','geiger']},
+ {id:'m_sirene',cat:'sound',sub:'Musik',n:'Sirenen-Nacht',d:'Eine ferne Sirene schwebt über einem tiefen Brummen.',pr:3800,eq:['music','sirene']},
+ {id:'m_funk',cat:'sound',sub:'Musik',n:'Funkstille Lo-Fi',d:'Entspannter Bunker-Beat mit Funkrauschen.',pr:4800,eq:['music','funk']},
+ {id:'m_symph',cat:'sound',sub:'Musik',n:'Weltuntergangs-Symphonie',d:'Luxus: Orchester, Pauken und ein Finale, das alles übertönt.',pr:24000,eq:['music','symph'],lux:1},
  {id:'s_std',cat:'sound',sub:'Effekt-Paket',n:'Standard',d:'Die normalen Explosionen und Klicks.',pr:0,eq:['sfx','std']},
  {id:'s_retro',cat:'sound',sub:'Effekt-Paket',n:'8-Bit-Bunker',d:'Alle Effekte im Retro-Spielkonsolen-Sound.',pr:1500,eq:['sfx','retro']},
  {id:'s_heavy',cat:'sound',sub:'Effekt-Paket',n:'Schwerer Beton',d:'Tiefere, längere, wuchtigere Einschläge.',pr:2800,eq:['sfx','heavy']},
  {id:'s_scifi',cat:'sound',sub:'Effekt-Paket',n:'Sci-Fi',d:'Laser und Energieklänge statt Explosionen.',pr:3600,eq:['sfx','scifi']},
+ {id:'s_kristall',cat:'sound',sub:'Effekt-Paket',n:'Kristallklang',d:'Alle Effekte klingen hell wie Glas.',pr:4500,eq:['sfx','kristall']},
  {id:'p_glut',cat:'vis',sub:'Partikel',n:'Glut',d:'Aufsteigende Funken und Asche.',pr:0,eq:['part','glut']},
  {id:'p_asche',cat:'vis',sub:'Partikel',n:'Ascheregen',d:'Dichter grauer Ascheregen.',pr:1200,eq:['part','asche']},
  {id:'p_schnee',cat:'vis',sub:'Partikel',n:'Nuklearer Winter',d:'Kalter, schwerer Schneefall.',pr:2200,eq:['part','schnee']},
  {id:'p_radio',cat:'vis',sub:'Partikel',n:'Strahlung',d:'Grün leuchtende Teilchen in der Luft.',pr:3000,eq:['part','radio']},
  {id:'p_funken',cat:'vis',sub:'Partikel',n:'EMP-Funken',d:'Blaue Entladungen zucken durchs Bild.',pr:3800,eq:['part','funken']},
  {id:'p_matrix',cat:'vis',sub:'Partikel',n:'KI-Code',d:'Fallender grüner Maschinencode.',pr:5200,eq:['part','matrix']},
+ {id:'p_gluehw',cat:'vis',sub:'Partikel',n:'Glühwürmchen',d:'Langsame, leuchtende Punkte – Hoffnung in der Dunkelheit.',pr:2600,eq:['part','gluehw']},
+ {id:'p_gold',cat:'vis',sub:'Partikel',n:'Goldregen',d:'Funkelnde Goldflocken rieseln herab.',pr:6500,eq:['part','gold']},
  {id:'t_std',cat:'vis',sub:'Farbthema',n:'Glutrot',d:'Das Standard-Thema.',pr:0,eq:['theme','std']},
  {id:'t_toxic',cat:'vis',sub:'Farbthema',n:'Giftgrün',d:'Alles leuchtet wie Atommüll.',pr:2000,eq:['theme','toxic']},
  {id:'t_eis',cat:'vis',sub:'Farbthema',n:'Eiszeit',d:'Kaltes Cyan und Frost.',pr:2000,eq:['theme','eis']},
  {id:'t_neon',cat:'vis',sub:'Farbthema',n:'Neon-Ruinen',d:'Pink und Violett wie eine verlassene Großstadt.',pr:3000,eq:['theme','neon']},
  {id:'t_gold',cat:'vis',sub:'Farbthema',n:'Goldener Bunker',d:'Für Reiche am Ende der Welt.',pr:7500,eq:['theme','gold']},
+ {id:'t_blut',cat:'vis',sub:'Farbthema',n:'Blutmond',d:'Tiefrot, schwer und bedrohlich.',pr:3500,eq:['theme','blut']},
+ {id:'t_void',cat:'vis',sub:'Farbthema',n:'Die Leere',d:'Kaltes Violett und fast völlige Dunkelheit.',pr:4500,eq:['theme','void']},
+ {id:'t_diamant',cat:'vis',sub:'Farbthema',n:'Diamant-Bunker',d:'Luxus: Alles glitzert in Eisblau und Weiß. Braucht ein volles Lager auf Stufe 5.',pr:25000,eq:['theme','diamant'],lux:1},
  {id:'f_crt',cat:'vis',sub:'Effekt',n:'Röhrenmonitor',d:'Scanlines wie auf einem alten Bunker-Bildschirm.',pr:0,tog:'crt'},
  {id:'f_blitz',cat:'vis',sub:'Effekt',n:'Blitzsturm',d:'Immer wieder zucken Blitze über den Bildschirm.',pr:1800,tog:'blitz'},
  {id:'f_glitch',cat:'vis',sub:'Effekt',n:'Systemfehler',d:'Das Bild flackert und verzerrt sich ab und zu.',pr:2600,tog:'glitch'},
  {id:'f_beben',cat:'vis',sub:'Effekt',n:'Nachbeben',d:'Der Boden bebt bei hoher Gefahr spürbar.',pr:2200,tog:'beben'},
+ {id:'f_nebel',cat:'vis',sub:'Effekt',n:'Giftnebel',d:'Grüne Schwaden ziehen langsam über den Bildschirm.',pr:2400,tog:'nebel'},
+ {id:'f_aurora',cat:'vis',sub:'Effekt',n:'Polarlicht',d:'Grün-violette Lichtbänder am oberen Rand.',pr:5000,tog:'aurora'},
  {id:'w_wald',cat:'bunker',sub:'Welt',n:'Dunkler Wald',d:'Der Bunker liegt versteckt zwischen nächtlichen Tannen.',pr:0,eq:['sky','wald']},
  {id:'w_stadt',cat:'bunker',sub:'Welt',n:'Brennende Stadt',d:'Ruinen und Feuer rund um deinen Bunker.',pr:2500,eq:['sky','stadt']},
  {id:'w_wueste',cat:'bunker',sub:'Welt',n:'Staubwüste',d:'Dünen, Sandsturm, gnadenlose Sonne.',pr:3500,eq:['sky','wueste']},
@@ -257,7 +269,9 @@ const SHOP=[
  {id:'d_lichter',cat:'bunker',sub:'Deko',n:'Lichterketten',d:'Bunte Lampen in allen Gängen.',pr:1600,tog:'lichter'},
  {id:'d_flagge',cat:'bunker',sub:'Deko',n:'Bunkerflagge',d:'Eine Flagge weht über dem Eingang.',pr:1400,tog:'flagge'},
  {id:'d_hund',cat:'bunker',sub:'Deko',n:'Bunkerhund',d:'Ein treuer Hund läuft durch die Gänge.',pr:3000,tog:'hund'},
- {id:'d_crew',cat:'bunker',sub:'Deko',n:'Mehr Überlebende',d:'Doppelt so viele Leute im Bunker.',pr:4000,tog:'crew'}];
+ {id:'d_crew',cat:'bunker',sub:'Deko',n:'Mehr Überlebende',d:'Doppelt so viele Leute im Bunker.',pr:4000,tog:'crew'},
+ {id:'d_satellit',cat:'bunker',sub:'Deko',n:'Satellitenschüssel',d:'Eine große Schüssel auf dem Dach sucht den Himmel ab.',pr:2800,tog:'satellit'},
+ {id:'d_statue',cat:'bunker',sub:'Deko',n:'Goldene Statue',d:'Luxus: Eine leuchtende Goldstatue von dir vor dem Bunker.',pr:25000,tog:'statue',lux:1}];
 const shopById=Object.fromEntries(SHOP.map(i=>[i.id,i]));
 function ensureEq(){P.own=Array.isArray(P.own)?P.own:[];P.eq=Object.assign({music:'drone',sfx:'std',part:'glut',theme:'std',sky:'wald',tog:{crt:1}},P.eq||{});if(!P.eq.v6){if(P.eq.sky==='stadt')P.eq.sky='wald';P.eq.v6=1}P.eq.tog=Object.assign({},P.eq.tog||{crt:1})}
 ensureEq();
@@ -268,10 +282,10 @@ let shopCat='sound';
 function renderShop(){$('shVor').textContent=P.vor.toLocaleString('de-DE');document.querySelectorAll('#shTabs [data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
  const items=SHOP.filter(i=>i.cat===shopCat),subs=[...new Set(items.map(i=>i.sub))];
  $('shList').innerHTML=subs.map(sb=>`<h3 class="shsub">${sb}</h3><div class="shgrid">`+items.filter(i=>i.sub===sb).map(i=>{const o=owns(i),on=i.eq?P.eq[i.eq[0]]===i.eq[1]:i.tog?!!P.eq.tog[i.tog]:false,lock=i.need&&!P.own.includes(i.need);
-  const prev=i.cat==='sound'?`<button class="btn sm2" data-prev="${i.id}">Anhören</button>`:'';
+  const prev=on?'':`<button class="btn sm2" data-prev="${i.id}">${i.cat==='sound'?'Anhören':'Anprobieren'}</button>`;
   const act=i.perk?(o?'<span class="own">Aktiv</span>':`<button class="btn pri sm2" data-buy="${i.id}" ${P.vor<i.pr||lock?'disabled':''}>${lock?'Gesperrt':'Kaufen'}</button>`):
    !o?`<button class="btn pri sm2" data-buy="${i.id}" ${P.vor<i.pr?'disabled':''}>Kaufen</button>`:i.tog?`<button class="btn sm2 ${on?'on':''}" data-tog="${i.id}">${on?'An':'Aus'}</button>`:on?'<span class="own">Ausgerüstet</span>':`<button class="btn sm2" data-eq="${i.id}">Ausrüsten</button>`;
-  return`<div class="shi ${on?'on':''} ${o?'owned':''}"><div class="shart" data-art="${i.id}">${shopArt(i)}</div><b>${esc(i.n)}</b><p>${esc(i.d)}</p><div class="shrow"><span class="price">${i.pr?(o?'Gekauft':i.pr.toLocaleString('de-DE')+' Vorräte'):'Gratis'}</span>${prev}${act}</div></div>`}).join('')+'</div>').join('');
+  return`<div class="shi ${on?'on':''} ${o?'owned':''} ${i.lux?'lux':''}">${i.lux?'<span class="luxb">LUXUS</span>':''}<div class="shart" data-art="${i.id}">${shopArt(i)}</div><b>${esc(i.n)}</b><p>${esc(i.d)}</p><div class="shrow"><span class="price">${i.pr?(o?'Gekauft':i.pr.toLocaleString('de-DE')+' Vorräte'):'Gratis'}</span>${prev}${act}</div></div>`}).join('')+'</div>').join('');
  }
 const openShop=()=>{SFX.tap();renderShop();show('sShop');refreshMe().then(()=>{if(!$('sShop').classList.contains('hide'))renderShop()}).catch(()=>{})};
 function shopArt(i){const k=i.eq?i.eq[1]:i.tog||i.id;
@@ -280,8 +294,26 @@ function shopArt(i){const k=i.eq?i.eq[1]:i.tog||i.id;
  const col={th:{std:'#ff6a1a',toxic:'#7dff3a',eis:'#3fd0ff',neon:'#ff3fd0',gold:'#ffb800'}}.th[k]||{glut:'#ff8a2a',asche:'#9a8a80',schnee:'#e8f0ff',radio:'#7dff3a',funken:'#5fd0ff',matrix:'#3aff6a'}[k]||'#ffd23f';
  return`<span class="shic" style="--ic:${col}">${ic}</span>`}
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;shopCat=b.dataset.cat;SFX.tap();renderShop()});
+/* ---------- Anprobieren: Artikel 12 s lang testen, ohne zu kaufen. Danach wird automatisch zurückgestellt. ---------- */
+let tryT=null,tryEnd=0,tryIso=null,realEq=null;
+function tryOn(it){endTry(true);const k=it.eq?it.eq[0]:'tog';realEq=JSON.parse(JSON.stringify(P.eq));tryEnd=Date.now()+12000;
+ const pv=JSON.parse(JSON.stringify(P.eq));if(it.eq)pv[it.eq[0]]=it.eq[1];else pv.tog[it.tog]=1;
+ if(it.eq&&it.eq[0]==='sfx'){SFX.preview(it.eq[1])}
+ else if(it.cat==='bunker'){const st=isoSt();if(it.eq)st.world=it.eq[1];else st.deko={...st.deko,[it.tog]:true};
+  $('tryBox').classList.remove('hide');if(!tryIso)tryIso=ISO.mount($('tryCv'),{state:st,view:'out'});else tryIso.set(st)}
+ else{P.eq=pv;applyEq()}
+ window.__tryEnd=endTry;$('tryBar').classList.remove('hide');$('tryName').textContent=it.n;$('tryBuy').dataset.id=it.id;$('tryBuy').classList.toggle('hide',owns(it));$('tryBuy').textContent=`Kaufen · ${it.pr.toLocaleString('de-DE')}`;$('tryBuy').disabled=P.vor<it.pr;
+ clearInterval(tryT);tryT=setInterval(()=>{const s=Math.ceil((tryEnd-Date.now())/1000);$('tryLeft').textContent=s+' s';if(s<=0)endTry()},250)}
+function gadgetView(id){endTry(true);const st=isoSt();st.gad={...st.gad,[id]:Math.min(3,gl(id)+1)};st.ihp={...(st.ihp||{}),[id]:100};
+ $('tryBox').classList.remove('hide');if(!tryIso)tryIso=ISO.mount($('tryCv'),{state:st,view:'out'});else tryIso.set(st);$('tryView').dataset.v='out';
+ $('tryBar').classList.remove('hide');$('tryName').textContent=gById[id].n+' (Stufe '+Math.min(3,gl(id)+1)+', nur Ansicht)';$('tryBuy').classList.add('hide');tryEnd=Date.now()+15000;window.__tryEnd=endTry;
+ clearInterval(tryT);tryT=setInterval(()=>{const s=Math.ceil((tryEnd-Date.now())/1000);$('tryLeft').textContent=s+' s';if(s<=0)endTry(true)},250)}
+function endTry(silent){window.__tryEnd=null;clearInterval(tryT);tryT=null;$('tryBar').classList.add('hide');$('tryBox').classList.add('hide');
+ if(realEq){const re=realEq;realEq=null;P.eq=re;applyEq()}if(!silent&&!$('sShop').classList.contains('hide'))toast('Vorschau beendet','#888')}
+$('tryStop').onclick=()=>endTry();$('tryView').onclick=()=>{if(!tryIso)return;const v=$('tryView').dataset.v==='in'?'out':'in';$('tryView').dataset.v=v;tryIso.view(v)};
+$('tryBuy').onclick=async()=>{const id=$('tryBuy').dataset.id;endTry(true);try{const s=await api('api_shop',{id,action:'buy'});setState(s);SFX.coin();toast(shopById[id].n+' gekauft')}catch(e){}renderShop()};
 let shBusy=false;$('shList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled||shBusy)return;
- if(b.dataset.prev){const it=shopById[b.dataset.prev];SFX.init();if(it.eq[0]==='music'){SFX.music(it.eq[1]);clearTimeout(window.__pv);window.__pv=setTimeout(()=>SFX.music(P.eq.music),9000);toast('Hörprobe: '+it.n)}else SFX.preview(it.eq[1]);return}
+ if(b.dataset.prev){SFX.init();tryOn(shopById[b.dataset.prev]);return}
  const id=b.dataset.buy||b.dataset.eq||b.dataset.tog,action=b.dataset.buy?'buy':b.dataset.eq?'equip':'toggle';if(!id)return;shBusy=true;b.disabled=true;
  try{const s=await api('api_shop',{id,action});setState(s);if(action==='buy'){SFX.coin();toast(shopById[id].n+' gekauft')}else SFX.tap()}catch(err){}finally{shBusy=false;renderShop()}});
 
@@ -400,7 +432,7 @@ function players(){return(MR&&MR.players||[]).map((p,k)=>({id:p.id,n:p.name,sc:p
 let arL=null,arR=null,arOpp=null;
 const bStage=(hp,out)=>out||hp<=0?['Zerstört','#ff2b2b']:hp<25?['Kritisch','#ff3b3b']:hp<50?['Stark beschädigt','#ff8a2a']:hp<75?['Leicht beschädigt','#ffd23f']:['Intakt','#5fe08a'];
 function mbkIso(p,o={}){const b=p&&p.bk;if(!b)return isoSt(o);const tg=b.tog||{},dk=b.deko||[],hp=o.hp??p.hp;
- return{lv:{...b.lv},hpf:Math.max(.02,hp/100),gad:{...b.gad},world:b.world||'wald',deko:{lichter:dk.includes('lichter'),flagge:dk.includes('flagge'),hund:!!tg.hund,crew:!!tg.crew},rfr:{...(o.rfr||b.rfr)},ihp:{...(o.ihp||b.ihp||{})},dead:o.dead??(hp<=0)}}
+ return{lv:{...b.lv},hpf:Math.max(.02,hp/100),gad:{...b.gad},world:b.world||'wald',deko:{lichter:dk.includes('lichter'),flagge:dk.includes('flagge'),hund:!!tg.hund,crew:!!tg.crew,satellit:!!tg.satellit,statue:!!tg.statue},rfr:{...(o.rfr||b.rfr)},ihp:{...(o.ihp||b.ihp||{})},dead:o.dead??(hp<=0)}}
 function arInfo(el,p,hp){if(!p){el.innerHTML='';return}const[sn,sc]=bStage(hp,p.out&&hp<=0),bad=Object.keys(ITEMS).filter(id=>p.bk&&((p.bk.gad||{})[id]||(p.bk.deko||[]).includes(id))&&iSt(ihpOf(p.bk,id))>0);
  el.innerHTML=`<b style="color:${p.c}">${esc(p.n.slice(0,16))}${p.bonus?' <span title="Rundensieger-Bonus: 25 % weniger Schaden in dieser Runde" style="color:var(--haz)">★</span>':''}</b><span class="vsm"><i style="width:${Math.max(0,hp)}%;background:${sc}"></i></span><span><b style="color:${sc}">${sn}</b> · ${Math.max(0,hp)} / 100${p.wins?` · ${p.wins} Rundensieg${p.wins>1?'e':''}`:''}${bad.length?` · <span style="color:#ff8a2a">${bad.length} Gerät${bad.length>1?'e':''} beschädigt</span>`:''}</span>`}
 function arMount(){$('arena').classList.remove('hide');$('cam').classList.add('hide');

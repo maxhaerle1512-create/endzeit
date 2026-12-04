@@ -10,10 +10,25 @@ const L=k=>+((prof&&prof.lvl)||{})[k]||0;
 // neu „betreten“ → Sprung nach oben + Einblend-Animation = Wackeln.)
 const go=id=>{if($(id).classList.contains('hide'))show(id)};
 const fmt=n=>Number(n||0).toLocaleString('de-DE');
-const DESC={ring:'Ein weiterer Ring um den Kern. Dreht sich gegenläufig.',insel:'Neue schwebende Inseln tauchen auf.',waechter:'Maschinenelfen bewachen den Kern.',knoten:'Glasfaser-Knoten und mehr leuchtende Wurzeln.',kugel:'Das Endziel: die Kugel des Erwachens über dem Kern.',
+const DESC={ring:'Ein weiterer Ring um den Kern. Dreht sich gegenläufig.',insel:'Neue schwebende Inseln tauchen auf.',waechter:'Maschinenelfen bewachen den Kern.',knoten:'Glasfaser-Knoten und mehr leuchtende Wurzeln.',kugel:'Das Endziel: die Kugel des Erwachens über dem Kern.',portal:'Ein wirbelndes Sternentor öffnet sich am Himmel.',kosmos:'Luxus: Eine Galaxie dreht sich um deine Basis, alles atmet in Regenbogenfarben.',sp_kristall:'Klare Klangschalen, lange Nachhall.',sp_kosmos:'Tiefer Puls aus dem All mit funkelnden Sternen.',sp_om:'Luxus: Ein endloser, warmer Om-Ton mit Obertönen.',sterne:'Sternschnuppen ziehen über den Himmel.',kaleido:'Der ganze Himmel wird zum Kaleidoskop.',regenbogen:'Regenbogenringe atmen um den Kern.',
  sp_medi:'Ruhige Flächen, langsamer Atem.',sp_drone:'Tiefer Drone mit funkelnden Tönen.',sp_erw:'Eine sanfte, aufsteigende Melodie.',sp_elfen:'Vielstimmiger, schwebender Chor.',
  aura:'Alle 5 Sekunden eine türkise Welle aus dem Kern.',mandala:'Kleine Mandalas schweben herab.',sporen:'Viele bunte Lichtsporen steigen auf.',puls:'Der Himmel wechselt langsam die Farbe.',herz:'Der Kern schlägt wie ein Herz.'};
+const LUX=new Set(['kosmos','sp_om']);
 function baseState(){return{lvl:{...(prof.lvl||{})},fx:{...((prof.eq||{}).fx||{})}}}
+/* ---------- Vorschau im Shop: 12 s lang zeigen bzw. anhören, ohne zu kaufen ---------- */
+let pvT=null,pvEnd=0;
+function preview(sec,id){stopPreview(true);const st=baseState();let name='';
+ if(sec==='gad'){const g=sh().gad[id];st.lvl[id]=Math.min(g.p.length,L(id)+1);if(id==='kosmos'){st.lvl.kugel=1;st.lvl.portal=Math.max(1,L('portal'))}name=g.n+' (Stufe '+st.lvl[id]+')'}
+ else if(sec==='fx'){st.fx[id]=true;name=sh().fx[id].n}else{music(id);name=sh().mus[id].n}
+ base.set(st);if(sec!=='mus')base.enlighten();$('spStage').scrollIntoView({behavior:'smooth',block:'nearest'});
+ $('spTry').classList.remove('hide');$('spTryN').textContent=name;$('spTryBuy').dataset.id=id;$('spTryBuy').dataset.sec=sec;
+ const price=sec==='gad'?sh().gad[id].p[L(id)]:sh()[sec][id].p,owned=sec==='gad'?L(id)>=sh().gad[id].p.length:(prof.own||[]).includes(id);
+ $('spTryBuy').classList.toggle('hide',owned||price==null);$('spTryBuy').textContent='Kaufen · '+fmt(price)+' ✦';$('spTryBuy').disabled=prof.licht<price;
+ pvEnd=Date.now()+12000;pvT=setInterval(()=>{const s=Math.ceil((pvEnd-Date.now())/1000);$('spTryL').textContent=s+' s';if(s<=0)stopPreview()},250)}
+function stopPreview(silent){if(!pvT)return;clearInterval(pvT);pvT=null;$('spTry').classList.add('hide');if(base&&prof)base.set(baseState());if(prof)music(prof.eq.mus)}
+/* ---------- Erleuchtung für dich: Vollbild-Licht, wenn du einen Punkt holst, gewinnst oder etwas erwachen lässt ---------- */
+function myLight(text,big){const o=$('erlOv');o.querySelector('b').textContent=text;o.classList.remove('hide','go','big');void o.offsetWidth;o.classList.add('go');if(big)o.classList.add('big');
+ try{SFX.coin();setTimeout(()=>SFX.coin(),350)}catch(e){}clearTimeout(o.__t);o.__t=setTimeout(()=>o.classList.add('hide'),big?3600:2600)}
 function setLicht(){$('spLicht').innerHTML=`${fmt(prof.licht)} ✦ <small>Licht</small>`}
 function music(id){try{SFX.music(id||'')}catch(e){}}
 
@@ -25,26 +40,28 @@ async function home(){const s=await api('api_sp_me');if(!s)return;prof=s;stopRoo
  if(s.active)$('spRes').onclick=()=>join(s.active)}
 function renderShop(){const S=sh();document.querySelectorAll('#spTabs .btn,.spnode').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));let h='';
  if(tab==='gad')h=Object.entries(S.gad).map(([id,g])=>{const lv=L(id),max=g.p.length,nx=g.p[lv],need=Object.entries(g.need||{}).filter(([k,v])=>L(k)<v);
-  return`<div class="spi"><b>${esc(g.n)} <span class="sm" style="color:#cbbcff">Stufe ${lv}/${max}</span></b><p>${DESC[id]||''}</p>${need.length?`<p style="color:#ff9ad8">Braucht: ${need.map(([k,v])=>esc(S.gad[k].n)+' '+v).join(', ')}</p>`:''}
-   ${lv>=max?'<p style="color:#3ff2e0">Vollständig erwacht</p>':`<button class="btn ${prof.licht>=nx&&!need.length?'spg':''}" data-buy="${id}" data-exp="${lv}" ${prof.licht<nx||need.length?'disabled':''}>${fmt(nx)} ✦</button>`}</div>`}).join('');
+  return`<div class="spi ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)} <span class="sm" style="color:#cbbcff">Stufe ${lv}/${max}</span></b><p>${DESC[id]||''}</p>${need.length?`<p style="color:#ff9ad8">Braucht: ${need.map(([k,v])=>esc(S.gad[k].n)+' '+v).join(', ')}</p>`:''}
+   ${lv>=max?'<p style="color:#3ff2e0">Vollständig erwacht</p>':`<div class="row"><button class="btn" data-pv="gad" data-id="${id}">Vorschau</button><button class="btn ${prof.licht>=nx&&!need.length?'spg':''}" data-buy="${id}" data-exp="${lv}" ${prof.licht<nx||need.length?'disabled':''}>${fmt(nx)} ✦</button></div>`}</div>`}).join('');
  else{const sec=S[tab];h=Object.entries(sec).map(([id,g])=>{const own=(prof.own||[]).includes(id),onx=tab==='mus'?prof.eq.mus===id:!!(prof.eq.fx||{})[id];
-  return`<div class="spi"><b>${esc(g.n)}</b><p>${DESC[id]||''}</p>${own?`<button class="btn ${onx?'spg':''}" data-${tab==='mus'?'mus':'fx'}="${id}">${tab==='mus'?(onx?'Läuft · ausschalten':'Abspielen'):(onx?'An · ausschalten':'Einschalten')}</button>`:
-   `<button class="btn ${prof.licht>=g.p?'spg':''}" data-buy="${id}" ${prof.licht<g.p?'disabled':''}>${fmt(g.p)} ✦</button>`}</div>`}).join('')}
+  return`<div class="spi ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)}</b><p>${DESC[id]||''}</p>${own?`<button class="btn ${onx?'spg':''}" data-${tab==='mus'?'mus':'fx'}="${id}">${tab==='mus'?(onx?'Läuft · ausschalten':'Abspielen'):(onx?'An · ausschalten':'Einschalten')}</button>`:
+   `<div class="row"><button class="btn" data-pv="${tab}" data-id="${id}">${tab==='mus'?'Anhören':'Vorschau'}</button><button class="btn ${prof.licht>=g.p?'spg':''}" data-buy="${id}" ${prof.licht<g.p?'disabled':''}>${fmt(g.p)} ✦</button></div>`}</div>`}).join('')}
  $('spItems').innerHTML=`<div class="spgrid">${h}</div>`}
 async function shop(a){if(busy)return;busy=true;try{const s=await api('api_sp_shop',a);if(s){prof={...prof,...s};setLicht();base&&base.set(baseState());renderShop();
-  if(a.act==='buy'&&!s.dup){SFX.coin();toast((sh().gad[a.id]||sh().mus[a.id]||sh().fx[a.id]||{n:''}).n+' erwacht ✦','#3ff2e0')}if(a.act!=='fx')music(prof.eq.mus)}}finally{busy=false}}
+  if(a.act==='buy'&&!s.dup){base&&base.enlighten();myLight((sh().gad[a.id]||sh().mus[a.id]||sh().fx[a.id]||{n:''}).n+' erwacht',LUX.has(a.id));toast((sh().gad[a.id]||sh().mus[a.id]||sh().fx[a.id]||{n:''}).n+' erwacht ✦','#3ff2e0')}if(a.act!=='fx')music(prof.eq.mus)}}finally{busy=false}}
 $('spItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SFX.init();
- if(b.dataset.buy)shop({act:'buy',id:b.dataset.buy,...(b.dataset.exp!=null?{expect:+b.dataset.exp}:{})});
+ if(b.dataset.pv){preview(b.dataset.pv,b.dataset.id);return}
+ stopPreview(true);if(b.dataset.buy)shop({act:'buy',id:b.dataset.buy,...(b.dataset.exp!=null?{expect:+b.dataset.exp}:{})});
  else if(b.dataset.mus)shop({act:'music',id:prof.eq.mus===b.dataset.mus?'':b.dataset.mus});else if(b.dataset.fx)shop({act:'fx',id:b.dataset.fx})});
 document.querySelectorAll('#spTabs .btn,.spnode').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;SFX.tap();renderShop();if(b.classList.contains('spnode'))$('spShop').scrollIntoView({behavior:'smooth',block:'nearest'})}));
-$('spBack').onclick=()=>{music(prevMus);prevMus=null;stopRoom();renderStart()};
+$('spTryX').onclick=()=>stopPreview();$('spTryBuy').onclick=()=>{const id=$('spTryBuy').dataset.id,sec=$('spTryBuy').dataset.sec;stopPreview(true);shop({act:'buy',id,...(sec==='gad'?{expect:L(id)}:{})})};
+$('spBack').onclick=()=>{stopPreview(true);music(prevMus);prevMus=null;stopRoom();renderStart()};
 $('bSpirit').onclick=()=>{SFX.init();home()};
 $('spHost').onclick=async()=>{const s=await api('api_sp_create');if(s)enter(s)};
 $('spJoin').onclick=()=>{const c=$('spCode').value.trim().toUpperCase();if(c.length!==5)return toast('Bitte 5-stelligen Code eingeben','#ff4fd8');join(c)};
 
 /* ---------- Raum ---------- */
 async function join(c){const s=await api('api_sp_join',{code:c});if(s)enter(s);else if(!code)home()}
-function enter(s){code=s.code;try{history.replaceState(null,'',location.pathname+location.search+'#erwachen-'+code)}catch(e){}
+function enter(s){stopPreview(true);code=s.code;try{history.replaceState(null,'',location.pathname+location.search+'#erwachen-'+code)}catch(e){}
  if(prevMus===null)prevMus=(APP.P.eq&&APP.P.eq.music)||'';apply(s);clearInterval(poll);poll=setInterval(()=>refresh(true),2000);if(un)un();un=NET.subscribeSpirit(s.rid,()=>refresh(true))}
 function stopRoom(){for(const b in minis){Object.values(minis[b]).forEach(m=>m.base.destroy());for(const k in minis[b])delete minis[b][k];$(b).innerHTML='';$(b).dataset.room=''}clearInterval(poll);poll=null;if(un){un();un=null}code='';R=null;key='';try{if(/^#erwachen-/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 let rq=false;async function refresh(quiet){if(!code||rq)return;rq=true;try{const s=await api('api_sp_state',{code},{quiet});if(s)apply(s)}finally{rq=false}}
@@ -96,10 +113,10 @@ function play(){bases('sgPl');
   $('sgBody').innerHTML=(rv.winner?`<p style="margin:0;font-weight:800;color:#ffc95a">${mine?'✦ Deine Antwort hat gewonnen!':esc(rv.judgeName||'')+' wählt die Antwort von '+esc(rv.winName||'')+'.'}</p>`:`<p style="margin:0;color:#ff9ad8">${WHY[rv.why]||'Kein Punkt in dieser Runde.'}</p>`)+
    `<div class="spans">${(rv.answers||[]).map(a=>`<div class="spa ${a.win?'win':''}">${esc(a.text)}<small>— ${esc(a.name)}${a.win?' · ✦ +1 Punkt':''}</small></div>`).join('')}</div>`+
    ((R.host||R.isJudge)&&R.round+1<R.rounds?`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn spg" id="sgNext">Nächste Frage</button></div>`:'')+(R.round+1>=R.rounds?'<p class="sm" style="color:#cbbcff">Gleich kommt die Auswertung …</p>':'');
-  if(rv.winner)enlighten(rv.winner);if(mine)SFX.coin();if($('sgNext'))$('sgNext').onclick=async()=>{const s=await api('api_sp_next',{code,round:R.round});if(s)apply(s)};
+  if(rv.winner)enlighten(rv.winner);if(mine)myLight('Erleuchtung · +1 Punkt');if($('sgNext'))$('sgNext').onclick=async()=>{const s=await api('api_sp_next',{code,round:R.round});if(s)apply(s)};
   const nj=R.players.find(p=>p.id===R.nextJudge);if(nj&&R.round+1<R.rounds)$('sgBody').insertAdjacentHTML('beforeend',`<p class="sm" style="color:#cbbcff">Nächster Beurteiler: ${esc(nj.name)}${nj.me?' (du)':''}</p>`)}
  key=k}
-function ended(){const F=R.final||{st:[]},st=F.standings||[],me=st.find(x=>x.id===R.me)||{};clearInterval(poll);poll=null;
+function ended(){const F=R.final||{st:[]},st=F.standings||[],me=st.find(x=>x.id===R.me)||{};clearInterval(poll);poll=null;if(key!=='ended'&&me.win)myLight(F.tie?'Geteilter Sieg · +'+fmt(me.licht)+' ✦':'Höchste Erleuchtung · +'+fmt(me.licht)+' ✦',true);
  $('sgRound').textContent=`${F.rounds||R.rounds} Fragen`;$('sgTimer').textContent='';$('sgRole').textContent='Auswertung';$('sgQ').textContent=me.win?(F.tie?'Geteilter Sieg ✦':'Du bist am weitesten erwacht ✦'):'Das Erwachen ist vorbei';
  $('sgBody').innerHTML=`<div class="spans">${st.map(x=>`<div class="spa ${x.win?'win':''}"><b>${x.rank}. ${esc(x.name)}</b>${x.id===R.me?' (du)':''}<small>${x.score} Punkt${x.score===1?'':'e'} · +${fmt(x.licht)} ✦ Licht</small></div>`).join('')}</div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn spg" id="sgHome">Zur spirituellen Basis</button></div>`;

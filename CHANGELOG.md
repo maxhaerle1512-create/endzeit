@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.4.0 · Mehr Shop, Vorschau, Erleuchtung (Dezember 2026, Testversion)
+- Bunker-Shop: 13 neue Artikel (Musik, Effekt-Paket, Partikel, Themen, Bildschirm-Effekte, Deko), dazu Luxus: Weltuntergangs-Symphonie, Diamant-Bunker, Goldene Statue (24.000–25.000 Vorräte, nur mit Lager Stufe 5 erreichbar).
+- Spiritueller Shop: Sternenportal, 3 neue Klänge, 3 neue Effekte; Luxus: Ewiges Om (50.000 Licht), Kosmisches Bewusstsein (100.000 Licht).
+- Anprobieren: Jeder Artikel lässt sich 12 s testen (Musik anhören, Thema/Partikel/Effekt live, Welt/Deko am eigenen Bunker, Gadgets im Bunker unter „Ansehen“, spirituelle Teile direkt in der Basis). Danach wird automatisch zurückgestellt; Kaufen direkt aus der Vorschau.
+- Erleuchtung für dich: Vollbild-Lichtanimation bei eigenem Punkt, Gesamtsieg und jedem Kauf im spirituellen Shop.
+
 ## 0.3.1 · Erwachen: Fehlerbehebung und mehr Tiefe (Dezember 2026, Testversion)
 - Behoben: Bildschirm sprang alle 2 Sekunden nach oben (der Raum-Bildschirm wurde bei jeder Aktualisierung neu eingeblendet).
 - Basen aller Spieler in Lobby und Spiel sichtbar (eigene hervorgehoben), mit „Erleuchtung“ in Prozent.

@@ -37,6 +37,8 @@ function mount(cv,opt={}){
   for(let k=0;k<3;k++){const y0=H*(.12+k*.11),col=[hsl(175+hue*.2,90,55,.07+.05*breath),hsl(305,90,60,.06),hsl(45,95,60,.05)][k];c.strokeStyle=col;c.lineWidth=H*.09;c.beginPath();
    for(let x=-20;x<=W+20;x+=16){const y=y0+Math.sin(x/(W*.18)+t*.25+k*2)*H*.05+Math.sin(x/(W*.07)-t*.4)*H*.012;x<0?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}
   c.restore();
+  if(L('kosmos')){c.save();c.translate(cx,cy);c.globalCompositeOperation='lighter';for(let k=0;k<(mini?160:420);k++){const a=k*.38+t*.04,r=R*.02+k*(mini?.0045:.0019)*R,arm=k%3;
+    const x=Math.cos(a+arm*TAU/3)*r,y=Math.sin(a+arm*TAU/3)*r*.55;c.fillStyle=hsl((hue+k*2)%360,100,70,.5);c.fillRect(x,y,1.6,1.6)}c.restore()}
   if(!mini)for(let i=0;i<60;i++){const a=.2+.3*Math.sin(t*.7+i*1.7);c.fillStyle=`rgba(230,220,255,${a})`;c.fillRect((i*137.7)%W,(i*71.3)%(H*.7),1.3,1.3)}
   // 2 Kaleidoskop-Mandala hinter dem Kern (dreht langsam, Farben wandern)
   c.save();c.translate(cx,cy);c.scale(sc,sc*.92);c.globalCompositeOperation='lighter';
@@ -47,6 +49,9 @@ function mount(cv,opt={}){
   // Blume des Lebens (heilige Geometrie)
   c.strokeStyle=hsl((hue+180)%360,90,70,.08+.05*breath);c.lineWidth=1;const fr=mr*.22;for(let k=0;k<6;k++){c.beginPath();c.arc(Math.cos(k*TAU/6)*fr,Math.sin(k*TAU/6)*fr,fr,0,TAU);c.stroke()}c.beginPath();c.arc(0,0,fr,0,TAU);c.stroke();
   c.restore();
+  if(F('kaleido')){c.save();c.translate(cx,cy);c.globalCompositeOperation='lighter';const seg=16,rr=Math.max(W,H)*.75;
+   for(let k=0;k<seg;k++){c.save();c.rotate(k*TAU/seg+t*.03);if(k%2)c.scale(1,-1);for(let j=1;j<6;j++){c.strokeStyle=hsl((hue+j*50+k*8)%360,100,62,.06+.03*breath);c.lineWidth=2;
+    c.beginPath();c.moveTo(rr*.08*j,0);c.quadraticCurveTo(rr*.12*j,rr*.04*j*Math.sin(t*.4+j),rr*.17*j,0);c.stroke()}c.restore()}c.restore()}
   // Nebel
   for(let k=0;k<3;k++){const y=H*(.8+k*.07),gg=c.createLinearGradient(0,y-40,0,y+60);gg.addColorStop(0,'rgba(120,80,200,0)');gg.addColorStop(.5,`rgba(${150-k*20},${80+k*25},230,${.13+.05*breath})`);gg.addColorStop(1,'rgba(40,20,80,0)');
    c.fillStyle=gg;c.beginPath();c.moveTo(0,y+60);for(let x=0;x<=W;x+=24)c.lineTo(x,y+Math.sin(x/90+t*.3+k)*9);c.lineTo(W,y+60);c.fill()}
@@ -61,6 +66,10 @@ function mount(cv,opt={}){
   const extra=[[.08,.36],[.92,.32],[.3,.22],[.7,.2]].slice(0,L('insel')+(mini?0:1));
   for(const k in ISLES)island(c,ISLES[k][0]*W,ISLES[k][1]*H+Math.sin(t*.5+ISLES[k][0]*9)*5,R*.1,t,true,hue);
   for(const [u,v] of extra)island(c,u*W,v*H+Math.sin(t*.4+u*7)*6,R*.055,t,false,hue);
+  if(L('portal')){const px=W*.82,py=H*.22,pr=R*(.06+.025*L('portal'));c.save();c.translate(px,py);c.globalCompositeOperation='lighter';
+   for(let k=0;k<(mini?30:80);k++){const a=k*.7+t*(1+k*.01),r=pr*(.15+((k*37)%100)/110);c.fillStyle=hsl((hue+k*9)%360,100,75,.8);c.fillRect(Math.cos(a)*r,Math.sin(a)*r*1.4,1.8,1.8)}
+   c.strokeStyle=hsl((hue+45)%360,100,70,.9);c.lineWidth=3;c.beginPath();c.ellipse(0,0,pr,pr*1.4,0,0,TAU);c.stroke();c.strokeStyle=hsl((hue+175)%360,100,65,.6);c.lineWidth=1.5;c.beginPath();c.ellipse(0,0,pr*1.15,pr*1.6,0,0,TAU);c.stroke();
+   const gg=c.createRadialGradient(0,0,0,0,0,pr);gg.addColorStop(0,'rgba(255,255,255,.5)');gg.addColorStop(1,'rgba(120,60,255,0)');c.fillStyle=gg;c.beginPath();c.ellipse(0,0,pr,pr*1.4,0,0,TAU);c.fill();c.restore()}
   // Knoten: schwebende Kristalle, mit dem Kern verbunden
   for(let i=0;i<L('knoten')*2;i++){const a=t*.12+i*TAU/(L('knoten')*2),x=cx+Math.cos(a)*R*.38,y=cy+Math.sin(a)*R*.17-R*.04;c.strokeStyle=hsl((hue+i*40)%360,90,65,.18);c.lineWidth=1;c.beginPath();c.moveTo(cx,cy);c.lineTo(x,y);c.stroke();
    c.save();c.translate(x,y);c.rotate(t*.8+i);c.globalCompositeOperation='lighter';c.fillStyle=hsl((300+i*30)%360,100,70,.85);c.beginPath();c.moveTo(0,-6);c.lineTo(4,0);c.lineTo(0,6);c.lineTo(-4,0);c.fill();c.restore()}
@@ -100,6 +109,10 @@ function mount(cv,opt={}){
    for(let i=rain.length-1;i>=0;i--){const m=rain[i];m.y+=m.v/60;m.r+=.012;if(m.y>H+20){rain.splice(i,1);continue}c.save();c.translate(m.x,m.y);c.rotate(m.r);c.strokeStyle=hsl((m.h+t*20)%360,100,70,.65);c.lineWidth=1;
     for(let k=0;k<8;k++){c.rotate(TAU/8);c.beginPath();c.ellipse(m.s*.6,0,m.s*.5,m.s*.18,0,0,TAU);c.stroke()}c.restore()}}
   if(F('puls')){c.fillStyle=hsl(hue,95,60,.05+.04*breath);c.fillRect(0,0,W,H)}
+  if(F('sterne')){if(!st.__ss)st.__ss=[];const ss=st.__ss;if(ss.length<(mini?2:5)&&Math.random()<.03)ss.push({x:Math.random()*W*.8,y:Math.random()*H*.4,l:1});
+   for(let i=ss.length-1;i>=0;i--){const q=ss[i];q.l-=.02;q.x+=6;q.y+=2.5;if(q.l<=0){ss.splice(i,1);continue}const gr=c.createLinearGradient(q.x-60,q.y-25,q.x,q.y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,`rgba(255,255,255,${q.l})`);
+    c.strokeStyle=gr;c.lineWidth=2;c.beginPath();c.moveTo(q.x-60,q.y-25);c.lineTo(q.x,q.y);c.stroke()}}
+  if(F('regenbogen')||L('kosmos')){for(let k=0;k<7;k++){c.strokeStyle=hsl((k*51+t*30)%360,100,62,(.05+.04*breath)*(L('kosmos')?1.4:1));c.lineWidth=R*.018;c.beginPath();c.ellipse(cx,cy,R*(.42+k*.035)*sc,R*(.42+k*.035)*.45*sc,0,0,TAU);c.stroke()}}
   c.restore();
   if(flare>.05){c.fillStyle=`rgba(255,240,200,${flare*.25})`;c.fillRect(0,0,W,H)}
   raf=requestAnimationFrame(frame)}
