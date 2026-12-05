@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get -qq update && sudo apt-get -qq install -y postgresql-client
       - name: Datenbank aufsetzen und Spielregeln testen
-        run: sh tools/reset_local_db.sh && python3 tools/tests/db_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_schaden_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_spirit_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_auge_test.py
+        run: sh tools/reset_local_db.sh && python3 tools/tests/db_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_schaden_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_spirit_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_auge_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_orden_test.py
 
   migrate:
     needs: test

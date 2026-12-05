@@ -102,5 +102,14 @@ window.NET = (() => {
     const un = () => { try { sb.removeChannel(ch); } catch (e) {} };
     subs.push(un); return un;
   }
-  return { init, signUp, signIn, signOut, resetPassword, rpc, subscribeRoom, subscribeSpirit, get user() { return user; }, driver: drv, realtime: drv === 'supabase' };
+  function subscribeOrden(rid, cb) {
+    if (drv !== 'supabase' || !sb || !rid) return () => {};
+    const ch = sb.channel('or-' + rid)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'o_rooms', filter: 'id=eq.' + rid }, cb)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'o_players', filter: 'room_id=eq.' + rid }, cb)
+      .subscribe();
+    const un = () => { try { sb.removeChannel(ch); } catch (e) {} };
+    subs.push(un); return un;
+  }
+  return { init, signUp, signIn, signOut, resetPassword, rpc, subscribeRoom, subscribeSpirit, subscribeOrden, get user() { return user; }, driver: drv, realtime: drv === 'supabase' };
 })();

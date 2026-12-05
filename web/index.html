@@ -407,11 +407,70 @@ body.auge{background:#030806;min-height:100vh;min-height:100dvh}html:has(body.au
 @keyframes ahaI{0%,100%{opacity:0}8%{opacity:1}14%{opacity:.2}20%{opacity:.9}30%{opacity:.4}60%{opacity:.6}}
 @media(prefers-reduced-motion:reduce){.ac.aha,.afloat{animation:none}#ahaOv.go i,#ahaOv.go b{animation-duration:1.2s}}
 @media(max-width:520px){.acs{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.atop{gap:10px}.aakte{width:78px}}
+/* ---------- DER ORDEN: Tempel (Mitternachtsblau, Gold, Licht/Schatten) ---------- */
+body.orden{background:#05061a;min-height:100vh;min-height:100dvh}html:has(body.orden){background:#05061a}body.orden::after{display:none}body.orden #fx,body.orden #bg,body.orden #siren,body.orden #hpTop{display:none!important}
+.or{--o1:#e8c36a;--o2:#7fe3ff;--o3:#8a5cff;--obg:rgba(14,14,44,.86);--oln:rgba(232,195,106,.28);color:#ece6ff;font-family:Barlow,system-ui}
+.or .panel{background:var(--obg);border-color:var(--oln)}
+.or h2,.or h3{font-weight:800;letter-spacing:.03em;color:#fff4d6}.or h3{margin:14px 0 8px}
+.or .btn{border-color:rgba(232,195,106,.4);background:rgba(20,18,58,.92);color:#f3ead2}
+.or .btn.org,.btn.org{background:linear-gradient(120deg,#e8c36a,#c79a3a 60%,#8a5cff);color:#120d26;border-color:#ffe3a0;box-shadow:0 0 20px rgba(232,195,106,.35)}
+.or .btn:disabled{opacity:.45}.or .btn.on{background:#e8c36a;color:#120d26}
+.or input[type=text],.or select{min-height:44px;border-radius:10px;border:1px solid var(--oln);background:rgba(6,6,24,.9);color:#f3ead2;font:16px Barlow,system-ui;padding:6px 10px}
+.omut{color:#a99cc8}.okc{color:#7fe3ff}.warnc{color:#ff9a7a}
+.orhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.orbw{font-size:22px;font-weight:800;color:var(--o1);text-shadow:0 0 12px rgba(232,195,106,.45)}.orbw small{font-size:12px;color:#a99cc8;font-weight:600}
+.orstage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--oln);aspect-ratio:16/9;min-height:240px;max-height:62vh;box-shadow:0 0 40px rgba(138,92,255,.18)}
+.orstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.orrank{margin-top:10px}.orrank b.rn{font-size:20px;color:#fff4d6}.orbar{height:8px;border-radius:5px;background:#1a1640;overflow:hidden;margin:6px 0}.orbar i{display:block;height:100%;background:linear-gradient(90deg,#8a5cff,#e8c36a);transition:width .8s}
+.orgames{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}.orgames .panel{display:grid;gap:8px;align-content:start}.orgames .panel b.gt{font-size:20px;color:#fff4d6}.orgames p{margin:0}
+.orkick{font:800 11px Barlow,Arial;letter-spacing:.12em;text-transform:uppercase;color:var(--o2)}
+.orgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px}
+.ori{border:1px solid var(--oln);border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(10,10,34,.7)}.ori p{margin:4px 0 8px;font-size:14px;color:#cfc4f0;font-style:italic}.ori.done{opacity:.7}.ori.done b{color:var(--o2)}.ori.cur{border-color:var(--o1);box-shadow:0 0 18px rgba(232,195,106,.2)}.ori.lock{opacity:.45}
+.orfrags{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.orf{position:relative;border:1px dashed rgba(170,160,200,.35);border-radius:10px;padding:8px;min-height:84px;background:rgba(8,8,28,.6)}
+.orf b{position:absolute;right:8px;top:6px;font-size:11px;color:#a99cc8}.orl{display:block;font:800 26px Barlow;color:#5a5480}.orf p{margin:2px 0 0;font-size:12px;color:#8f86b5;line-height:1.35}
+.orf.on{border-style:solid;border-color:var(--o1);background:rgba(40,30,70,.7)}.orf.on .orl{color:var(--o1);text-shadow:0 0 12px rgba(232,195,106,.6)}.orf.on p{color:#ece6ff}
+.orranks{margin:0;padding-left:18px;font-size:14px;color:#a99cc8}.orranks li{margin:3px 0}.orranks li.on{color:#f3ead2}.orranks li.on b{color:var(--o1)}
+.orpl{display:flex;flex-wrap:wrap;gap:6px}.orpl span{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(30,26,80,.8);border:1px solid var(--oln)}.orpl .d{border-color:var(--o2)}.orpl .off{opacity:.45}.orpl .me{border-color:var(--o1)}
+.ortimer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;color:var(--o2)}.ortimer.low{color:#ff9a7a}
+.orscene{border:1px solid var(--o1);border-radius:14px;padding:14px 16px;background:linear-gradient(160deg,rgba(40,30,80,.8),rgba(10,10,30,.9));box-shadow:0 0 30px rgba(232,195,106,.12)}
+.orscene p{margin:6px 0 0;font-size:clamp(16px,2.4vw,19px);line-height:1.6;color:#fff6e0}.orscene .sm{color:var(--o2);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.orhints{display:grid;gap:6px}.orhints div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:rgba(14,14,44,.85);border:1px solid rgba(232,195,106,.15)}
+.orhints div.me{border-color:var(--o2)}.orhints div.win{border-color:var(--o1);box-shadow:0 0 16px rgba(232,195,106,.3)}.orhints b{color:#fff4d6}.orhints small{color:#8f86b5}
+.orpick{display:flex;flex-wrap:wrap;gap:8px}.orpick.col{flex-direction:column}.orpick .btn{min-height:46px;text-align:left}.orpick small{display:block;font-size:11px;color:#a99cc8;letter-spacing:.06em;text-transform:uppercase}.orpick .btn.on small{color:#3a2a10}
+.orchk{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px;cursor:pointer}.orchk input{width:20px;height:20px}
+.orres{border:1px solid var(--o2);border-radius:14px;padding:12px 14px;background:rgba(20,40,70,.55);margin-bottom:12px}.orres.hot{border-color:#ff9a7a;background:rgba(70,20,40,.5)}.orres b{font-size:17px}.orres p{margin:6px 0 0}
+.orvers{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.orvers>div{border:1px solid var(--oln);border-radius:12px;padding:10px 12px;background:rgba(10,10,34,.8)}.orvers .alt{border-color:var(--o3)}.orvers p{margin:4px 0 0;line-height:1.55}
+.orvers mark{background:var(--o1);color:#120d26;border-radius:4px;padding:0 3px;font-weight:800}.orvers .alt mark{background:var(--o3);color:#fff}
+.orgain{font-size:22px;font-weight:800;color:var(--o1);text-align:center;margin:14px 0 6px}
+.orcase{border-left:4px solid var(--o1);padding:10px 12px;border-radius:0 12px 12px 0;background:rgba(232,195,106,.06);margin-bottom:12px}.orcase b{font-size:19px;color:#fff4d6;display:block}.orcase p{margin:6px 0;line-height:1.55}.orcase .sm{color:var(--o2);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.orth{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.orth span{font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--oln);background:rgba(10,10,34,.8)}.orth small{display:block;font-size:10px;color:var(--o2);letter-spacing:.08em;text-transform:uppercase}
+.orkb{display:grid;gap:14px;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr)}
+.orboard{position:relative;min-height:220px;border-radius:12px;padding:14px;background:radial-gradient(circle at 30% 20%,#5a4128,#3a2a18 60%,#2a1d10);box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 0 0 6px #2b1e12}
+.orthreads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.orthreads path{fill:none;stroke:#e0202f;stroke-width:2.4;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}.orthreads circle{fill:#ff3b4a}
+.orcards{position:relative;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.orclue{position:relative;display:block;width:100%;text-align:left;font:inherit;color:#2a2010;padding:12px 10px 8px;border:0;border-radius:3px;background:linear-gradient(170deg,#f3e6c4,#dccb9c);box-shadow:0 6px 14px rgba(0,0,0,.5);transform:rotate(var(--r,0deg));cursor:pointer}
+.orclue p{margin:0;font-size:14px;line-height:1.4}.orclue small{display:block;margin-top:6px;font-size:11px;color:#6a5a3a}.orclue::before{content:"";position:absolute;left:50%;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#d22;box-shadow:0 2px 2px rgba(0,0,0,.5)}
+.orclue.mine{background:linear-gradient(170deg,#e3f2ff,#bcd6ee)}.orclue.sel{outline:3px solid var(--o2);box-shadow:0 0 22px rgba(127,227,255,.7)}.orclue.fake{background:linear-gradient(170deg,#f4c9c9,#d99a9a)}
+#kbHand .orclue{transform:none;cursor:default;margin-bottom:8px}#kbHand .orclue .btn{margin-top:8px;min-height:36px}
+.stamp{position:absolute;right:6px;bottom:6px;font:800 11px Barlow;letter-spacing:.1em;padding:1px 6px;border:2px solid;border-radius:4px;transform:rotate(-8deg);font-style:normal}.stamp.f{color:#b3001b;border-color:#b3001b}.stamp.e{color:#1a6b3a;border-color:#1a6b3a}
+.ornote{position:relative;padding:10px;border-radius:2px;background:#fff59a;color:#3a3410;box-shadow:0 6px 12px rgba(0,0,0,.45);transform:rotate(var(--r,0deg))}.ornote p{margin:0;font-size:14px;font-family:'Comic Sans MS',Barlow,system-ui}.ornote small{display:block;margin-top:4px;font-size:11px;color:#6a6020}
+.ortool{position:sticky;bottom:10px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border-radius:12px;background:rgba(5,6,26,.96);border:2px solid var(--o2)}
+body.orden[data-zone="1"] #sOEcho{--zbg:radial-gradient(ellipse at 50% 0%,rgba(230,210,120,.16),transparent 60%)}body.orden[data-zone="2"] #sOEcho{--zbg:radial-gradient(ellipse at 50% 0%,rgba(127,227,255,.18),transparent 60%)}
+#sOEcho{background:var(--zbg);border-radius:18px}
+.orside{padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:12px}.orside.licht{background:rgba(127,227,255,.1);border:1px solid var(--o2)}.orside.schatten{background:rgba(138,92,255,.14);border:1px solid var(--o3)}.orside b{letter-spacing:.12em}
+.orplace{text-align:center;padding:22px 14px;border-radius:16px;border:1px solid var(--oln);background:linear-gradient(180deg,rgba(230,210,140,.08),rgba(5,6,26,.6))}.orplace h2{margin:0;font-size:clamp(24px,4.4vw,36px)}.orplace p{margin:10px auto 0;max-width:560px;font-size:17px;line-height:1.6;color:#e6ddff;font-style:italic}
+.orechos{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.orecho{border:1px solid rgba(232,195,106,.35);border-radius:12px;padding:10px 12px;background:rgba(232,195,106,.07);box-shadow:0 0 18px rgba(232,195,106,.08)}
+.orecho p{margin:0;font-size:16px;font-style:italic;color:#fff2cc}.orecho small{display:block;margin-top:6px;color:#a99cc8;font-size:12px}.orecho.faded{opacity:.45;filter:blur(.3px)}.orecho.wahr{border-color:var(--o2)}.orecho.luege{border-color:#ff9a7a}.orecho .orchk{margin:8px 0 0}
+.ordoors{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.ordoor{min-height:86px!important;font-size:16px!important;font-weight:800;background:linear-gradient(180deg,rgba(40,34,90,.95),rgba(14,12,40,.95))!important;box-shadow:inset 0 0 0 1px rgba(232,195,106,.3),0 8px 20px rgba(0,0,0,.4)}.ordoor:hover{box-shadow:0 0 24px rgba(232,195,106,.45)}
+.orbuild{margin-top:14px;border:1px solid var(--o1);border-radius:14px;padding:12px;background:rgba(232,195,106,.06)}.orbuild .row{gap:8px;flex-wrap:wrap}.orprev{font-size:17px;font-style:italic;color:#fff2cc;margin:10px 0}
+.m-or{--mc:#e8c36a;--mg:rgba(232,195,106,.45);--mbg:#0a0a24}.m-or .mgo{background:linear-gradient(120deg,#e8c36a,#8a5cff);color:#120d26}
+@media(max-width:900px){.orgames,.orgrid,.orkb{grid-template-columns:minmax(0,1fr)}.orfrags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ordoors,.orvers{grid-template-columns:minmax(0,1fr)}.ordoor{min-height:56px!important}.orhints div{grid-template-columns:1fr}.orstage{min-height:0}}
 /* ---------- Startseite: drei Spielmodi ---------- */
 .mhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:6px 0 16px}
 .mtitle{margin:0;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;font-size:clamp(38px,8vw,64px);letter-spacing:.06em;color:var(--haz);text-shadow:0 0 24px rgba(255,176,0,.35)}
 .mhead .acct{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.modes{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.modes{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .mode{position:relative;display:flex;flex-direction:column;text-align:left;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;font:inherit;color:#fff;border:2px solid var(--mc);background:var(--mbg);box-shadow:0 10px 30px rgba(0,0,0,.45);transition:transform .25s,box-shadow .25s}
 .mode:hover,.mode:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 1px var(--mc),0 0 36px var(--mg),0 14px 40px rgba(0,0,0,.5)}
 .mpic{position:relative;aspect-ratio:16/10;overflow:hidden;background:#000}.mpic img,.mpic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -423,7 +482,7 @@ body.auge{background:#030806;min-height:100vh;min-height:100dvh}html:has(body.au
 .m-end{--mc:#ffb000;--mg:rgba(255,176,0,.45);--mbg:#140c06}.m-end .mtxt b{font-family:'Black Ops One',Impact,sans-serif;font-weight:400;letter-spacing:.02em}
 .m-sp{--mc:#3ff2e0;--mg:rgba(160,110,255,.55);--mbg:#160b36}.m-sp .mgo{background:linear-gradient(120deg,#3ff2e0,#a06bff,#ff4fd8)}
 .m-au{--mc:#ff2a3d;--mg:rgba(255,42,61,.45);--mbg:#040a07}.m-au .mtxt b{letter-spacing:.08em}.m-au .mgo{color:#fff}
-@media(max-width:900px){.modes{grid-template-columns:minmax(0,1fr)}.mpic{aspect-ratio:16/8}}
+@media(max-width:1100px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.modes{grid-template-columns:minmax(0,1fr)}.mpic{aspect-ratio:16/8}}
 /* ---------- Endzeit-Übersicht ---------- */
 .hubhead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin:4px 0 14px}
 .hubh{margin:18px 0 8px;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;color:var(--haz);letter-spacing:.05em}
@@ -534,13 +593,14 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 <div id="outOv" class="hide" role="alertdialog" aria-labelledby="outH"><div class="outc"><h2 id="outH">AUSGESCHIEDEN</h2><p id="outT"></p><button class="btn pri" id="outOk">Zuschauen</button></div></div>
 <div class="wrap">
 <section id="sStart" class="hide">
- <div class="mhead"><div><h1 class="mtitle">ENDZEIT</h1><p class="mut" style="margin:2px 0 0">Wähle deinen Spielmodus. Jeder Modus hat seine eigene Basis, Währung und seinen eigenen Shop.</p></div>
+ <div class="mhead"><div><h1 class="mtitle">ENDZEIT</h1><p class="mut" style="margin:2px 0 0">Wähle deinen Spielmodus. Jeder Modus hat seine eigene Basis, Währung und seinen eigenen Fortschritt.</p></div>
   <div class="acct"><span class="sm mut">Angemeldet als <b id="accName"></b></span><button class="btn sm2" id="bName">Name ändern</button><button class="btn sm2" id="bLogout">Abmelden</button></div></div>
  <form id="nameF" class="row hide" style="gap:6px;margin:0 0 10px"><input type="text" id="nmNew" maxlength="20" style="flex:1 1 140px" aria-label="Neuer Spielername"><button class="btn sm2">Speichern</button></form><span id="nameRow" class="hide"></span>
  <div class="modes">
   <button class="mode m-end" id="mEnd"><div class="mpic"><img id="mEndImg" alt=""></div><div class="mtxt"><span class="mkick">☢ Modus 1 · allein oder bis 6</span><b>Endzeit-Einschätzung</b><p>Weltuntergänge einordnen, Experten schlagen, deinen Bunker am Leben halten.</p><span class="mstat" id="mEndSt"></span></div><span class="mgo">Öffnen →</span></button>
   <button class="mode m-sp" id="mSp"><div class="mpic"><canvas id="mSpCv"></canvas></div><div class="mtxt"><span class="mkick">✦ Modus 2 · ab 3 Spielern</span><b>Spirituelles Erwachen</b><p>Tiefe Fragen, anonyme Antworten, ein Beurteiler wählt. Deine Basis erwacht mit jedem Licht.</p><span class="mstat" id="mSpSt"></span></div><span class="mgo">Öffnen →</span></button>
   <button class="mode m-au" id="mAu"><div class="mpic"><canvas id="mAuCv"></canvas></div><div class="mtxt"><span class="mkick">◉ Modus 3 · allein oder ab 3</span><b>DAS AUGE</b><p>Verschwörungstheorien von S bis F einordnen und herausfinden, was wirklich dran ist.</p><span class="mstat" id="mAuSt"></span></div><span class="mgo">Öffnen →</span></button>
+  <button class="mode m-or" id="mOr"><div class="mpic"><canvas id="mOrCv"></canvas></div><div class="mtxt"><span class="mkick">◬ Modus 4 · allein oder ab 3</span><b>Der Orden</b><p>Augen auf: Risse in der Realität, Kaninchenbauten, Echos aus dem Zwischenreich. Steig auf bis zum Erwachten.</p><span class="mstat" id="mOrSt"></span></div><span class="mgo">Öffnen →</span></button>
  </div>
 </section>
 
@@ -652,6 +712,39 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
   <div class="panel"><div class="sm" style="color:#cbbcff;margin-bottom:6px" id="sgRole"></div><div class="spq" id="sgQ"></div><div id="sgBody" style="margin-top:12px"></div></div>
   <div class="spcs" id="sgPl" style="margin-top:12px"></div>
   <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="sgLeave">Raum verlassen</button></div></div></section>
+<section id="sOrden" class="hide or">
+  <div class="orhead"><div><h2 style="margin:0">◬ Der Orden</h2><span class="sm omut">Sieh hin. Hinterfrage. Erwache. Eigener Fortschritt – hat nichts mit Bunker, Licht oder Indizien zu tun.</span></div>
+   <div class="row" style="gap:10px;align-items:center"><span class="orbw" id="orBw">0 ◬ <small>Bewusstsein</small></span><button class="btn" id="orBack">← Modi</button></div></div>
+  <div class="orstage"><canvas id="orCv" aria-label="Der Tempel des Ordens"></canvas></div>
+  <div class="panel orrank"><span class="orkick" style="display:block">Dein Rang</span><b class="rn" id="orRang"></b><div class="orbar"><i id="orBar"></i></div><p class="sm" id="orNext" style="margin:0"></p></div>
+  <div class="orgames">
+   <div class="panel"><span class="orkick">Mehrspieler · ab 3</span><b class="gt">Der Riss</b><p class="sm omut">Alle sehen dieselbe Szene – nur einer lebt in einer leicht anderen Zeitlinie. Und weiß es selbst nicht.</p>
+    <button class="btn org" data-orhost="riss">Raum erstellen</button><div class="row"><input type="text" id="orRc" maxlength="5" placeholder="Code" style="flex:1 1 90px;text-transform:uppercase"><button class="btn" data-orjoin="orRc">Beitreten</button></div></div>
+   <div class="panel"><span class="orkick">Mehrspieler · ab 3, besser ab 4</span><b class="gt">Der Kaninchenbau</b><p class="sm omut">Eine Anomalie, drei Theorien, eine Pinnwand. Einer von euch ist der Schläfer und legt falsche Spuren. Deine Klarheit: <b id="orKl"></b></p>
+    <button class="btn org" data-orhost="kb">Raum erstellen</button><div class="row"><input type="text" id="orKc" maxlength="5" placeholder="Code" style="flex:1 1 90px;text-transform:uppercase"><button class="btn" data-orjoin="orKc">Beitreten</button></div></div>
+   <div class="panel"><span class="orkick">Allein · jederzeit</span><b class="gt">Echos</b><p class="sm omut">Wandere durch das Zwischenreich. Andere Suchende haben Botschaften hinterlassen – Licht oder Schatten? Jede Woche verschieben sich die Wege.</p>
+    <button class="btn org" id="orZ1">Das Zwischenreich betreten</button><button class="btn" id="orZ2">Das Innere</button><p class="sm omut" id="orEchoSt" style="margin:0"></p><div id="orEchoRes"></div></div>
+  </div>
+  <div id="orResume"></div>
+  <div class="orgrid">
+   <div class="panel"><h3 style="margin-top:0">Initiation</h3><p class="sm omut" style="margin:0">Für jeden Rang brauchst du Bewusstsein <b>und</b> die Lösung eines Rätsels. Die Antworten sind im Spiel versteckt.</p><div id="orRid"></div></div>
+   <div class="panel"><h3 style="margin-top:0">Saison</h3><p class="sm" id="orSaison" style="margin:0 0 8px"></p><div class="orfrags" id="orFrag"></div>
+    <h3>Ränge</h3><ol class="orranks" id="orRanks" start="0"></ol></div>
+  </div>
+</section>
+<section id="sOLobby" class="hide or"><div class="panel" style="max-width:680px;margin:0 auto">
+  <span class="orkick" id="olMode"></span><h2 style="margin:4px 0 0">◬ Raum <span id="olCode" style="color:var(--o1);letter-spacing:.12em"></span></h2>
+  <p class="sm omut" id="olRules"></p><div class="orpl" id="olPl"></div>
+  <div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="olCopy">Einladung kopieren</button><button class="btn org" id="olStart">Beginnen</button><button class="btn" id="olLeave">Verlassen</button></div>
+  <p class="sm omut" id="olHint"></p></div></section>
+<section id="sOPlay" class="hide or"><div style="max-width:980px;margin:0 auto">
+  <div class="orhead"><b id="opTitle"></b><span class="ortimer" id="opTimer"></span></div>
+  <div class="panel"><div class="sm" id="opRole" style="margin-bottom:10px"></div><div id="opBody"></div></div>
+  <div class="orpl" id="opPl" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="opLeave">Raum verlassen</button></div></div></section>
+<section id="sOEcho" class="hide or"><div style="max-width:860px;margin:0 auto;padding:4px">
+  <div class="orhead"><b id="oeZone"></b><button class="btn" id="oeBack">← Tempel</button></div>
+  <div class="orside" id="oeSide"></div><div id="oeBody"></div></div></section>
 <section id="sAuge" class="hide au">
   <div class="auhead"><div><h2 style="margin:0">◉ DAS AUGE</h2><span class="sm amut">Verschwörungstheorien einordnen. Eigene Kammer, eigene Indizien – hat nichts mit dem Bunker zu tun.</span></div>
    <div class="row" style="gap:10px;align-items:center"><span class="auind" id="auInd">0 <small>Indizien</small></span><button class="btn" id="auBack">← Modi</button></div></div>
@@ -714,7 +807,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="cards.js"></script>
-<script src="bunker.js"></script><script src="iso.js"></script><script src="arena.js"></script><script src="spirit-base.js"></script><script src="auge-base.js"></script>
-<script src="app.js"></script><script src="spirit.js"></script><script src="auge.js"></script>
+<script src="bunker.js"></script><script src="iso.js"></script><script src="arena.js"></script><script src="spirit-base.js"></script><script src="auge-base.js"></script><script src="orden-base.js"></script>
+<script src="app.js"></script><script src="spirit.js"></script><script src="auge.js"></script><script src="orden.js"></script>
 </body>
 </html>

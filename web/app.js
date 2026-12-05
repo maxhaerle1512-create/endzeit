@@ -132,15 +132,16 @@ async function introTitle(){$('ititle').classList.remove('hide');SFX.stamp();sha
 $('intro').addEventListener('pointerdown',async e=>{if($('intro').dataset.st)return;$('intro').dataset.st='1';await runIntro();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');introTitle()},{once:false});
 $('skip').onclick=e=>{e.stopPropagation();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');if($('ititle').classList.contains('hide'))introTitle()};
 /* ---------- Bildschirme ---------- */
-const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay','sEndzeit'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
+const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));document.body.classList.toggle('orden',/^sO(rden|Lobby|Play|Echo)$/.test(id));if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay','sEndzeit','sOrden','sOLobby','sOPlay','sOEcho'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0)};
 /* ---------- Startseite: drei Spielmodi ---------- */
 let mMini=null;const pics={};
 function bunkerPic(w,h){const k=w+'x'+h+JSON.stringify([P.bk&&P.bk.lv,P.bk&&P.bk.gad,P.eq&&P.eq.sky,P.eq&&P.eq.tog]);if(!pics[k])try{pics[k]=ISO.thumb(isoSt(),'out',w,h)}catch(e){pics[k]=''}return pics[k]}
 function renderStart(){show('sStart');$('hpTop').classList.add('hide');setDoom(.2);try{
   $('accName').textContent=P.name||'';$('mEndImg').src=bunkerPic(640,400);
   const k=rankOf(P.pts);$('mEndSt').textContent=`${RANKS[k][1]} · Bunker Level ${bkLv()} · ${P.vor.toLocaleString('de-DE')} Vorräte`;
-  if(!mMini)mMini={sp:SPBASE.mount($('mSpCv'),{mini:true}),au:AUGEBASE.mount($('mAuCv'),{mini:true})};
+  if(!mMini)mMini={sp:SPBASE.mount($('mSpCv'),{mini:true}),au:AUGEBASE.mount($('mAuCv'),{mini:true}),or:window.ORDENBASE?ORDENBASE.mount($('mOrCv'),{mini:true}):null};
   api('api_sp_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.sp.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.4});$('mSpSt').textContent=`${s.licht.toLocaleString('de-DE')} ✦ Licht · ${s.wins} Siege`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
+  api('api_o_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.or&&mMini.or.set({rang:s.rang,frag:s.frag});$('mOrSt').textContent=`${s.ranks[s.rang].n} · ${s.bw.toLocaleString('de-DE')} ◬ Bewusstsein · ${s.frag.length}/${s.saison.total} Fragmente`+(s.active?` · Raum ${s.active.code} läuft`:'')}).catch(()=>{});
   api('api_c_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.au.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.3});$('mAuSt').textContent=`${s.indizien.toLocaleString('de-DE')} Indizien · Enthüllung ${s.erl} %`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
  }catch(e){console.error(e)}}
 function renderEndzeit(){show('sEndzeit');try{renderStart2()}catch(e){console.error(e)}}
@@ -435,7 +436,7 @@ $('bLock').onclick=async()=>{if(G.sel<0||G.stop<0||G.locked)return;G.locked=true
 $('bNext2').onclick=async()=>{SFX.tap();if(G.mode==='multi'){if(!MR)return;$('bNext2').disabled=true;try{mApply(await api('api_room_next',{code:mCode,idx:G.i}))}catch(e){}finally{$('bNext2').disabled=false}return}
  if(G.fell){finish();return}if(G.i<G.deck.length-1){G.i++;loadCard()}else finish()};
 $('bSolo').onclick=startSolo;$('eAgain').onclick=startSolo;
-$('bBunker').onclick=()=>{SFX.tap();renderBunker()};$('mEnd').onclick=()=>{SFX.init();SFX.tap();renderEndzeit()};$('ezBack').onclick=()=>{SFX.tap();renderStart()};$('mSp').onclick=()=>{SFX.init();window.SP&&SP.home()};$('mAu').onclick=()=>{SFX.init();window.AUGE&&AUGE.home()};$('bShop').onclick=openShop;$('bShop2').onclick=openShop;$('eShop').onclick=()=>{mLeave(true);openShop()};$('shBack').onclick=()=>{SFX.tap();renderEndzeit()};$('eBunker').onclick=()=>{mLeave(true);renderBunker()};$('bBack').onclick=()=>{SFX.tap();renderEndzeit()};
+$('bBunker').onclick=()=>{SFX.tap();renderBunker()};$('mEnd').onclick=()=>{SFX.init();SFX.tap();renderEndzeit()};$('ezBack').onclick=()=>{SFX.tap();renderStart()};$('mSp').onclick=()=>{SFX.init();window.SP&&SP.home()};$('mAu').onclick=()=>{SFX.init();window.AUGE&&AUGE.home()};$('mOr').onclick=()=>{SFX.init();window.ORDEN&&ORDEN.home()};$('bShop').onclick=openShop;$('bShop2').onclick=openShop;$('eShop').onclick=()=>{mLeave(true);openShop()};$('shBack').onclick=()=>{SFX.tap();renderEndzeit()};$('eBunker').onclick=()=>{mLeave(true);renderBunker()};$('bBack').onclick=()=>{SFX.tap();renderEndzeit()};
 $('eHome').onclick=()=>{mLeave(true);renderEndzeit()};$('bQuit').onclick=()=>{mLeave(false);G.mode='';renderEndzeit()};
 
 /* ---------- Mehrspieler: Zustand liegt auf dem Server ---------- */
@@ -557,7 +558,7 @@ $('authf').onsubmit=async e=>{e.preventDefault();const em=$('aMail').value.trim(
   $('aPw').value='';enterGame()}catch(err){msg.style.color='var(--red)';msg.textContent=err.message}finally{$('aGo').disabled=false}};
 $('aForgot').onclick=async()=>{const em=$('aMail').value.trim();if(!em){$('aMsg').textContent='Gib zuerst deine E-Mail ein.';return}try{await NET.resetPassword(em);$('aMsg').style.color='var(--ok)';$('aMsg').textContent='Wir haben dir einen Link zum Zurücksetzen geschickt.'}catch(e){$('aMsg').textContent=e.message}};
 function enterGame(){SFX.snap();$('intro').classList.add('out');setTimeout(()=>$('intro').classList.add('hide'),600);
- const sm=/^#erwachen-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(sm&&window.SP){SP.join(sm[1]);return}const am=/^#auge-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(am&&window.AUGE){AUGE.join(am[1]);return}const m=/^#raum-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(m){$('jc').value=m[1].toUpperCase();mJoin(m[1],false).then(()=>{if(!mCode)renderStart()});return}renderStart()}
+ const sm=/^#erwachen-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(sm&&window.SP){SP.join(sm[1]);return}const am=/^#auge-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(am&&window.AUGE){AUGE.join(am[1]);return}const om=/^#orden-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(om&&window.ORDEN){ORDEN.join(om[1]);return}const m=/^#raum-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(m){$('jc').value=m[1].toUpperCase();mJoin(m[1],false).then(()=>{if(!mCode)renderStart()});return}renderStart()}
 $('enter').onclick=enterGame;
 $('aOut').onclick=async()=>{await NET.signOut();P.id=null;authScreen()};
 $('bLogout').onclick=async()=>{mLeave(true);await NET.signOut();P.id=null;toast('Abgemeldet');authScreen()};

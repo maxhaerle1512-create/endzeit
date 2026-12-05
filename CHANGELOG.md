@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.6.0 · Neuer Modus „Der Orden“ (Dezember 2026, Testversion)
+- Vierter Modus mit eigenem Tempel, eigener Währung **Bewusstsein ◬** und eigenem Fortschritt. Teilt nichts mit Bunker, Licht oder Indizien.
+- **Der Riss** (ab 3): Alle lesen dieselbe Szene, aber bei einem (ab 6 Spielern zwei) ist ein Detail anders – und niemand weiß, ob er selbst betroffen ist. Zwei Hinweisrunden ohne Farben, Zahlen oder Details, dann Abstimmung. Wer ahnt, selbst in der anderen Zeitlinie zu sein, bekommt +40. Selten: „Kollektiver Riss“, bei dem die Mehrheit die veränderte Version sieht. 12 Szenen mit je 6 wechselnden Details.
+- **Der Kaninchenbau** (ab 3, besser ab 4): Eine Anomalie, drei mögliche Wahrheiten (natürlich, menschlich, unerklärlich), jede Partie wird neu ausgelost. Jeder hat zwei geheime Spuren, einer ist der **Schläfer** mit gefälschten Spuren. Pinnwand mit Notizen und roten Fäden, Klarheit zum Prüfen (entlarvte Fälschung kostet nichts), Abstimmung über Wahrheit und Schläfer. 3 Fälle.
+- **Echos** (allein, jederzeit): Reise durch das Zwischenreich (8 Orte) und ab Rang Seher durch „Das Innere“ (6 Orte). Pro Reise wird geheim Licht oder Schatten gelost. Echos werden aus Bausteinen gebaut (keine Beleidigungen möglich). Man kann Echos als Lüge markieren (+5, wenn richtig). Die richtige Tür wechselt jede Woche, alte Echos verblassen.
+- **Ränge**: Novize → Suchender → Seher → Hüter → Erwachter. Für jeden Aufstieg braucht man Bewusstsein **und** die Lösung eines im Spiel versteckten Initiationsrätsels.
+- **Saison 1 „Die Uhren stehen still“**: 8 Fragmente, die man in Riss, Kaninchenbau und Echos findet.
+- Startseite mit vier Modus-Karten.
+
 ## 0.5.1 · Neue Startseite mit drei Spielmodi (Dezember 2026, Testversion)
 - Startseite zeigt drei Modus-Karten mit lebendigem Vorschaubild und deinem Stand: Endzeit-Einschätzung (Bunker), Spirituelles Erwachen, DAS AUGE.
 - Neue Endzeit-Übersicht: dein Bunker groß, darunter Allein, Mehrspieler und Shop. Shop und Mehrspieler liegen jetzt in jedem Modus an derselben Stelle.
