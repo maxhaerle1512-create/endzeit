@@ -87,23 +87,22 @@ Anonymität: In der Beurteilungs-Phase liefert der Server nur `{tok, text, mine}
 - Client: auge-base.js (Kammer auf Canvas, set/aha/destroy), auge.js (Basis, Shop, Einzelspieler, Räume, Vorlesen). Einladungslink #auge-CODE.
 - Theorien pflegen: tools/theorien.py bearbeiten, SQL erzeugen und als neue Migration einspielen (on conflict aktualisiert vorhandene Einträge).
 
-## Modus „Der Orden“ (Migration 9)
-Eigener Fortschritt: `o_profile` (Bewusstsein `bw`, `rang`, gelöste Rätsel `init`, Fragmente `frag`). Regeln an einer Stelle in `g_orden()`. Bewusstsein wird nur über `o_add()` gutgeschrieben, das den Rang neu berechnet (Rang k = genug Bewusstsein **und** Rätsel k gelöst).
+## Der Orden: Weg in die Elite (Migration 10)
+- Die drei Säulen werden **aus der Historie berechnet** (`o_pillar(uid, key)`): `partie_ende`, `erwachen_ende`, `auge_ende`. Diese Einträge schreibt nur der Server am Ende einer Mehrspieler-Partie, man kann sie also nicht fälschen. Es zählen nur Partien mit genug Spielern (Endzeit ab 2, sonst ab 3), höchstens 3 pro Modus und Tag (Berliner Zeit).
+- Regeln an einer Stelle: `g_elite()` (Maximum 1.200, Punkte pro Partie, Deckel).
+- `api_o_me` liefert die Säulen und nimmt automatisch in die Elite auf, sobald alle voll sind (`o_profile.elite_at`, fortlaufende `elite_nr`). `api_o_ack` markiert die Aufnahme-Sequenz als gesehen. `api_o_elite` listet die Auserwählten.
+- Client: `orden-base.js` (drei Säulen + Auge auf Canvas, Gold-Zustand für die Elite), `orden.js`.
+- Tabellen aus Migration 9 (Riss, Kaninchenbau, Echos) bleiben bestehen, werden aber nicht mehr angezeigt.
 
+## Tagesfragen (Migration 10)
 | Tabelle | Inhalt |
 |---|---|
-| `o_rooms`, `o_players` | Räume für Riss (`mode='riss'`) und Kaninchenbau (`mode='kb'`), lesbar für Mitglieder (Echtzeit) |
-| `o_secret`, `o_hands`, `o_posts`, `o_votes`, `o_events` | Geheimnis der Runde, eigene Szene/Spuren, Hinweise/Pinnwand/Prüfungen, Stimmen, einmalige Auswertung. **Keine Lese-Regel** – nur über `o_state()` |
-| `r_scenes` | Riss-Szenen: Text mit Platzhaltern `{0}`…`{5}` und je 3 Varianten pro Detail |
-| `kb_cases` | Fälle mit drei Wahrheiten, jede mit eigenen Spuren. Der Schläfer bekommt Spuren einer falschen Wahrheit |
-| `e_places`, `e_journeys`, `e_echos`, `e_reads`, `e_passes`, `e_done` | Echos: Orte, Reisen, Botschaften, wer was gelesen hat, Bewusstsein nur einmal pro Ort und Woche |
-| `o_riddles` | Lösungen der Initiationsrätsel als md5-Hash (nicht lesbar) |
-
-- Riss-Phasen: `h1` → `h2` → `vote` → `reveal`, drei Szenen pro Partie. Kaninchenbau: `ermitteln` → `vote` → `reveal`. Zeitsteuerung wie beim Erwachen über `o_tick()` bei jeder Anfrage.
-- Echos: Die richtige Tür ist `e_door(ort, woche)` und wechselt jede Woche ohne Zeitplan-Job.
-- Neue Szenen, Fälle oder Orte: per neuer Migration mit `insert … on conflict do update`.
-- Hinweis: Das Repository ist öffentlich. Wer die Migration liest, kann die Rätsel-Hashes mit Ausprobieren knacken. Für den Freundeskreis reicht das; wer es strenger will, trägt die Hashes direkt im Supabase-Dashboard ein.
-- Client: `orden-base.js` (Tempel auf Canvas), `orden.js` (Tempel, Räume, Pinnwand, Echos). Einladungslink `#orden-CODE`.
+| `d_questions` | Fragenpool je Modus (`endzeit`, `erwachen`, `auge`). Die Frage des Tages wechselt der Reihe nach (`d_question(mode, tag)`) |
+| `d_answers` | eine Antwort pro Person, Modus und Tag (änderbar), Likes, Meldungen |
+| `d_likes`, `d_reports` | wer was geliked oder gemeldet hat |
+- Alle Tabellen sind nicht direkt lesbar. `api_d_feed` gibt Antworten erst nach der eigenen heraus, in einer pro Person zufälligen, aber stabilen Reihenfolge, in Häppchen zum Nachladen. Ab 3 Meldungen ist eine Antwort für alle außer dem Verfasser verborgen.
+- Neue Fragen: per Migration `insert into d_questions (mode, text) … on conflict do nothing`.
+- Client: `daily.js` (Kästchen in jedem Modus, Vollbild-Feed mit Scroll-Snap).
 
 ## Sicherheit
 

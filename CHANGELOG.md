@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.7.0 · Der Orden wird zum Weg in die ELITE + Tagesfragen (Dezember 2026, Testversion)
+- **Der Orden** ist jetzt das große Ziel über allen drei Modi: drei Säulen (Endzeit, Erwachen, DAS AUGE), die sich **nur im Mehrspieler** aufladen. Pro Partie: +10, Sieg +15, dazu Runden-Bonus. Pro Modus und Tag zählen höchstens 3 Partien. Jede Säule braucht 1.200 – rund 55–65 Partien pro Modus.
+- Sind alle drei voll: Aufnahme in die **Elite** mit großer Sequenz, fortlaufender Nummer („Auserwählter Nr. 1“), Eintrag in der Halle der Elite für immer. Überall wird angezeigt, wie wenige es geschafft haben.
+- „Das Spiel der Elite“ ist als Platzhalter angelegt und wird später enthüllt.
+- **Tagesfrage** in Endzeit, Erwachen und DAS AUGE: jeden Tag eine neue Frage (je 30 im Wechsel). Erst antworten, dann die Antworten der anderen wie bei TikTok durchwischen, liken (Doppeltippen oder Herz) und melden (ab 3 Meldungen ausgeblendet). Die meistgelikte Antwort von gestern steht im Kästchen.
+- Riss, Kaninchenbau und Echos aus 0.6.0 sind aus der Oberfläche entfernt. Ihre Datenbank-Tabellen bleiben (es wird nie etwas gelöscht).
+
 ## 0.6.0 · Neuer Modus „Der Orden“ (Dezember 2026, Testversion)
 - Vierter Modus mit eigenem Tempel, eigener Währung **Bewusstsein ◬** und eigenem Fortschritt. Teilt nichts mit Bunker, Licht oder Indizien.
 - **Der Riss** (ab 3): Alle lesen dieselbe Szene, aber bei einem (ab 6 Spielern zwei) ist ein Detail anders – und niemand weiß, ob er selbst betroffen ist. Zwei Hinweisrunden ohne Farben, Zahlen oder Details, dann Abstimmung. Wer ahnt, selbst in der anderen Zeitlinie zu sein, bekommt +40. Selten: „Kollektiver Riss“, bei dem die Mehrheit die veränderte Version sieht. 12 Szenen mit je 6 wechselnden Details.
