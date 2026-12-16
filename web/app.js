@@ -126,7 +126,8 @@ async function runIntro(){SFX.init();$('tapHint').classList.add('hide');$('skip'
     c.strokeStyle=`rgba(255,230,190,${1-k})`;c.lineWidth=8;c.beginPath();c.arc(W/2,H*.8,k*Math.max(W,H),Math.PI,0);c.stroke();drawCity('#1a0806',null);if(Math.random()<.9)for(let j=0;j<3;j++)P2.push({x:W/2,y:H*.8,vx:(Math.random()-.5)*14,vy:-4-Math.random()*8,l:1.2,g:1})}}
   for(let j=P2.length-1;j>=0;j--){const q=P2[j];q.l-=.016;if(q.l<=0){P2.splice(j,1);continue}if(q.g)q.vy+=.25;q.x+=q.vx;q.y+=q.vy;c.globalAlpha=q.l;c.fillStyle=q.g?'#ff8a2a':'#ffb347';c.fillRect(q.x,q.y,3,3)}c.globalAlpha=1;
   if(t<4700)requestAnimationFrame(fr);else res()}requestAnimationFrame(fr)})}
-async function introTitle(){$('ititle').classList.remove('hide');SFX.stamp();shake();await wait(900);$('term').classList.remove('hide');const lines=['> FUNKVERBINDUNG HERGESTELLT','> STRAHLUNG: KRITISCH','> IDENTIFIZIERE DICH, ÜBERLEBENDER.'];const out=$('tlines');out.textContent='';
+let introTitled=false;
+async function introTitle(){if(introTitled)return;introTitled=true;$('ititle').classList.remove('hide');SFX.stamp();shake();await wait(900);$('term').classList.remove('hide');const lines=['> FUNKVERBINDUNG HERGESTELLT','> STRAHLUNG: KRITISCH','> IDENTIFIZIERE DICH, ÜBERLEBENDER.'];const out=$('tlines');out.textContent='';
  for(const l of lines){for(const ch of l){if(introDone&&$('intro').classList.contains('hide'))return;out.textContent+=ch;if(ch!==' ')SFX.type();await wait(RM?0:22)}out.textContent+='\n';await wait(160)}
  afterIntro()}
 $('intro').addEventListener('pointerdown',async e=>{if($('intro').dataset.st)return;$('intro').dataset.st='1';await runIntro();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');introTitle()},{once:false});
@@ -429,7 +430,7 @@ function renderEnd(){const S=G.sum,tot=S.tot,surv=S.surv;setDoom(surv?.45:1);$('
  $('chat2').classList.add('hide');$('eAgain').classList.remove('hide');show('sEnd');topbar();if(!surv){SFX.boom(1.4);shake();flash(.6)}else SFX.coin()}
 
 async function startSolo(){SFX.init();mLeave(true);$('vs').classList.add('hide');const b=$('bSolo');b.disabled=true;
- try{const r=await api('api_solo_start');setState(r.state);Object.assign(G,{out:false,mhp:100,mode:'solo',run:r.run,deck:r.deck.filter(i=>byId[i]),i:0,res:[],rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,sum:null});loadCard()}catch(e){}finally{b.disabled=false}}
+ try{const r=await api('api_solo_start');setState(r.state);if(r.nachgeholt)toast('Dein Bunker war in der letzten Runde zusammengebrochen. Die Strafe wurde jetzt verrechnet.','#ff3b3b');Object.assign(G,{out:false,mhp:100,mode:'solo',run:r.run,deck:r.deck.filter(i=>byId[i]),i:0,res:[],rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,sum:null});loadCard()}catch(e){}finally{b.disabled=false}}
 $('bLock').onclick=async()=>{if(G.sel<0||G.stop<0||G.locked)return;G.locked=true;$('bLock').disabled=true;renderTiers();renderTL();renderTray();SFX.snap();
  if(G.mode==='solo'){const before=JSON.parse(JSON.stringify(P));try{const r=await api('api_solo_answer',{run:G.run,idx:G.i,t:G.sel,s:G.stop});setState(r.state);await revealSolo(r.result,before)}catch(e){G.locked=false;$('bLock').disabled=false;renderTiers();renderTL();renderTray();checkReady()}}
  else{$('wait').textContent='Eingeloggt. Warte auf die anderen …';try{mApply(await api('api_room_vote',{code:mCode,idx:G.i,t:G.sel,s:G.stop}))}catch(e){G.locked=false;$('bLock').disabled=false;checkReady()}}};
@@ -482,7 +483,7 @@ async function arenaSequence(RV,c){const pl=players(),meId=MR.me,res=RV.results,
  (tgt.items||[]).forEach((it,k)=>setTimeout(()=>arR.text((ITEMS[it.id]||{n:it.id}).n+(it.st===3?' ZERSTÖRT':' beschädigt'),ISTC[it.st]),200+k*550));
  if(tgt.out){SFX.crumble();arR.text('BASIS ZERSTÖRT','#ff3b3b')}else if(tgt.lastStand)arR.text('LETZTE BASTION · 1 HP','#ffd23f');
  await wait(RM?100:(tgt.items||[]).length?900:500)}
-async function mFetch(){if(!mCode)return;if(mFetching){mQueued=true;return}mFetching=true;try{mApply(await api('api_room_state',{code:mCode},{quiet:true}))}catch(e){if(/Kein Zugriff|nicht gefunden/.test(e.message)){toast('Der Raum existiert nicht mehr.','#ff3b3b');mLeave(true);renderStart()}}finally{mFetching=false;if(mQueued){mQueued=false;mFetch()}}}
+async function mFetch(){if(!mCode)return;if(mFetching){mQueued=true;return}mFetching=true;try{mApply(await api('api_room_state',{code:mCode},{quiet:true}))}catch(e){if(/Kein Zugriff|nicht gefunden/.test(e.message)){toast(/Kein Zugriff/.test(e.message)?'Du bist nicht mehr in diesem Raum.':'Der Raum existiert nicht mehr.','#ff3b3b');mLeave(true);renderStart()}}finally{mFetching=false;if(mQueued){mQueued=false;mFetch()}}}
 async function mJoin(code,create){SFX.init();let s;try{s=create?await api('api_room_create'):await api('api_room_join',{code:String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'')})}catch(e){return}
  mLeave(true);mCode=s.code;Object.assign(G,{mode:'multi',res:[],i:-1,rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,deck:[],mhp:100,out:false,revealing:false,final:null});
  try{history.replaceState(null,'',location.pathname+location.search+'#raum-'+mCode)}catch(e){}
@@ -520,6 +521,7 @@ async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[
   if(!wasOut&&mine.out)await eliminated()}
  G.res.push({i:G.i,id:c.id,p:wasOut?0:(mine.p||0),et:RV.t,me:voted?mine.t:-1,ms:voted?mine.s:-1,es:RV.s,cls,scls,core:mine.dmg||0});hud();
  G.doom=Math.min(.97,G.doom+[.06,.045,.025,.03,.01,0][RV.t]);setDoom(G.doom);explain(c,RV.s);G.rev=RV.idx}
+ catch(e){G.rev=RV.idx;console.error(e);try{toast('Das Aufdecken konnte nicht angezeigt werden.','#ff3b3b')}catch(_){}}
  finally{G.revealing=false;if(G.pending){G.pending=false;mApply(MR)}else if(MR)mApply(MR)}}
 async function eliminated(){if(G.out)return;G.out=true;SFX.alarm();await wait(300);if(camIso){camIso.set(isoSt({hpf:.05}));await camIso.hit('atom',false,[{id:'kern',d:0,dead:true}]);camIso.set(isoSt({dead:true}))}
  SFX.boom(1.6);shake();flash(.8);$('outOv').classList.remove('hide');$('outT').textContent='Deine Basis wurde zerstört. Du bist aus dieser Partie ausgeschieden und kannst nur noch zuschauen und funken.';topbar()}
@@ -557,7 +559,7 @@ $('authf').onsubmit=async e=>{e.preventDefault();const em=$('aMail').value.trim(
   else{await NET.signIn(em,pw);await refreshMe();let pn=null;try{pn=localStorage.getItem('endzeit-pending-name')}catch(_){}if(pn&&P.name==='Überlebender'){await api('api_set_name',{name:pn},{quiet:true}).then(setState).catch(()=>{});try{localStorage.removeItem('endzeit-pending-name')}catch(_){}}}
   $('aPw').value='';enterGame()}catch(err){msg.style.color='var(--red)';msg.textContent=err.message}finally{$('aGo').disabled=false}};
 $('aForgot').onclick=async()=>{const em=$('aMail').value.trim();if(!em){$('aMsg').textContent='Gib zuerst deine E-Mail ein.';return}try{await NET.resetPassword(em);$('aMsg').style.color='var(--ok)';$('aMsg').textContent='Wir haben dir einen Link zum Zurücksetzen geschickt.'}catch(e){$('aMsg').textContent=e.message}};
-function enterGame(){SFX.snap();$('intro').classList.add('out');setTimeout(()=>$('intro').classList.add('hide'),600);
+function enterGame(){const rb=$('bootRetry');if(rb)rb.remove();SFX.snap();$('intro').classList.add('out');setTimeout(()=>$('intro').classList.add('hide'),600);
  const sm=/^#erwachen-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(sm&&window.SP){SP.join(sm[1]);return}const am=/^#auge-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(am&&window.AUGE){AUGE.join(am[1]);return}const m=/^#raum-([A-Za-z0-9]{5})$/.exec(location.hash||'');if(m){$('jc').value=m[1].toUpperCase();mJoin(m[1],false).then(()=>{if(!mCode)renderStart()});return}renderStart()}
 $('enter').onclick=enterGame;
 $('aOut').onclick=async()=>{await NET.signOut();P.id=null;authScreen()};
@@ -565,9 +567,13 @@ $('bLogout').onclick=async()=>{mLeave(true);await NET.signOut();P.id=null;toast(
 $('bName').onclick=()=>{$('nameF').classList.toggle('hide');$('nmNew').value=P.name||'';$('nmNew').focus()};
 $('nameF').onsubmit=async e=>{e.preventDefault();try{setState(await api('api_set_name',{name:$('nmNew').value}));$('nameF').classList.add('hide');toast('Name gespeichert');renderStart()}catch(err){}};
 async function afterIntro(){if(booted)return;booted=true;$('tlines').textContent+='> VERBINDE MIT DEM SERVER …\n';
- try{const u=await NET.init();if(u){await refreshMe();$('tlines').textContent+='> IDENTITÄT BESTÄTIGT\n';$('wName').textContent=P.name;$('welcome').classList.remove('hide');$('enter').focus({preventScroll:true});return}}
- catch(e){$('tlines').textContent+='> '+e.message.toUpperCase()+'\n';if(/config\.js|geladen|Verbindung/.test(e.message)){$('authbox').classList.add('hide');return}}
- $('authbox').classList.remove('hide');setAuthMode('login')}
+ try{const u=await NET.init();if(u&&NET.recovery){$('tlines').textContent+='> NEUES PASSWORT FESTLEGEN\n';$('authbox').classList.add('hide');$('pwNew').classList.remove('hide');$('pwNewIn').focus({preventScroll:true});return}
+  if(u){await refreshMe();$('tlines').textContent+='> IDENTITÄT BESTÄTIGT\n';$('wName').textContent=P.name;$('welcome').classList.remove('hide');$('enter').focus({preventScroll:true});if(NET.linkError)toast('Der Link aus der E-Mail ist ungültig oder abgelaufen.','#ff3b3b');return}}
+ catch(e){$('tlines').textContent+='> '+e.message.toUpperCase()+'\n';if(/config\.js/.test(e.message)){$('authbox').classList.add('hide');return}if(/geladen|Verbindung/.test(e.message)){$('authbox').classList.add('hide');bootRetry();return}bootRetry()}
+ $('authbox').classList.remove('hide');setAuthMode('login');if(NET.linkError)$('aMsg').textContent='Der Link aus der E-Mail ist ungültig oder abgelaufen. Fordere einfach einen neuen an.'}
+function bootRetry(){if($('bootRetry'))return;const b=document.createElement('button');b.type='button';b.className='btn pri';b.id='bootRetry';b.textContent='Erneut verbinden';b.onclick=()=>{b.remove();booted=false;afterIntro()};$('term').appendChild(b);b.focus({preventScroll:true})}
+$('pwNew').onsubmit=async e=>{e.preventDefault();const pw=$('pwNewIn').value,msg=$('pwNewMsg');msg.style.color='';if(pw.length<8){msg.textContent='Das Passwort braucht mindestens 8 Zeichen.';return}
+ $('pwNewGo').disabled=true;try{await NET.updatePassword(pw);$('pwNewIn').value='';msg.textContent='';$('pwNew').classList.add('hide');$('tlines').textContent+='> PASSWORT GEÄNDERT\n';toast('Neues Passwort gespeichert');booted=false;afterIntro()}catch(err){msg.style.color='var(--red)';msg.textContent=err.message}finally{$('pwNewGo').disabled=false}};
 applyEq();setDoom(.35);
 if(window.ENDZEIT&&window.ENDZEIT.env&&window.ENDZEIT.env!=='live'){const t=document.createElement('div');t.className='envtag';t.textContent='Testversion: '+window.ENDZEIT.env;document.body.appendChild(t)}
 addEventListener('error',e=>{try{toast('Kurzer Fehler: '+String(e.message||'').slice(0,80),'#ff3b3b')}catch(_){}});

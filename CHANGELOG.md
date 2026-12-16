@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.7.1 · Fairness und Fehlerkorrekturen (Dezember 2026, Testversion)
+- **Mehrspieler fair:** Die Einordnungen der anderen bleiben bis zum Aufdecken geheim. Bisher konnte man sie mit den Entwicklerwerkzeugen des Browsers vorher sehen.
+- **Nur Mitglieder steuern einen Raum:** Wer einen Raumcode kennt, aber nicht im Raum ist, kann nicht mehr aufdecken, weiterschalten oder mitlesen (Endzeit, Erwachen, DAS AUGE, Orden).
+- **Zusammenbruch im Einzelspieler** lässt sich nicht mehr durch einen Neustart umgehen. Die Strafe wird beim nächsten Start nachgeholt, mit Hinweis.
+- **Wer die Lobby verlassen hat**, wird beim Start nicht mehr mitgestartet und kann so nicht verlieren, ohne mitzuspielen.
+- **Passwort vergessen** funktioniert jetzt vollständig: Der Link aus der E-Mail öffnet ein Feld für das neue Passwort. Abgelaufene Links werden erklärt.
+- **Start hängt nicht mehr** nach einem kurzen Verbindungsfehler: Es gibt den Knopf „Erneut verbinden“.
+- Kleinkram: Das Aufdecken kann nicht mehr hängen bleiben, wenn eine Animation scheitert. Das Intro startet nicht mehr doppelt. Reparatur-Animationen im Bunker-Inneren stürzen nicht mehr ab.
+
 ## 0.7.0 · Der Orden wird zum Weg in die ELITE + Tagesfragen (Dezember 2026, Testversion)
 - **Der Orden** ist jetzt das große Ziel über allen drei Modi: drei Säulen (Endzeit, Erwachen, DAS AUGE), die sich **nur im Mehrspieler** aufladen. Pro Partie: +10, Sieg +15, dazu Runden-Bonus. Pro Modus und Tag zählen höchstens 3 Partien. Jede Säule braucht 1.200 – rund 55–65 Partien pro Modus.
 - Sind alle drei voll: Aufnahme in die **Elite** mit großer Sequenz, fortlaufender Nummer („Auserwählter Nr. 1“), Eintrag in der Halle der Elite für immer. Überall wird angezeigt, wie wenige es geschafft haben.

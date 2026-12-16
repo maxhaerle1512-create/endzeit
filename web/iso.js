@@ -337,12 +337,12 @@ function mount(cv,opt={}){const ctx=cv.getContext('2d');let W=1,H=1,dpr=1,k=20,o
   get viewName(){return view},
   select(id){sel=id},
   setRep(r){rep=r},
-  screen(id){if(!sc)return null;useT(sc);const a=sc.anchors[id]||sc.anchors.roof;return P(...a)},
+  screen(id){if(!sc)return null;useT(sc);const a=sc.anchors[id]||sc.anchors.roof||[0,0,1];return P(...a)},
   text(txt,col,id){if(!sc)return;useT(sc);const a=(id&&sc.anchors[id])||sc.anchors.roof||[0,0,1];const p=P(...a);texts.push({txt,c:col,x:p[0],y:p[1]-k,life:1.8,max:1.8})},
-  heal(id){if(!sc)return;useT(sc);const a=(id&&sc.anchors[id])||sc.anchors.roof;for(let i=0;i<26;i++){const p=P(a[0]+(Math.random()-.5)*2,a[1]+(Math.random()-.5)*2,(a[2]||0)+Math.random());parts.push({x:p[0],y:p[1],vx:0,vy:-k*(.6+Math.random()),life:1.2,max:1.2,r:2,ty:'heal'})}},
-  hit(kind,def,rooms){return new Promise(res=>{if(!sc||!window.BUNKER){res();return}useT(sc);const roof=P(...sc.anchors.roof),u=W/400*.85,box=cv.parentElement;
-   const rect=id=>{const a=sc.anchors[id==='kern'?'roof':id]||sc.anchors.roof,p=P(...a);const fx=(p[0]-(roof[0]-200*u))/u,fy=(p[1]-(roof[1]-96*u))/u;return[fx-30,fy-14,60,28]};
-   BUNKER.play(box,{kind,def,rooms,xf:{s:u,ox:roof[0]-200*u,oy:roof[1]-96*u},rect,fh:96+(H-roof[1])/u}).then(res)})},
+  heal(id){if(!sc)return;useT(sc);const a=(id&&sc.anchors[id])||sc.anchors.roof||[0,0,1];for(let i=0;i<26;i++){const p=P(a[0]+(Math.random()-.5)*2,a[1]+(Math.random()-.5)*2,(a[2]||0)+Math.random());parts.push({x:p[0],y:p[1],vx:0,vy:-k*(.6+Math.random()),life:1.2,max:1.2,r:2,ty:'heal'})}},
+  hit(kind,def,rooms){return new Promise(res=>{if(!sc||!window.BUNKER){res();return}useT(sc);const roof=P(...(sc.anchors.roof||[0,0,1])),u=W/400*.85,box=cv.parentElement;
+   const rect=id=>{const a=sc.anchors[id==='kern'?'roof':id]||sc.anchors.roof||[0,0,1],p=P(...a);const fx=(p[0]-(roof[0]-200*u))/u,fy=(p[1]-(roof[1]-96*u))/u;return[fx-30,fy-14,60,28]};
+   BUNKER.play(box,{kind,def,rooms,xf:{s:u,ox:roof[0]-200*u,oy:roof[1]-96*u},rect,fh:96+(H-roof[1])/u}).then(res,res)})},
   rebuild(){dirty=true},
   stop(){dead=true;all.delete(api)},
   snapshot(){if(dirty)rebuild();const o=document.createElement('canvas');o.width=cache.width;o.height=cache.height;const c=o.getContext('2d');c.drawImage(cache,0,0);c.setTransform(dpr,0,0,dpr,0,0);useT(sc);c.globalCompositeOperation='lighter';for(const gl of sc.s.G)glowAt(c,P(...gl.p),gl.r*k,gl.c,gl.a);c.globalCompositeOperation='source-over';for(const a of sc.s.A)if(a.t!=='alarm')drawAnim(c,a,P,k,1.3,[]);return o.toDataURL('image/jpeg',.85)}};

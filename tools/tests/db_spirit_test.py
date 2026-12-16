@@ -122,4 +122,8 @@ s = call(s['judge'], 'api_sp_pick', {'code': c2, 'round': 0, 'tok': call(s['judg
 sql(f"update s_players set last_seen = now() - interval '5 minutes' where user_id = '{nxt}'")
 alive = [u for u in (E, F, G) if u != nxt][0]; expire(c2); s = call(alive, 'api_sp_state', {'code': c2})
 check(s['round'] == 1 and s['judge'] != nxt, 'nächster Beurteiler offline: der nächste in der Reihe übernimmt')
+# Zugriff (Migration 11): Raumfremde bekommen keinen Raumzustand
+Z = user('Zed')
+check('nicht in diesem Raum' in (err(call, Z, 'api_sp_next', {'code': c2, 'round': 0}) or ''), 'Raumfremde können den Raum nicht abrufen (weiter)')
+check('nicht in diesem Raum' in (err(call, Z, 'api_sp_pick', {'code': c2, 'round': 0, 'tok': 'x'}) or ''), 'Raumfremde können den Raum nicht abrufen (auswählen)')
 print(f'\nAlle {ok} Prüfungen bestanden.')
