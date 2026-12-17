@@ -159,7 +159,7 @@ check(all(s['loss'] == 0 and not s['lose'] for s in S_.values()), 'keine −250 
 Y1, Y2 = user('Yul'), user('Yve'); code = room(Y1, Y2)
 for _ in range(11): rnd(code, Y1, {Y1: exact, Y2: exact})
 st = call(Y1, 'api_room_state', {'code': code}); i = st['idx']
-sql(f"update room_players set score = 100, hp = 50 where user_id='{Y1}'; update room_players set score = 500, hp = 0 where user_id='{Y2}'")
+sql(f"update room_players set score = 100, hp = 1000 where user_id='{Y1}'; update room_players set score = 500, hp = 0 where user_id='{Y2}'")   # Y1 überlebt die letzte Akte sicher
 for u in (Y1, Y2): call(u, 'api_room_vote', {'code': code, 'idx': i, 't': 5, 's': 6})
 call(Y1, 'api_room_next', {'code': code, 'idx': i})
 fin = call(Y1, 'api_room_state', {'code': code})['final']; S_ = {s['id']: s for s in fin['standings']}
@@ -194,7 +194,7 @@ check(real['lv'] == real0[H2]['lv'] and real['gad'] == real0[H2]['gad'], 'Hardco
 check(S_[H2]['loss'] == 0 and S_[H2]['gain'] >= 0, 'Hardcore: keine −250')
 # gemeldeter Schaden = echter Abzug, auch wenn der echte Bunker schon fast leer ist
 code = call(H1, 'api_room_create', {'hardcore': True})['code']; call(H2, 'api_room_join', {'code': code}); call(H1, 'api_room_start', {'code': code})
-sql(f"update players set bk = jsonb_set(bk,'{{hp}}','5') where id = '{H2}'")
+sql(f"update players set bk = jsonb_set(bk,'{{hp}}','5') where id = '{H2}'; update room_players set hp = 5 where user_id = '{H2}'")   # auch in der Partie fast leer
 for _ in range(12): rnd(code, H1, {H1: exact, H2: bad})
 s2 = {s['id']: s for s in call(H1, 'api_room_state', {'code': code})['final']['standings']}[H2]; real = call(H2, 'api_me')['bk']
 check(real['hp'] == 1 and 0 < s2['hpLoss'] <= 5, f"Hardcore: gemeldeter Kernschaden ({s2['hpLoss']}) = echter Abzug, Kern bleibt bei 1")

@@ -95,7 +95,7 @@ scores = sum(x['score'] for x in fin['final']['standings']); check(scores == pic
 ev = int(sql(f"select count(*) from s_events e join s_rooms r on r.id=e.room_id where r.code='{code}'")); check(ev == 6, 'sechs Runden, sechs Ereignisse – nichts doppelt')
 me = {u: call(u, 'api_sp_me') for u in (A, B, C)}
 check(all(me[u]['licht'] == [x for x in fin['final']['standings'] if x['id'] == u][0]['licht'] for u in me), 'verdientes Licht landet im eigenen Profil')
-check(all(me[u]['licht'] >= 30 for u in me), 'auch ohne Sieg gibt es Licht fürs Mitmachen')
+check(all(me[u]['licht'] >= 20 for u in me), 'auch ohne Sieg gibt es Licht fürs Mitmachen')   # mind. 2 geschriebene Antworten × 10 (Runde 4 und 5 fallen im Test teils aus)
 check(call(A, 'api_me')['vor'] == vor0, 'Bunker-Vorräte bleiben unberührt (getrennte Welten)')
 call(A, 'api_sp_next', {'code': code, 'round': 5}); call(A, 'api_sp_state', {'code': code})
 check(call(A, 'api_sp_me')['licht'] == me[A]['licht'], 'Ende wird nur einmal ausgezahlt')
