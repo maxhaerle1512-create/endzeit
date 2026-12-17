@@ -79,7 +79,7 @@ t = call(A, 'api_d_today', {'mode': 'endzeit'})
 check(t['q'] and t['mine'] is None and t['count'] == 0, 'Endzeit hat eine Tagesfrage')
 qs = {m: call(A, 'api_d_today', {'mode': m})['q'] for m in ('endzeit', 'erwachen', 'auge')}
 check(len(set(qs.values())) == 1, 'seit 1.2: eine Tagesfrage für alle Modi')
-check(sql("select (d_question('endzeit', d_today())).id <> (d_question('endzeit', d_today() + 1)).id") == 't', 'morgen kommt eine andere Frage')
+check(sql("select (d_question(d_theme(d_today()), d_today())).id <> (d_question(d_theme(d_today()), d_today() + 3)).id") == 't', 'beim nächsten Tag mit demselben Thema kommt eine andere Frage')
 check(err(call, A, 'api_d_today', {'mode': 'bunker'}) is not None, 'unbekannter Modus wird abgelehnt')
 check('antworten' in (err(call, A, 'api_d_feed', {'mode': 'endzeit'}) or ''), 'fremde Antworten erst nach der eigenen')
 check(err(call, A, 'api_d_answer', {'mode': 'endzeit', 'text': 'ja'}) is not None, 'zu kurze Antwort wird abgelehnt')

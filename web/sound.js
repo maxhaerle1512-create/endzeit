@@ -78,8 +78,12 @@ const TRACKS={
  c_lux:{bpm:58,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%8,r=[55,51.9,49,46.2,55,58.3,49,41.2][bar];if(s===0){PAD(r*2,t,sp*17,.09,d,900);PAD(r*2*1.189,t,sp*17,.06,d,1100);PAD(r*3,t,sp*17,.05,d,1400);N0(r,t,sp*16,'sawtooth',.2,d,180)}
   if([0,8].includes(s))TOM(t,s===0?60:75,d,.6);if(s===12&&bar%2)TOM(t,55,d,.5);if(s%4===2)N0(r*8*[1,1.189,1.498,1.888][(s/2+bar)%4|0],t,sp*2.5,'sine',.035,d);if(bar===7&&s>=8)NZ(t,.25,'bandpass',900+s*120,.09,d)}},
  march:{bpm:92,step(i,t,d,sp){const s=i%16,bar=Math.floor(i/16)%4;if([0,3,6,8,10].includes(s))TOM(t,s===0?90:110,d,.7);if(bar%2&&s>=12)NZ(t,.08,'bandpass',2500,.25,d);if(s===0)N0(55,t,sp*16,'sawtooth',.12,d,160);if(s===8&&bar===3)NZ(t,1.2,'bandpass',600,.12,d)}}};
+let hb=null;
+// Herzschlag ab großer Gefahr: je bedrohlicher, desto schneller (1.2)
+function heartbeat(d){const want=d>.78;if(!want){if(hb){clearTimeout(hb);hb=null}return}if(hb)return;
+ const beat=()=>{if(!ok()||!amb||amb.d<=.78){hb=null;return}tone(70,45,.12,'sine',.35);tone(70,45,.12,'sine',.25,.22);hb=setTimeout(beat,Math.round(1700-(amb.d-.78)*2600))};beat()}
 function stopMus(){if(mus){clearInterval(mus.timer);const g=mus.g;try{g.gain.setTargetAtTime(.0001,T(),.25)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},1600);mus=null}}
-function music(id){musId=id;if(!ac){want=id;return}stopMus();if(amb)amb.on=id==='drone';if(amb)amb.g.gain.setTargetAtTime(id==='drone'?.03+(amb.d||.3)*.07:0,T(),.5);
+function music(id){musId=id;if(!ac){want=id;return}stopMus();if(amb)amb.on=id==='drone';if(amb)S.ambient(amb.d==null?.3:amb.d);
  const tr=TRACKS[id];if(!tr)return;const g=ac.createGain();g.gain.value=.0001;g.connect(master);g.gain.setTargetAtTime(.5,T(),.8);const sp=60/tr.bpm/4;let i=0,nx=T()+.1;
  mus={id,g,timer:setInterval(()=>{if(!ac||ac.state!=='running')return;while(nx<T()+.35){try{tr.step(i,nx,g,sp)}catch(e){}i++;nx+=sp}},90)}}
 const S={
@@ -112,6 +116,8 @@ const S={
  ambient(d){if(!ac)return;if(!amb){const o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
    o1.type='sawtooth';o2.type='sawtooth';o1.frequency.value=55;o2.frequency.value=55.6;f.type='lowpass';f.frequency.value=160;l.frequency.value=.15;lg.gain.value=60;l.connect(lg).connect(f.frequency);g.gain.value=0;
    o1.connect(f);o2.connect(f);f.connect(g).connect(master);o1.start();o2.start();l.start();amb={g,f,o2}}
-  amb.d=d;if(musId!=='drone'){amb.g.gain.setTargetAtTime(0,T(),.5);return}amb.g.gain.setTargetAtTime(.03+d*.07,T(),1);amb.f.frequency.setTargetAtTime(120+d*260,T(),1);amb.o2.frequency.setTargetAtTime(55.6+d*2,T(),1)}
+  amb.d=d;heartbeat(d);
+  // Lage-Klang: auch unter anderer Musik ein leises, dunkles Brummen, sobald es gefährlich wird (1.2)
+  if(musId!=='drone'){const v=d>.5?(d-.5)*.08:0;amb.g.gain.setTargetAtTime(v,T(),1);amb.f.frequency.setTargetAtTime(100+d*140,T(),1);amb.o2.frequency.setTargetAtTime(55.6+d*2,T(),1);return}amb.g.gain.setTargetAtTime(.03+d*.07,T(),1);amb.f.frequency.setTargetAtTime(120+d*260,T(),1);amb.o2.frequency.setTargetAtTime(55.6+d*2,T(),1)}
 };
 return S})();

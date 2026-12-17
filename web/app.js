@@ -75,7 +75,9 @@ function toast(t,c){const n=document.querySelectorAll('.toast').length;const d=d
 function badge(id){return false}/* Abzeichen vergibt der Server */
 /* ---------- Atmosphäre ---------- */
 let D=.3;const fx=$('fx'),cx=fx.getContext('2d');let parts=[];
-function setDoom(d){D=Math.max(0,Math.min(1,d));document.documentElement.style.setProperty('--d',D.toFixed(3));$('siren').style.opacity=Math.max(0,(D-.55)*1.6).toFixed(2);SFX.ambient(D)}
+/* Lage: ein beschädigter Bunker und schlechte Weltwerte machen Bild und Klang bedrohlicher (1.2) */
+function lage(){let x=0;try{const f=hpf();if(Number.isFinite(f))x=Math.max(0,(1-f)*.85)}catch(e){}try{const w=G&&G.world;if(w)x+=['v','s','r'].filter(k=>w[k]===0).length*.12}catch(e){}return Number.isFinite(x)?x:0}
+function setDoom(d){D=Math.max(0,Math.min(1,Math.max(d,lage())));document.documentElement.style.setProperty('--d',D.toFixed(3));$('siren').style.opacity=Math.max(0,(D-.55)*1.6).toFixed(2);SFX.ambient(D)}
 function resize(){fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio}addEventListener('resize',resize);resize();
 const PST={glut:{up:1,cols:['#ffb347','#ff5a2a'],ash:.35},asche:{up:0,cols:['#8a7a70','#b0a49a'],ash:1,n:1.6,r:1.5},schnee:{up:0,cols:['#e8f0ff','#ffffff'],ash:0,n:1.4,r:1.4,v:.5},radio:{up:1,cols:['#7dff3a','#c8ff7a'],ash:0,glow:1,v:.5},funken:{up:1,cols:['#5fd0ff','#d0f4ff'],ash:0,spark:1,v:2.2},matrix:{up:0,cols:['#3aff6a','#a8ffb8'],ash:0,code:1,n:.45,v:1.4},gluehw:{up:1,cols:['#d8ff6a','#ffe98a'],ash:0,glow:1,n:.5,v:.25,r:1.3},gold:{up:0,cols:['#ffd24a','#fff0a8'],ash:0,glow:1,spark:1,n:1.2,v:.7}};
 function tick(){const W=fx.width,H=fx.height,ps=PST[P.eq&&P.eq.part]||PST.glut,dpr=devicePixelRatio,want=Math.round((25+D*170)*(ps.n||1));

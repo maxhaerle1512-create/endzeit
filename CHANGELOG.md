@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 4 (Dezember 2026, Testversion)
+- **Klang, der auf die Lage reagiert:** Ein beschädigter Bunker und Weltwerte auf 0 machen Bild und Klang bedrohlicher, auch auf der Startseite. Unter jeder Musik liegt dann ein leises, dunkles Brummen, ab großer Gefahr ein Herzschlag, der immer schneller wird.
+- Animationen lassen sich wie bisher per Tippen überspringen.
+
 ## 1.2.0 · Ein Bunker, Teil 3 (Dezember 2026, Testversion)
 - **Kürzeres Erwachen:** Standard ist ein Durchgang, in dem jeder einmal Beurteiler ist. Die lange Variante (jeder zweimal) wählt der Spielleiter in der Lobby.
 - **Eine Tagesfrage statt drei:** Alle Modi zeigen dieselbe Frage. Das Thema wechselt täglich: Endzeit, Erwachen, Das Auge. Wer einmal antwortet, hat überall geantwortet. Die Regel „erst antworten, dann die anderen sehen“ bleibt.
