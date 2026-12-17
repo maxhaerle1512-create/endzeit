@@ -142,9 +142,9 @@ function renderStart(){show('sStart');loadWeek();$('hpTop').classList.add('hide'
   $('accName').textContent=P.name||'';$('mEndImg').src=bunkerPic(640,400);
   const k=rankOf(P.pts);$('mEndSt').textContent=`${RANKS[k][1]} · Bunker Level ${bkLv()} · ${P.vor.toLocaleString('de-DE')} Vorräte`;
   if(!mMini)mMini={sp:SPBASE.mount($('mSpCv'),{mini:true}),au:AUGEBASE.mount($('mAuCv'),{mini:true}),or:window.ORDENBASE?ORDENBASE.mount($('mOrCv'),{mini:true}):null};
-  api('api_sp_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.sp.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.4});$('mSpSt').textContent=`${s.licht.toLocaleString('de-DE')} ✦ Licht · ${s.wins} Siege`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
+  api('api_sp_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.sp.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.4});$('mSpSt').textContent=`${s.licht.toLocaleString('de-DE')} ✦ Relikte · ${s.wins} Siege`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
   api('api_o_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.or&&mMini.or.set({fill:s.pillars.map(p=>Math.min(1,p.pts/p.max)),elite:s.elite});$('mOrSt').textContent=s.elite?`ELITE · Auserwählter Nr. ${s.eliteNr}`:`${s.charge} % geladen · ${s.eliteCount} von ${s.players} sind Elite`}).catch(()=>{});
-  api('api_c_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.au.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.3});$('mAuSt').textContent=`${s.indizien.toLocaleString('de-DE')} Indizien · Enthüllung ${s.erl} %`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
+  api('api_c_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.au.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.3});$('mAuSt').textContent=`${s.indizien.toLocaleString('de-DE')} ✦ Relikte · Enthüllung ${s.erl} %`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
  }catch(e){console.error(e)}}
 function renderEndzeit(){show('sEndzeit');loadWeek();try{renderStart2()}catch(e){console.error(e)}}
 function ezPic(){$('ezImg').src=bunkerPic(900,560)}

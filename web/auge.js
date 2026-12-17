@@ -16,7 +16,7 @@ const DESC={monitor:'Mehr Überwachungs-Bildschirme an der Wand. Jede Stufe +2.'
 const IC={mondlandung:'🌕',flacheerde:'🌍',chemtrails:'✈️',mkultra:'🧪',tuskegee:'⚕️',northwoods:'📜',nsa:'📡',tonkin:'⚓',tabak:'🚬',zucker:'🍬',diesel:'🚗',cointelpro:'🕵️',gladio:'🗝️',phoebus:'💡',akustikkatze:'🐈',ufostudie:'🛸',mockingbird:'📰',obsoleszenz:'🖨️',wolken:'🌧️',jfk:'🎞️',handy:'📱',deadinternet:'🤖',simulation:'🧩',krebs:'💊',
  '911':'🗂️',area51:'🌵',roswell:'🛸',shakespeare:'🪶',['5g']:'📶',impfchip:'🔬',fluorid:'🚰',elvis:'🎸',paulisdead:'🎵',avril:'🎤',birds:'🐦',bielefeld:'🗺️',phantomzeit:'⏳',hohleerde:'🕳️',titanic:'🚢',pyramiden:'🔺',haarp:'⚡',nibiru:'🪐',mandela:'🧠',dinos:'🦖',denver:'🛬',smarttv:'📺',duft:'🛒',bewertungen:'⭐',voynich:'📖',napoleon:'👑',wow:'📻',atlantis:'🌊'};
 function music(id){try{SFX.music(id||'')}catch(e){}}
-function setInd(){$('auInd').innerHTML=`${fmt(prof.indizien)} <small>Indizien</small>`}
+function setInd(){$('auInd').innerHTML=`${fmt(prof.indizien)} ✦ <small>Relikte</small>`}
 function baseState(){return{lvl:{...(prof.lvl||{})},fx:{...((prof.eq||{}).fx||{})}}}
 
 /* ---------- Akte: Bild (echtes Bild, sonst gezeichnete Akte) ---------- */
@@ -49,10 +49,10 @@ async function home(){const s=await api('api_c_me');if(!s)return;prof=s;stopRoom
 function renderShop(){const S=sh();document.querySelectorAll('#auTabs .btn,.aunode').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));let h='';
  if(tab==='gad')h=Object.entries(S.gad).map(([id,g])=>{const lv=L(id),max=g.p.length,nx=g.p[lv],need=Object.entries(g.need||{}).filter(([k,v])=>L(k)<v);
   return`<div class="ai ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)} <span class="sm amut">Stufe ${lv}/${max}</span></b><p>${DESC[id]||''}</p>${need.length?`<p style="color:#ff6a7a">Braucht: ${need.map(([k,v])=>esc(S.gad[k].n)+' '+v).join(', ')}</p>`:''}
-   ${lv>=max?'<p style="color:#3dff8a">Vollständig ausgebaut</p>':`<div class="row"><button class="btn" data-pv="gad" data-id="${id}">Vorschau</button><button class="btn ${prof.indizien>=nx&&!need.length?'aug':''}" data-buy="${id}" data-exp="${lv}" ${prof.indizien<nx||need.length?'disabled':''}>${fmt(nx)} ◉</button></div>`}</div>`}).join('');
+   ${lv>=max?'<p style="color:#3dff8a">Vollständig ausgebaut</p>':`<div class="row"><button class="btn" data-pv="gad" data-id="${id}">Vorschau</button><button class="btn ${prof.indizien>=nx&&!need.length?'aug':''}" data-buy="${id}" data-exp="${lv}" ${prof.indizien<nx||need.length?'disabled':''}>${fmt(nx)} ✦</button></div>`}</div>`}).join('');
  else h=Object.entries(S[tab]).map(([id,g])=>{const own=(prof.own||[]).includes(id),onx=tab==='mus'?prof.eq.mus===id:!!(prof.eq.fx||{})[id];
   return`<div class="ai ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)}</b><p>${DESC[id]||''}</p>${own?`<button class="btn ${onx?'aug':''}" data-${tab==='mus'?'mus':'fx'}="${id}">${tab==='mus'?(onx?'Läuft · ausschalten':'Abspielen'):(onx?'An · ausschalten':'Einschalten')}</button>`:
-   `<div class="row"><button class="btn" data-pv="${tab}" data-id="${id}">${tab==='mus'?'Anhören':'Vorschau'}</button><button class="btn ${prof.indizien>=g.p?'aug':''}" data-buy="${id}" ${prof.indizien<g.p?'disabled':''}>${fmt(g.p)} ◉</button></div>`}</div>`}).join('');
+   `<div class="row"><button class="btn" data-pv="${tab}" data-id="${id}">${tab==='mus'?'Anhören':'Vorschau'}</button><button class="btn ${prof.indizien>=g.p?'aug':''}" data-buy="${id}" ${prof.indizien<g.p?'disabled':''}>${fmt(g.p)} ✦</button></div>`}</div>`}).join('');
  $('auItems').innerHTML=`<div class="agrid">${h}</div>`}
 /* Vorschau: 12 s ansehen bzw. anhören, ohne zu kaufen */
 let pvT=null,pvEnd=0;
@@ -62,7 +62,7 @@ function preview(sec,id){stopPreview(true);const st=baseState();let name='';
  base.set(st);if(sec!=='mus')base.aha();$('auStage').scrollIntoView({behavior:'smooth',block:'nearest'});
  $('auTry').classList.remove('hide');$('auTryN').textContent=name;$('auTryBuy').dataset.id=id;$('auTryBuy').dataset.sec=sec;
  const price=sec==='gad'?sh().gad[id].p[L(id)]:sh()[sec][id].p,owned=sec==='gad'?L(id)>=sh().gad[id].p.length:(prof.own||[]).includes(id);
- $('auTryBuy').classList.toggle('hide',owned||price==null);$('auTryBuy').textContent='Kaufen · '+fmt(price)+' ◉';$('auTryBuy').disabled=prof.indizien<price;
+ $('auTryBuy').classList.toggle('hide',owned||price==null);$('auTryBuy').textContent='Kaufen · '+fmt(price)+' ✦';$('auTryBuy').disabled=prof.indizien<price;
  pvEnd=Date.now()+12000;pvT=setInterval(()=>{const s=Math.ceil((pvEnd-Date.now())/1000);$('auTryL').textContent=s+' s';if(s<=0)stopPreview()},250)}
 function stopPreview(){if(!pvT)return;clearInterval(pvT);pvT=null;$('auTry').classList.add('hide');if(base&&prof)base.set(baseState());if(prof)music(prof.eq.mus)}
 function ahaOv(text,big){const o=$('ahaOv');o.querySelector('b').textContent=text;o.classList.remove('hide','go','big');void o.offsetWidth;o.classList.add('go');if(big)o.classList.add('big');
@@ -93,7 +93,7 @@ function soloRender(){const{g,res}=solo;hush();
    if(s&&s.result){solo={g:s,res:s.result};SFX.pick();if(s.result.pts>=60){ahaOv(s.result.pts>=100?'AHA! Volltreffer':'Aha! Nah dran');}soloRender();window.scrollTo({top:0,behavior:'smooth'})}}finally{busy=false}});
  if($('asNext'))$('asNext').onclick=()=>{solo.res=null;soloRender();window.scrollTo({top:0,behavior:'smooth'})}}
 function soloEnd(){const g=solo.g,log=g.log||[];$('asHead').textContent='Auswertung';$('asScore').textContent=fmt(g.score)+' Punkte';
- $('asBody').innerHTML=`<h2 class="atitle">${g.score>=700?'Du durchschaust alles.':g.score>=400?'Gute Spürnase.':'Die Akten bleiben rätselhaft.'}</h2><p class="amut">+${fmt(g.indizien)} Indizien für deine Basis.</p>
+ $('asBody').innerHTML=`<h2 class="atitle">${g.score>=700?'Du durchschaust alles.':g.score>=400?'Gute Spürnase.':'Die Akten bleiben rätselhaft.'}</h2><p class="amut">+${fmt(g.indizien)} ✦ Relikte gesammelt.</p>
   <div class="alog">${log.map(r=>`<div><span class="atier" style="--c:${TC[r.tier]}">${T[r.tier]}</span> → <span class="atier" style="--c:${TC[r.theory.expert]}">${T[r.theory.expert]}</span> <b>${esc(r.theory.title)}</b><small>+${r.pts}</small></div>`).join('')}</div>
   <p class="sm amut">Links deine Einordnung, rechts die Faktenlage. Gewertet wird gegen die Community-Einordnung.</p>
   <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn aug" id="asAgain">Neue Akten</button><button class="btn" id="asHome">Zur Basis</button></div>`;
@@ -160,10 +160,10 @@ function play(){bases('agPl');if(R.status==='ended')return ended();
   if(rv.winner)aha(rv.winner);if(mine)ahaOv('AHA! +1 Punkt');if($('agNext'))$('agNext').onclick=async()=>{const s=await api('api_sp_next',{code,round:R.round});if(s)apply(s)};
   const nj=R.players.find(p=>p.id===R.nextJudge);if(nj)$('agBody').insertAdjacentHTML('beforeend',`<p class="sm amut">Nächster Beurteiler: ${esc(nj.name)}${nj.me?' (du)':''} · sobald jemand ${R.target} Punkte hat, ist Schluss.</p>`)}
  key=k}
-function ended(){const F=R.final||{},st=F.standings||[],me=st.find(x=>x.id===R.me)||{};clearInterval(poll);poll=null;hush();if(key!=='ended'&&me.win)ahaOv(F.tie?'Geteilter Sieg · +'+fmt(me.licht)+' ◉':'Fall gelöst · +'+fmt(me.licht)+' ◉',true);
+function ended(){const F=R.final||{},st=F.standings||[],me=st.find(x=>x.id===R.me)||{};clearInterval(poll);poll=null;hush();if(key!=='ended'&&me.win)ahaOv(F.tie?'Geteilter Sieg · +'+fmt(me.licht)+' ✦':'Fall gelöst · +'+fmt(me.licht)+' ✦',true);
  $('agRound').textContent=`${F.rounds||R.round+1} Akten`;$('agTimer').textContent='';$('agRole').textContent='Auswertung';
  $('agTh').innerHTML=`<h2 class="atitle">${me.win?(F.tie?'Geteilter Sieg':'Du hast den Fall gelöst'):'Die Akten werden geschlossen'}</h2>`;
- $('agBody').innerHTML=`<div class="aans">${st.map(x=>`<div class="aa ${x.win?'win':''}"><b>${x.rank}. ${esc(x.name)}</b>${x.id===R.me?' (du)':''}<small>${x.score} Punkt${x.score===1?'':'e'} · +${fmt(x.licht)} Indizien</small></div>`).join('')}</div>
+ $('agBody').innerHTML=`<div class="aans">${st.map(x=>`<div class="aa ${x.win?'win':''}"><b>${x.rank}. ${esc(x.name)}</b>${x.id===R.me?' (du)':''}<small>${x.score} Punkt${x.score===1?'':'e'} · +${fmt(x.licht)} ✦ Relikte</small></div>`).join('')}</div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn aug" id="agHome">Zur Kammer</button></div>`;
  $('agHome').onclick=()=>home();key='ended'}
 setInterval(()=>{if(!R||R.status!=='playing'||!R.deadline||$('sAPlay').classList.contains('hide'))return;const s=Math.max(0,Math.ceil((R.deadline-(Date.now()+off))/1000)),el=$('agTimer');

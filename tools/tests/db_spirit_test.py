@@ -108,7 +108,7 @@ s = call(A, 'api_sp_shop', {'act': 'buy', 'id': 'aura'}); check(s['eq']['fx']['a
 s = call(A, 'api_sp_shop', {'act': 'fx', 'id': 'aura'}); check(s['eq']['fx']['aura'] is False, 'Effekt ausschaltbar')
 check(call(A, 'api_sp_shop', {'act': 'buy', 'id': 'aura'}).get('dup'), 'doppelter Kauf kostet nichts')
 check('Voraussetzung' in (err(call, A, 'api_sp_shop', {'act': 'buy', 'id': 'kugel'}) or ''), 'Erwachens-Kugel erst mit Voraussetzungen')
-check('Licht' in (err(call, A, 'api_sp_shop', {'act': 'buy', 'id': 'sp_elfen'}) or ''), 'zu teuer: nicht genug Licht')
+check('Relikte' in (err(call, A, 'api_sp_shop', {'act': 'buy', 'id': 'sp_elfen'}) or ''), 'zu teuer: nicht genug Relikte (seit 1.2)')
 check(err(call, A, 'api_sp_shop', {'act': 'music', 'id': 'sp_drone'}) is not None, 'ungekaufte Musik nicht wählbar')
 check(call(A, 'api_me')['vor'] == vor0, 'Shop-Käufe berühren den Bunker nicht')
 

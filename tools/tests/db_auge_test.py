@@ -50,7 +50,7 @@ for k in range(2, 10):
     last = call(A, 'api_c_solo_answer', {'run': run, 'pos': k, 'tier': e2})
 check(last['status'] == 'ended' and len(last['log']) == 10 and last['streak'] >= 8 and last['result']['mult'] > 1, 'Lauf endet nach 10, Serie erhöht den Multiplikator')
 me = call(A, 'api_c_me'); check(me['indizien'] == last['indizien'] > 0 and me['soloRuns'] == 1 and me['soloBest'] == last['score'], 'Indizien und Bestwert gutgeschrieben')
-check(call(A, 'api_me')['vor'] == vor0 and call(A, 'api_sp_me')['licht'] == licht0, 'Bunker-Vorräte und Licht bleiben unberührt')
+check(call(A, 'api_me')['vor'] == vor0 and call(A, 'api_sp_me')['licht'] == licht0 + last['indizien'], 'Bunker-Vorräte bleiben unberührt, Indizien landen als Relikte im gemeinsamen Guthaben (seit 1.2)')
 check(err(call, A, 'api_c_solo_answer', {'run': run, 'pos': 10, 'tier': 0}) is None and call(A, 'api_c_me')['indizien'] == me['indizien'], 'nach Ende keine weiteren Punkte')
 g2 = call(A, 'api_c_solo_start'); check(g2['fresh'] is True and not sql(f"select count(*) from c_votes where user_id='{A}' and theory_id='{g2['theory']['id']}'") != '0', 'neuer Lauf bevorzugt noch nicht bewertete Theorien')
 

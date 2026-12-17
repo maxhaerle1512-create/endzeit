@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 1 (Dezember 2026, Testversion)
+- **Relikte statt Licht und Indizien:** Beide Währungen werden einmalig 1 zu 1 zu Relikten zusammengelegt. Wer 120 Licht und 80 Indizien hatte, hat jetzt 200 Relikte. Alles Gekaufte bleibt.
+- **Ein Guthaben für beide Kammern:** Was du im Spirituellen Erwachen oder im Auge verdienst, landet bei denselben Relikten. Du kannst sie in beiden Läden ausgeben.
+- Vorräte bleiben wie bisher die Währung für Bunker-Ausbau und Reparaturen.
+- Noch nicht dabei: der gemeinsame Laden, die neue Startseite mit Räumen, das Archiv, der Orden mit Prüfungen und der Klang.
+
 ## 1.1.0 · Krisenjahr, Teil 3 (Dezember 2026, Testversion)
 - **Krise der Woche:** Jede Woche (Montag bis Sonntag) gibt es einen festen Krisenverlauf mit festen Akten, für alle gleich. Gespielt wird allein, wann man will.
 - **Nur der erste Versuch zählt** für die Wochenliste. Weitere Versuche sind Übung und ändern nichts.

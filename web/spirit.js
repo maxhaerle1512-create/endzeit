@@ -29,7 +29,7 @@ function stopPreview(silent){if(!pvT)return;clearInterval(pvT);pvT=null;$('spTry
 /* ---------- Erleuchtung für dich: Vollbild-Licht, wenn du einen Punkt holst, gewinnst oder etwas erwachen lässt ---------- */
 function myLight(text,big){const o=$('erlOv');o.querySelector('b').textContent=text;o.classList.remove('hide','go','big');void o.offsetWidth;o.classList.add('go');if(big)o.classList.add('big');
  try{SFX.coin();setTimeout(()=>SFX.coin(),350)}catch(e){}clearTimeout(o.__t);o.__t=setTimeout(()=>o.classList.add('hide'),big?3600:2600)}
-function setLicht(){$('spLicht').innerHTML=`${fmt(prof.licht)} ✦ <small>Licht</small>`}
+function setLicht(){$('spLicht').innerHTML=`${fmt(prof.licht)} ✦ <small>Relikte</small>`}
 function music(id){try{SFX.music(id||'')}catch(e){}}
 
 /* ---------- Basis und Shops ---------- */
@@ -118,7 +118,7 @@ function play(){bases('sgPl');
  key=k}
 function ended(){const F=R.final||{st:[]},st=F.standings||[],me=st.find(x=>x.id===R.me)||{};clearInterval(poll);poll=null;if(key!=='ended'&&me.win)myLight(F.tie?'Geteilter Sieg · +'+fmt(me.licht)+' ✦':'Höchste Erleuchtung · +'+fmt(me.licht)+' ✦',true);
  $('sgRound').textContent=`${F.rounds||R.rounds} Fragen`;$('sgTimer').textContent='';$('sgRole').textContent='Auswertung';$('sgQ').textContent=me.win?(F.tie?'Geteilter Sieg ✦':'Du bist am weitesten erwacht ✦'):'Das Erwachen ist vorbei';
- $('sgBody').innerHTML=`<div class="spans">${st.map(x=>`<div class="spa ${x.win?'win':''}"><b>${x.rank}. ${esc(x.name)}</b>${x.id===R.me?' (du)':''}<small>${x.score} Punkt${x.score===1?'':'e'} · +${fmt(x.licht)} ✦ Licht</small></div>`).join('')}</div>
+ $('sgBody').innerHTML=`<div class="spans">${st.map(x=>`<div class="spa ${x.win?'win':''}"><b>${x.rank}. ${esc(x.name)}</b>${x.id===R.me?' (du)':''}<small>${x.score} Punkt${x.score===1?'':'e'} · +${fmt(x.licht)} ✦ Relikte</small></div>`).join('')}</div>
   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn spg" id="sgHome">Zur spirituellen Basis</button></div>`;
  $('sgHome').onclick=()=>home();key='ended'}
 // Timer: zeigt die Server-Frist (der Server entscheidet, die Anzeige ist nur Hilfe)
