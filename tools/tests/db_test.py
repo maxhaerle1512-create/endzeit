@@ -7,7 +7,7 @@ def sql(q):
     return r.stdout.strip()
 def call(uid, fn, a=None):
     tag = 'J' + uuid.uuid4().hex[:8]
-    q = f"begin; set local role authenticated;\n\\o /dev/null\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\nselect public.{fn}(${tag}${json.dumps(a or {})}${tag}$::jsonb); commit;\n"
+    q = f"begin; set local role authenticated;\n\\o {os.devnull}\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\nselect public.{fn}(${tag}${json.dumps(a or {})}${tag}$::jsonb); commit;\n"
     return json.loads(sql(q))
 def user(email):
     u = str(uuid.uuid4()); sql(f"insert into auth.users(id,email) values ('{u}','{email}')"); call(u, 'api_me'); return u
@@ -25,10 +25,11 @@ call(A, 'api_set_name', {'name': 'Max'}); call(B, 'api_set_name', {'name': 'Ben'
 check(err(call, A, 'api_set_name', {'name': 'x'}) is not None, 'zu kurzer Name wird abgelehnt')
 # Wirtschaft
 s = call(A, 'api_me'); check(s['vor'] == 300 and s['bk']['hp'] == 150, 'neues Konto: 300 Vorräte, 150 HP')
+sql(f"update players set vor=50 where id='{A}'")
 check(err(call, A, 'api_room_upgrade', {'room': 'gen', 'expect': 1}) is not None, 'Upgrade ohne genug Vorräte abgelehnt')
 sql(f"update players set vor=40000 where id='{A}'")
 with cf.ThreadPoolExecutor(6) as ex: res = list(ex.map(lambda _: (lambda: call(A, 'api_room_upgrade', {'room': 'gen', 'expect': 1}))(), range(6)))
-s = call(A, 'api_me'); check(s['bk']['lv']['gen'] == 2 and s['vor'] == 40000 - 600, '6 gleichzeitige Klicks = genau 1 Upgrade, 1× bezahlt')
+s = call(A, 'api_me'); check(s['bk']['lv']['gen'] == 2 and s['vor'] == 40000 - 80, '6 gleichzeitige Klicks = genau 1 Upgrade, 1× bezahlt')
 check(s['bk']['hp'] == 190, 'Upgrade erhöht max. HP und HP (+40)')
 s = call(A, 'api_gadget_buy', {'id': 'akku', 'expect': 0}); check(s['bk']['gad'].get('akku') == 1, 'Gadget gekauft')
 check('Werkstatt' in (err(call, A, 'api_gadget_buy', {'id': 'akku', 'expect': 1}) or ''), 'Gadget-Stufe 2 braucht Werkstatt Lv 2')

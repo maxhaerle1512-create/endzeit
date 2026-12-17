@@ -5,6 +5,7 @@ const T=window.DK_TIERS,TY=window.DK_TYPES,CARDS=window.DK_CARDS,byId=Object.fro
 const N=10,COLS=['#c77dff','#5fe0ff','#7bd88f','#f78fb3','#82aaff','#ffcb6b'],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TL=[['Jetzt','läuft schon'],['2030','in ~5 Jahren'],['2050','in ~25 Jahren'],['2100','bis 2100'],['1000 J.','Jahrhunderte'],['∞','Jahrtausende+'],['Nie','passiert nie']];
 const TLC=['#ff2b2b','#ff7a1a','#ffc21a','#e0d040','#b44dff','#3fa9ff','#8a8f98'];
+const DOOM=[.06,.045,.03,.025,.01,0];/* Stimmung je Stufe, passend zum Grundschaden */
 const zStop=z=>[0,1,1,2,3,3,4,5,5,6][Math.max(1,Math.min(10,z))-1];
 let uidc=0;const art=id=>window.DK_ART(id,++uidc);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -13,24 +14,24 @@ const BADGES=[['myth','Mythenjäger','Alle Mythen einer Runde als Quatsch entlar
 let nr=null;
 const saveP=()=>{};/* Spielstand liegt auf dem Server */
 /* ---------- Bunker-Modell: 4 Räume, Gadgets, Energie, Lager, HP ---------- */
-const ROOMS={gen:{n:'Generatorraum',c:[600,1500,3500,8000],d:'Erzeugt Energie für alle Gadgets. Jede Stufe stellt einen weiteren Generator auf und steigert die Effizienz.'},
- cmd:{n:'Kommandozentrale',c:[800,2000,4500,10000],d:'Steuert den Bunker. Jede Stufe bringt neue Gadget-Plätze, Bildschirme und Funktionen.'},
- lager:{n:'Vorratslager',c:[500,1200,3000,7000],d:'Bestimmt, wie viele Vorräte du lagern kannst. Was nicht hineinpasst, verdirbt.'},
- werk:{n:'Werkstatt',c:[700,1800,4000,9000],d:'Baut und verbessert Gadgets und macht Reparaturen schneller.'}};
+const ROOMS={gen:{n:'Generatorraum',c:[80,195,455,1040],d:'Erzeugt Energie für alle Gadgets. Jede Stufe stellt einen weiteren Generator auf und steigert die Effizienz.'},
+ cmd:{n:'Kommandozentrale',c:[104,260,585,1300],d:'Steuert den Bunker. Jede Stufe bringt neue Gadget-Plätze, Bildschirme und Funktionen.'},
+ lager:{n:'Vorratslager',c:[70,156,390,910],d:'Bestimmt, wie viele Vorräte du lagern kannst. Was nicht hineinpasst, verdirbt.'},
+ werk:{n:'Werkstatt',c:[90,234,520,1170],d:'Baut und verbessert Gadgets und macht Reparaturen schneller.'}};
 const RIDS=['gen','cmd','lager','werk'],CAPS=[1500,3000,6000,12000,25000];
-const CMDF=[[2,'Bedrohungsanalyse','Zeigt vor dem Aufdecken, wie stark dein Bunker gegen die Akte geschützt ist.'],[3,'Raumüberwachung','Live-Zustand aller Räume in der Kommandozentrale.'],[4,'Notfallprotokoll','−15 % Schaden, solange der Bunker kritisch ist.'],[5,'Strategiezentrale','+10 % Vorräte aus jeder Runde.']];
+const CMDF=[[2,'Bedrohungsanalyse','Zeigt beim Aufdecken genau, wie stark dein Bunker gegen die Akte geschützt war.'],[3,'Raumüberwachung','Live-Zustand aller Räume in der Kommandozentrale.'],[4,'Notfallprotokoll','−15 % Schaden, solange der Bunker kritisch ist.'],[5,'Strategiezentrale','+10 % Vorräte aus jeder Runde.']];
 const GADS=[
- {id:'sensor',n:'Überwachungssensoren',ty:['ki','cyber'],pr:[1500,3500,7000],use:3,d:'Sensormasten am Zaun erkennen KI- und Cyberangriffe früh.'},
- {id:'funk',n:'Kommunikationssystem',ty:['mythos','sozial'],pr:[1200,3000,6000],use:2,d:'Funkmast mit verlässlichen Nachrichten gegen Panik und Chaos.'},
- {id:'abc',n:'ABC-Filteranlage',ty:['bio','atom'],pr:[1800,4000,8000],use:3,d:'Filtertürme auf dem Dach gegen Viren, Gift und Strahlenstaub.'},
- {id:'wasser',n:'Wasserwerk',ty:['klima','bio'],pr:[1500,3500,7000],use:3,d:'Wasserturm mit Aufbereitung gegen Dürre und Seuchen.'},
- {id:'blei',n:'Strahlungspanzerung',ty:['atom','kosmos'],pr:[2200,4800,9000],use:1,d:'Bleiplatten an der Außenwand. Gibt zusätzlich +15 HP je Stufe.'},
- {id:'faraday',n:'Faraday-Käfig',ty:['cyber','kosmos'],pr:[2000,4500,8500],use:2,d:'Kupfernetz um die Kommandozentrale gegen EMP und Sonnensturm.'},
- {id:'akku',n:'Energiespeicher',pr:[1000,2500,5000],use:0,d:'Batteriebänke am Generator. +8 Energie je Stufe.'},
- {id:'notstrom',n:'Notstromaggregat',pr:[1200,3000,6000],use:0,d:'Bei Strommangel laufen Gadgets trotzdem mit mindestens 50/60/70 %.'},
- {id:'repbot',n:'Reparaturbot',pr:[2500,6000,12000],use:4,need:['werk',2],d:'Fährt durch den Bunker und heilt nach jeder Akte 6 HP je Stufe.'},
- {id:'schild',n:'Schild-Generator',pr:[4000,9000,18000],use:6,need:['cmd',2],d:'Energiekuppel: −8 % Schaden je Stufe gegen alles, auch im Mehrspieler.'},
- {id:'tesla',n:'Tesla-Turm',pr:[3500,8000,16000],use:5,need:['werk',3],d:'Automatische Abwehr: 8 % Chance je Stufe, einen Treffer komplett abzufangen.'}];
+ {id:'sensor',n:'Überwachungssensoren',ty:['ki','cyber'],pr:[195,455,910],use:3,d:'Sensormasten am Zaun erkennen KI- und Cyberangriffe früh.'},
+ {id:'funk',n:'Kommunikationssystem',ty:['mythos','sozial'],pr:[156,390,780],use:2,d:'Funkmast mit verlässlichen Nachrichten gegen Panik und Chaos.'},
+ {id:'abc',n:'ABC-Filteranlage',ty:['bio','atom'],pr:[234,520,1040],use:3,d:'Filtertürme auf dem Dach gegen Viren, Gift und Strahlenstaub.'},
+ {id:'wasser',n:'Wasserwerk',ty:['klima','bio'],pr:[195,455,910],use:3,d:'Wasserturm mit Aufbereitung gegen Dürre und Seuchen.'},
+ {id:'blei',n:'Strahlungspanzerung',ty:['atom','kosmos'],pr:[286,624,1170],use:1,d:'Bleiplatten an der Außenwand. Gibt zusätzlich +15 HP je Stufe.'},
+ {id:'faraday',n:'Faraday-Käfig',ty:['cyber','kosmos'],pr:[260,585,1105],use:2,d:'Kupfernetz um die Kommandozentrale gegen EMP und Sonnensturm.'},
+ {id:'akku',n:'Energiespeicher',pr:[130,325,650],use:0,d:'Batteriebänke am Generator. +8 Energie je Stufe.'},
+ {id:'notstrom',n:'Notstromaggregat',pr:[156,390,780],use:0,d:'Bei Strommangel laufen Gadgets trotzdem mit mindestens 50/60/70 %.'},
+ {id:'repbot',n:'Reparaturbot',pr:[325,780,1560],use:4,need:['werk',2],d:'Fährt durch den Bunker und heilt nach jeder Akte 6 HP je Stufe.'},
+ {id:'schild',n:'Schild-Generator',pr:[520,1170,2340],use:6,need:['cmd',2],d:'Energiekuppel: −8 % Schaden je Stufe gegen alles, auch im Mehrspieler.'},
+ {id:'tesla',n:'Tesla-Turm',pr:[455,1040,2080],use:5,need:['werk',3],d:'Automatische Abwehr: 8 % Chance je Stufe, einen Treffer komplett abzufangen.'}];
 const gById=Object.fromEntries(GADS.map(g=>[g.id,g])),TYN=window.DK_TYPES;
 /* ---------- Gegenstände: Zustand 0–100 vom Server, 4 Stufen. Besitz geht nie verloren. ---------- */
 const IREP={sensor:6,funk:5,abc:7,wasser:6,blei:8,faraday:8,akku:4,notstrom:5,repbot:10,schild:14,tesla:12,lichter:3,flagge:2};
@@ -55,7 +56,7 @@ const hpNow=()=>Math.max(0,Math.min(maxHP(),P.bk.hp)),hpf=()=>hpNow()/maxHP();
 const ePro=()=>{const l=rl('gen'),f=rfr('gen');return Math.round(l*10*(1+.1*(l-1))*(f>0?.35+.65*f:0))+ge('akku')*8},eUse=()=>GADS.reduce((a,g)=>a+ge(g.id)*g.use,0);
 const eff=()=>{const u=eUse();let e=u?Math.min(1,ePro()/u):1;if(ge('notstrom'))e=Math.max(e,.4+.1*ge('notstrom'));if(rfr('cmd')<=0)e*=.6;return e};
 const cap=()=>Math.round(CAPS[rl('lager')-1]*(rfr('lager')>0?1:.5)),slots=()=>1+2*rl('cmd'),usedSlots=()=>GADS.filter(g=>gl(g.id)).length,gMax=()=>Math.min(3,rl('werk'));
-const repSecs=miss=>Math.max(8,Math.round((20+miss*1.4)*(1-.12*(rl('werk')-1))*(rfr('werk')>0?1:1.6))),repCost=miss=>Math.ceil(miss*6);
+const repSecs=miss=>Math.min(12,Math.max(3,Math.round((3+miss*.04)*(1-.12*(rl('werk')-1))*(rfr('werk')>0?1:1.5)))),repCost=miss=>Math.ceil(miss*9/10),roomRepCost=miss=>Math.ceil(miss*3/4);
 const protFor=ty=>{const e=eff();let p=0;GADS.forEach(g=>{if(g.ty&&g.ty.includes(ty))p+=ge(g.id)*.14*e});return Math.min(.75,p)},shieldF=()=>ge('schild')*.08*eff();
 const stateOf=h=>h<=0?['Zerstört','#ff2b2b']:h<.25?['Kritischer Zustand','#ff3b3b']:h<.5?['Schwere Beschädigungen','#ff8a2a']:h<.75?['Leichte Beschädigungen','#ffd23f']:['Bunker intakt','#5fe08a'];
 function deko(){return{lichter:!!P.eq.tog.lichter,flagge:!!P.eq.tog.flagge,hund:!!P.eq.tog.hund,crew:!!P.eq.tog.crew,satellit:!!P.eq.tog.satellit,statue:!!P.eq.tog.statue}}
@@ -177,10 +178,10 @@ function equipOf(id){const l=rl(id),g=k=>gl(k)?gById[k].n+' Stufe '+gl(k):null;
  return[`${l} Werkbank${l>1?'e':''}`,'Drehbank',l>=3?'Roboterarm':null,l>=5?'Werkstatt-Drohne':null,g('repbot'),g('tesla')].filter(Boolean)}
 function bar(f,col){return`<div class="hpl"><i style="width:${Math.max(0,Math.min(100,f*100))}%;background:${col||(f>.66?'var(--ok)':f>.33?'var(--haz)':'var(--red)')}"></i></div>`}
 function repBtn(id){const j=P.bk.rep;if(j){const left=Math.max(0,Math.ceil((j.end-nowS())/1000));return`<p class="sm" style="color:var(--ok)">Reparatur läuft${j.id===id?'':' ('+(j.id==='bunker'?'Bunker':ROOMS[j.id].n)+')'}: noch ${fmtT(left)}</p>`}
- const miss=id==='bunker'?maxHP()-hpNow():rmax(id)-(P.bk.rhp[id]??rmax(id));if(miss<=0)return'';const c=id==='bunker'?repCost(miss):Math.ceil(miss*5),s=repSecs(miss);
+ const miss=id==='bunker'?maxHP()-hpNow():rmax(id)-(P.bk.rhp[id]??rmax(id));if(miss<=0)return'';const c=id==='bunker'?repCost(miss):roomRepCost(miss),s=repSecs(miss);
  return`<button class="btn" data-rep="${id}" ${P.vor<c?'disabled':''}>Reparieren · ${c.toLocaleString('de-DE')} · ${fmtT(s)}</button>`}
 function itemsPanel(){const own=ownedItems();if(!own.length)return'';const dmg=own.filter(id=>ihp(id)<100),j=P.bk.irep;
- const cost=ids=>ids.reduce((a,id)=>a+Math.ceil((100-ihp(id))*IREP[id]),0),secs=ids=>repSecs(ids.reduce((a,id)=>a+100-ihp(id),0)*.25);
+ const cost=ids=>ids.reduce((a,id)=>a+Math.ceil((100-ihp(id))*IREP[id]*3/20),0),secs=ids=>repSecs(ids.reduce((a,id)=>a+100-ihp(id),0)*.25);
  return`<h3 style="margin-top:14px">Ausstattung</h3><p class="sm mut" style="margin:0 0 4px">Beschädigte Geräte schützen schwächer, zerstörte gar nicht. Sie bleiben aber immer in deinem Besitz.</p>`+own.map(id=>{const k=iSt(ihp(id));
   return`<div class="irow"><span>${esc(ITEMS[id].n)}${ITEMS[id].kind==='gad'?` <span class="mut sm">Lv ${gl(id)}</span>`:''}</span><span style="display:flex;align-items:center;gap:6px"><b style="color:${ISTC[k]};font-size:12.5px">${ISTN[k]}${k&&k<3?' · '+Math.round(ihp(id))+' %':''}</b>${k&&!j?`<button class="btn sm2" data-irep="${id}" ${P.vor<cost([id])?'disabled':''}>${cost([id]).toLocaleString('de-DE')}</button>`:''}</span></div>`}).join('')+
   (j?`<p class="sm" style="color:var(--ok)">Reparatur läuft (${(j.ids||[]).map(i=>esc(ITEMS[i].n)).join(', ')}): noch <span id="irepLeft">${fmtT(Math.max(0,Math.ceil((j.end-nowS())/1000)))}</span></p>`:
@@ -231,9 +232,9 @@ $('bkSide').addEventListener('click',async e=>{const b=e.target.closest('button'
  }catch(err){}finally{bkBusy=false;bkPanel()}});
 /* ---------- HP-Leiste oben ---------- */
 function topbar(){const el=$('hpTop');if(!el||el.classList.contains('hide'))return;const inMatch=G.mode==='multi'&&G.deck.length&&!$('sPlay').classList.contains('hide')||G.mode==='multi'&&!$('sEnd').classList.contains('hide');
- const f=inMatch?Math.max(0,G.mhp)/100:hpf(),[sn,sc]=stateOf(f);$('htL').textContent=inMatch?'Basis im Match':'Bunker-HP';$('htV').textContent=inMatch?Math.round(G.mhp)+' / 100':Math.round(hpNow())+' / '+maxHP();
+ const f=inMatch?Math.max(0,G.mhp)/100:hpf(),[sn,sc]=inMatch&&f<=0?['Notfunk','#ff8a2a']:stateOf(f);$('htL').textContent=inMatch?'Basis im Match':'Bunker-HP';$('htV').textContent=inMatch?Math.round(G.mhp)+' / 100':Math.round(hpNow())+' / '+maxHP();
  $('htBar').style.width=(f*100)+'%';$('htBar').style.background=sc;$('htS').textContent=sn;$('htS').style.color=sc;el.classList.toggle('crit',f>0&&f<.25);el.classList.toggle('dead',f<=0);document.body.classList.toggle('lowhp',f>0&&f<.25);
- const mp=$('htMp');if(G.mode==='multi'&&MR){mp.classList.remove('hide');mp.innerHTML=players().map(p=>`<span class="mpc ${p.out?'out':''}"><b style="color:${p.c}">${esc(p.n.slice(0,12))}${p.me?' (du)':''}</b><i class="vsm"><i style="width:${p.hp}%;background:${p.hp>50?'var(--ok)':p.hp>25?'var(--haz)':'var(--red)'}"></i></i><span>${p.out?'ZERSTÖRT':(p.online?'Aktiv':'offline')+' · '+p.hp}</span></span>`).join('')}else{mp.classList.add('hide');mp.innerHTML=''}}
+ const mp=$('htMp');if(G.mode==='multi'&&MR){mp.classList.remove('hide');mp.innerHTML=players().map(p=>`<span class="mpc ${p.hp<=0?'out':''}"><b style="color:${p.c}">${esc(p.n.slice(0,12))}${p.me?' (du)':''}</b><i class="vsm"><i style="width:${p.hp}%;background:${p.hp>50?'var(--ok)':p.hp>25?'var(--haz)':'var(--red)'}"></i></i><span>${p.hp<=0?'NOTFUNK':(p.online?'Aktiv':'offline')+' · '+p.hp+' HP'} · ${p.sc} P</span></span>`).join('')}else{mp.classList.add('hide');mp.innerHTML=''}}
 /* ---------- Shop ---------- */
 const SHOP=[
  {id:'m_drone',cat:'sound',sub:'Musik',n:'Bunker-Drone',d:'Tiefes Brummen, das mit der Gefahr lauter wird.',pr:0,eq:['music','drone']},
@@ -337,8 +338,6 @@ let shBusy=false;$('shList').addEventListener('click',async e=>{const b=e.target
 const G={mode:'',deck:[],i:-1,sel:-1,stop:-1,locked:false,res:[],rev:-1,streak:0,zhits:0,doom:0,coreStart:100,done:false,fell:false};
 let pid='';try{pid=localStorage.getItem('dk_pid')||''}catch(e){}if(!pid){pid='p'+Math.random().toString(36).slice(2,10);try{localStorage.setItem('dk_pid',pid)}catch(e){}}
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
-function pickDeck(){const sh=shuffle(CARDS.map(c=>c.id)),myth=sh.filter(i=>byId[i].ty==='mythos').slice(0,2),hi=sh.filter(i=>byId[i].ty!=='mythos'&&byId[i].tier<=1).slice(0,3);
- const rest=sh.filter(i=>!myth.includes(i)&&!hi.includes(i)).slice(0,N-5);return shuffle(myth.concat(rest)).concat(shuffle(hi))}
 const NEAR=new Set(['0-1','1-2','1-3','0-3','2-4','4-5','3-5']),near=(a,b)=>NEAR.has(Math.min(a,b)+'-'+Math.max(a,b));
 /* Tierliste + Zeitstrahl: alle Akten der Runde bleiben sichtbar */
 function chipHTML(id,i,cls,drag,extra=''){const c=byId[id];return`<span class="chp ${cls}" ${drag?'data-tok="1"':''} title="${esc(c.t)}"><span class="ci">${art(id)}</span><i class="no">${i+1}</i><b>${esc(c.t)}</b>${extra}</span>`}
@@ -347,7 +346,7 @@ const exTag=(cls,et)=>cls&&cls!=='ok'&&et!=null?`<em class="xp" style="backgroun
 function renderTiers(rv){const tl=$('tiers');tl.classList.toggle('lock',G.locked);const past=G.res.filter(r=>r.i!==G.i);
  tl.innerHTML=T.map((t,k)=>{const tags=rv&&rv.tags[k]||'',pct=rv&&rv.pct?rv.pct[k]:null;
   const chips=past.filter(r=>r.me===k).map(r=>chipHTML(r.id,r.i,r.cls,false,exTag(r.cls,r.et))).join('')+(G.sel===k?chipHTML(G.deck[G.i],G.i,'cur '+(G.curCls||''),!G.locked,exTag(G.curCls,G.curEt)):'');
-  return`<div class="tier ${G.sel===k?'sel':''} ${rv&&rv.ex===k?'exp':''}" style="--c:${t.c}" data-t="${k}" role="button" tabindex="0" aria-label="${t.k}: ${t.n}. ${t.d}">
+  return`<div class="tier ${G.sel===k?'sel':''} ${!rv&&G.sel>=0&&G.sel!==k&&near(G.sel,k)?'nb':''} ${rv&&rv.ex===k?'exp':''}" style="--c:${t.c}" data-t="${k}" role="button" tabindex="0" aria-label="${t.k}: ${t.n}. ${t.d}">
   <div class="tlab" style="background:${t.c}"><span>${t.k}</span><small>${t.n}</small></div>
   <div class="tz">${pct!=null?`<span class="bar" style="width:${pct}%;background:${t.c}"></span><span class="pct">${pct}%</span>`:''}${chips?`<div class="chips">${chips}</div>`:`<span class="d">${t.d}</span>`}${tags?`<span class="tags">${tags}</span>`:''}</div></div>`}).join('')}
 function renderTray(){const ak=$('akte');ak.classList.toggle('canDrag',!G.locked);$('grab').textContent=G.locked?'':G.sel<0?(matchMedia('(pointer:coarse)').matches?'Akte gedrückt halten und in die Tierliste ziehen':'Akte packen und in die Tierliste ziehen'):'Eingeordnet. Zum Ändern nochmal ziehen.'}
@@ -377,11 +376,11 @@ $('tiers').addEventListener('click',e=>{const r=e.target.closest('[data-t]');if(
 $('tiers').addEventListener('keydown',e=>{const r=e.target.closest('[data-t]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setTier(+r.dataset.t)}});
 $('stops').addEventListener('click',e=>{const r=e.target.closest('[data-s]');if(r)setStop(+r.dataset.s)});
 $('stops').addEventListener('keydown',e=>{const r=e.target.closest('[data-s]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setStop(+r.dataset.s)}});
-function hud(){$('pips').innerHTML=G.mode==='multi'?`<span class="sm" style="color:var(--haz);font-weight:800">RUNDE ${G.i+1}${MR&&MR.pressure?` · Endzeit-Druck +${MR.pressure}`:''}</span>`:G.deck.map((_,k)=>`<i class="${k<G.i?'done':k===G.i?'on':''}"></i>`).join('');const tot=G.res.reduce((a,r)=>a+r.p,0);$('score').textContent=tot.toLocaleString('de-DE');
+function hud(){$('pips').innerHTML=G.mode==='multi'?`<span class="sm" style="color:var(--haz);font-weight:800">AKTE ${G.i+1} / ${(MR&&MR.len)||12}${MR&&MR.pressure?` · Endzeit-Druck +${MR.pressure}`:''}</span>`:G.deck.map((_,k)=>`<i class="${k<G.i?'done':k===G.i?'on':''}"></i>`).join('');const tot=G.res.reduce((a,r)=>a+r.p,0);$('score').textContent=tot.toLocaleString('de-DE');
  $('combo').textContent=G.streak>=3?'Combo ×1,5':G.streak?`Serie ${G.streak}`:'';const cv=G.mode==='multi'?G.mhp:hpf()*100;$('hpBar').style.width=Math.max(0,cv)+'%';$('hpTxt').textContent=G.mode==='multi'?Math.round(G.mhp)+' HP':Math.round(hpNow())+' HP';topbar();$('cSec').textContent=Math.max(0,Math.round(300*(1-G.doom)))}
-function loadCard(){if(G.i===0||!$('tick').textContent)ticker();const c=byId[G.deck[G.i]];Object.assign(G,{sel:-1,stop:-1,locked:!!G.out,curCls:null,curEt:null,curS:null});G.doom=Math.min(.97,Math.min(1,G.i/N)*.5+G.res.reduce((a,r)=>a+[.06,.045,.025,.03,.01,0][r.et],0));setDoom(G.doom);
- $('art').innerHTML=art(c.id);$('stampBox').innerHTML='';$('akteNr').textContent=G.mode==='multi'?`AKTE ${String(G.i+1).padStart(2,'0')} · ENDLOS`:`AKTE ${String(G.i+1).padStart(2,'0')} / ${N}`;$('ty').textContent=TY[c.ty];
- const ms=GADS.filter(g=>g.ty&&g.ty.includes(c.ty)&&gl(g.id));$('def').textContent=rl('cmd')>=2?`Bedrohungsanalyse: ${Math.round(protFor(c.ty)*100)} % Schutz${gl('schild')?' + Schild':''}`:ms.length?'Schutz: '+ms.map(g=>g.n).join(', '):'Kein passendes Gadget';$('ttl').textContent=c.t;$('txt').textContent=c.txt;
+function loadCard(){if(G.i===0||!$('tick').textContent)ticker();const c=byId[G.deck[G.i]];Object.assign(G,{sel:-1,stop:-1,locked:!!G.out,curCls:null,curEt:null,curS:null});G.doom=Math.min(.97,Math.min(1,G.i/N)*.5+G.res.reduce((a,r)=>a+DOOM[r.et],0));setDoom(G.doom);
+ $('art').innerHTML=art(c.id);$('stampBox').innerHTML='';$('akteNr').textContent=`AKTE ${String(G.i+1).padStart(2,'0')} / ${G.mode==='multi'?(MR&&MR.len)||12:N}`;$('ty').textContent='Kategorie verdeckt';$('ty').classList.add('hid');
+ $('def').textContent=G.mode==='multi'&&G.nf?'NOTFUNK · weiter einordnen, jeder Punkt zählt':'';$('def').classList.toggle('hide',!(G.mode==='multi'&&G.nf));$('ttl').textContent=c.t;$('txt').textContent=c.txt;
  ['res','cam','expl'].forEach(i=>$(i).classList.add('hide'));if(G.mode!=='multi')$('arena').classList.add('hide');else{$('arHit').innerHTML='';renderArena()}$('bLock').classList.toggle('hide',!!G.out);$('bReveal').classList.add('hide');renderTiers();renderTray();renderTL();checkReady();hud();show('sPlay');
  if(G.out){$('bLock').classList.add('hide');$('wait').textContent='Zuschauer-Modus: Deine Basis ist zerstört. Du siehst die Einordnungen der anderen.'}const ak=$('akte');ak.classList.remove('flip');void ak.offsetWidth;ak.classList.add('flip');SFX.whoosh(.5);scrollTo({top:0,behavior:'auto'})}
 /* Schaden & Aufdecken: alle Zahlen kommen vom Server */
@@ -397,21 +396,24 @@ function revealBoard(c,o){G.curCls=o.cls;G.curEt=o.et;G.curS=o.scls;
  (o.others||[]).forEach(x=>{if(x.t>=0&&x.t<6)tags[x.t]+=`<em style="background:${x.c}">${esc(x.n)}</em>`});renderTiers({ex:o.et,tags,pct});
  const stags=['','','','','','',''];stags[o.es]+='<em class="ex">WERTUNG</em>';(o.others||[]).forEach(x=>{if(x.s>=0&&x.s<7)stags[x.s]+=`<em style="background:${x.c}">${esc(x.n)}</em>`});renderTL({ex:o.es,tags:stags});
  $('cm').textContent=n?`Community: ${n} Einordnung${n>1?'en':''}${n<20?' · ab 20 zählt sie mit':''}${o.flip?' · Die Community hat die Wertung gekippt!':''}.`:'Noch keine Community-Einordnungen. Du bist unter den Ersten.'}
-function explain(c,es){$('why').textContent=c.why;$('zex').innerHTML=`<b>Zeitpunkt laut Wertung:</b> ${esc(TL[es][0])} · ${esc(TL[es][1])}`;$('help').textContent=c.help;$('src').textContent='Quellen: '+c.src;$('expl').classList.remove('hide')}
+function explain(o,es){$('why').textContent=o.why||'';$('zex').innerHTML=`<b>Zeitpunkt laut Wertung:</b> ${esc(TL[es][0])} · ${esc(TL[es][1])}`;$('help').textContent=o.help||'';$('src').textContent=o.src?'Quellen: '+o.src:'';$('expl').classList.remove('hide')}
+/* Kategorie erst nach der Auswertung zeigen (kommt vom Server) */
+function showCat(ty,sp){if(!ty)return;$('ty').textContent=TY[ty]||ty;$('ty').classList.remove('hid');if(G.mode==='multi')return;const ms=GADS.filter(g=>g.ty&&g.ty.includes(ty)&&gl(g.id));
+ $('def').textContent=rl('cmd')>=2?`Bedrohungsanalyse: ${Math.round((sp>0?+sp:protFor(ty))*100)} % Schutz${gl('schild')?' + Schild':''}`:ms.length?'Schutz: '+ms.map(g=>g.n).join(', '):'Kein passendes Gadget';$('def').classList.remove('hide')}
 function lockUI(){G.rev=G.i;G.locked=true;$('bLock').classList.add('hide');$('bReveal').classList.add('hide');$('wait').textContent=''}
 
 async function revealSolo(R,before){const c=byId[G.deck[G.i]];lockUI();
- revealBoard(c,{cls:R.cls,scls:R.scls,et:R.et,es:R.es,flip:R.flip,tier:R.tier,cm:R.cm,voted:true});
+ revealBoard(c,{cls:R.cls,scls:R.scls,et:R.et,es:R.es,flip:R.flip,tier:R.tier,cm:R.cm,voted:true});showCat(R.ty,R.prot);
  $('res').classList.remove('hide');$('brk').innerHTML=`<span>Stufe +${R.tp}</span><span>Zeit +${R.zp}</span>${R.mult>1?'<span>Combo ×1,5</span>':''}`;await countUp($('pts'),R.p);
  if(R.threat){$('cam').classList.remove('hide');const ci=cam();ci.set(isoOf(before));ci.view('out');$('camT').textContent='Einschlag!';$('hit').innerHTML='';if(innerWidth<900)$('cam').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
-  const def=R.base===0||R.blocked,kind=R.panic?'static':BK.kindOf(c.id,c.ty);await wait(350);await ci.hit(kind,def,def?[]:[{id:'kern',d:R.dmg},...R.rooms]);
+  const def=R.base===0||R.blocked,kind=R.panic?'static':BK.kindOf(c.id,R.ty);await wait(350);await ci.hit(kind,def,def?[]:[{id:'kern',d:R.dmg},...R.rooms]);
   ci.set(isoSt());if(R.heal){ci.heal();ci.text('+'+R.heal+' HP','#5fe08a')}if(R.rooms.some(h=>h.dead)){SFX.crumble();toast('Ausgefallen: '+R.rooms.filter(h=>h.dead).map(h=>ROOMS[h.id].n).join(', '),'#ff3b3b')}topbar();
   $('camT').textContent=def?'Abgewehrt':'Schadensbericht';$('hit').className='hit'+(def?' def':'');
   $('hit').innerHTML=R.blocked?`<b>Tesla-Turm fängt den Treffer ab!</b>`:R.base===0?`<b>Schutzschild hält!</b> <span class="mut sm">Weil du richtig lagst, prallt die Bedrohung ab.</span>`:
    `<b>Bunker −${R.dmg} HP</b><span class="sm mut"> · ${R.rooms.map(h=>`${ROOMS[h.id].n} ${h.dead?'AUSGEFALLEN':'−'+h.d}`).join(' · ')}${R.prot?` · Gadgets fingen ${Math.round(R.prot*100)} % ab`:' · Kein passendes Gadget'}${R.heal?` · Reparaturbot +${R.heal}`:''}${R.panic?' · Panik-Schaden: Du hast einen Mythos für gefährlich gehalten.':''}</span>${(R.items||[]).length?`<div class="ilist">${itemsTxt(R.items)}</div>`:''}`;
   (R.items||[]).forEach((it,k)=>setTimeout(()=>ci.text((ITEMS[it.id]||{n:it.id}).n+(it.st===3?' ZERSTÖRT':' beschädigt'),ISTC[it.st]),300+k*500))}
  G.res.push({i:G.i,id:c.id,p:R.p,et:R.et,me:R.t,ms:R.s,es:R.es,cls:R.cls,scls:R.scls,core:R.dmg});hud();
- G.doom=Math.min(.97,G.doom+[.06,.045,.025,.03,.01,0][R.et]);setDoom(G.doom);explain(c,R.es);
+ G.doom=Math.min(.97,G.doom+DOOM[R.et]);setDoom(G.doom);explain(R,R.es);
  if(R.fell){G.fell=true;$('bNext2').textContent='Bunker bricht zusammen …';SFX.alarm()}else $('bNext2').textContent=G.i<G.deck.length-1?'Nächste Akte':'Zum Ergebnis';$('bNext2').classList.remove('hide')}
 
 function typeOf(){const v=G.res.filter(r=>r.me>=0);const n=v.length||1;const sev=t=>[5,4,2,3,1,0][t];const m=v.reduce((a,r)=>a+sev(r.me)-sev(r.et),0)/n;
@@ -421,11 +423,15 @@ function typeOf(){const v=G.res.filter(r=>r.me>=0);const n=v.length||1;const sev
 function endArt(st){if(!endIso){$('eArt').innerHTML='<canvas class="isoc" id="endCv"></canvas>';endIso=ISO.mount($('endCv'),{state:st,view:'out',onEnter:()=>{mLeave(true);renderBunker()}})}else endIso.set(st)}
 async function finish(){if(G.mode==='multi')return renderEndMulti();if(G.done)return renderEnd();
  $('bNext2').disabled=true;try{const S=await api('api_solo_finish',{run:G.run});G.sum=S;G.done=true;setState(S.state);renderEnd()}catch(e){}finally{$('bNext2').disabled=false}}
+const fmtV=n=>Math.round(Math.abs(+n||0)).toLocaleString('de-DE');
+/* Abrechnung: verdient / Lager voll / Verluste / tatsächliche Veränderung */
+function abrechnung(a){const g=a.gain!=null?+a.gain:a.earn-a.lostCap-a.loss,rows=[['Verdient','+'+fmtV(a.earn),a.bonus?a.bonusTxt||`inkl. ${fmtV(a.bonus)} Überlebensbonus`:''],['Lager voll','−'+fmtV(a.lostCap),a.lostCap?'passte nicht mehr ins Lager':''],['Verluste','−'+fmtV(a.loss),a.loss?a.lossWhy:''],['Tatsächlich',(g<0?'−':'+')+fmtV(g),a.after==null?'':'Vorräte jetzt: '+fmtV(a.after)]];
+ return`<table class="abr" aria-label="Abrechnung der Vorräte">${rows.map((r,i)=>`<tr class="${i===3?'sum':''}${i===1&&a.lostCap||i===2&&a.loss?' neg':''}"><td>${r[0]}${r[2]?`<small class="abn">${esc(r[2])}</small>`:''}</td><td>${r[1]}</td><td>${esc(r[2])}</td></tr>`).join('')}</table>`}
 function renderEnd(){const S=G.sum,tot=S.tot,surv=S.surv;setDoom(surv?.45:1);$('eHead').textContent=surv?'ÜBERLEBT':'BUNKER ZERSTÖRT';$('eHead').style.color=surv?'#fff':'#ff3b3b';
- const col=S.col||{},down=(col.down||[]).map(r=>ROOMS[r].n),gone=(col.gone||[]).map(g=>(gById[g]||{n:g}).n);
- $('eSub').textContent=surv?`Dein Bunker hält mit ${Math.round(hpNow())} von ${maxHP()} HP.`:`Die Lebenspunkte sind auf 0 gefallen. Du verlierst ${(+col.lost||0).toLocaleString('de-DE')} Vorräte${down.length?', diese Räume fallen ein Level zurück: '+down.join(', '):''}${gone.length?'. Zerstörte Gadgets (bleiben in deinem Besitz, im Bunker reparieren): '+gone.join(', '):''}.`;
+ const col=S.col||{},hurt=(col.hurt||[]).map(g=>(gById[g.id]||{n:g.id}).n);
+ $('eSub').textContent=surv?`Dein Bunker hält mit ${Math.round(hpNow())} von ${maxHP()} HP.`:`Die Lebenspunkte sind auf 0 gefallen. Deine Räume und deine gesparten Vorräte bleiben. Dafür entfallen der Überlebensbonus und die Hälfte der Belohnung${hurt.length?'. Beschädigt (im Bunker günstig reparierbar): '+hurt.join(', '):''}.`;
  endArt(isoSt({dead:!surv}));if(!surv)setTimeout(()=>endArt(isoSt()),4000);$('eTotal').textContent=tot.toLocaleString('de-DE')+' Punkte';const[t,d]=typeOf();$('eType').textContent='Dein Risiko-Typ: '+t;$('eTypeD').textContent=d;
- $('eBadges').innerHTML=`<p class="sm" style="margin:10px 0 0">+${(+S.gain).toLocaleString('de-DE')} Vorräte${S.bonus?` (inkl. ${S.bonus.toLocaleString('de-DE')} Überlebensbonus)`:''}${S.lostCap?` · <b style="color:var(--red)">Lager voll: ${S.lostCap.toLocaleString('de-DE')} verdorben</b>`:''}</p>`+((S.newBadges||[]).length?`<p class="sm" style="color:var(--haz)">Neue Abzeichen: ${S.newBadges.map(b=>esc((BADGES.find(x=>x[0]===b)||[0,b])[1])).join(', ')}</p>`:'');
+ $('eBadges').innerHTML=abrechnung({earn:(+S.earn||0)+(+S.bonus||0),bonus:+S.bonus||0,lostCap:+S.lostCap||0,loss:+S.penalty||0,lossWhy:'Zusammenbruch: halbe Belohnung',gain:S.gain,after:S.vorAfter})+((S.newBadges||[]).length?`<p class="sm" style="color:var(--haz)">Neue Abzeichen: ${S.newBadges.map(b=>esc((BADGES.find(x=>x[0]===b)||[0,b])[1])).join(', ')}</p>`:'');
  $('eList').innerHTML=G.res.map(r=>`<div><span>${r.i+1}. ${esc(byId[r.id].t)} <span class="mut sm">(${r.me>=0?T[r.me].k:'–'} → ${T[r.et].k})</span></span><b>+${r.p}</b></div>`).join('');$('eBoard').innerHTML='';
  $('chat2').classList.add('hide');$('eAgain').classList.remove('hide');show('sEnd');topbar();if(!surv){SFX.boom(1.4);shake();flash(.6)}else SFX.coin()}
 
@@ -446,10 +452,10 @@ const host=()=>!!(MR&&MR.host);
 function players(){return(MR&&MR.players||[]).map((p,k)=>({id:p.id,n:p.name,sc:p.score,hp:p.hp,out:p.out,me:p.me,c:COLS[k%6],online:p.online,host:p.host,voted:p.voted,bonus:p.bonus,wins:p.wins||0,bk:p.bk}))}
 /* ---------- Arena: beide Basen nebeneinander, Zustand immer vom Server ---------- */
 let arL=null,arR=null,arOpp=null;
-const bStage=(hp,out)=>out||hp<=0?['Zerstört','#ff2b2b']:hp<25?['Kritisch','#ff3b3b']:hp<50?['Stark beschädigt','#ff8a2a']:hp<75?['Leicht beschädigt','#ffd23f']:['Intakt','#5fe08a'];
+const bStage=hp=>hp<=0?['Notfunk','#ff2b2b']:hp<25?['Kritisch','#ff3b3b']:hp<50?['Stark beschädigt','#ff8a2a']:hp<75?['Leicht beschädigt','#ffd23f']:['Intakt','#5fe08a'];
 function mbkIso(p,o={}){const b=p&&p.bk;if(!b)return isoSt(o);const tg=b.tog||{},dk=b.deko||[],hp=o.hp??p.hp;
  return{lv:{...b.lv},hpf:Math.max(.02,hp/100),gad:{...b.gad},world:b.world||'wald',deko:{lichter:dk.includes('lichter'),flagge:dk.includes('flagge'),hund:!!tg.hund,crew:!!tg.crew,satellit:!!tg.satellit,statue:!!tg.statue},rfr:{...(o.rfr||b.rfr)},ihp:{...(o.ihp||b.ihp||{})},dead:o.dead??(hp<=0)}}
-function arInfo(el,p,hp){if(!p){el.innerHTML='';return}const[sn,sc]=bStage(hp,p.out&&hp<=0),bad=Object.keys(ITEMS).filter(id=>p.bk&&((p.bk.gad||{})[id]||(p.bk.deko||[]).includes(id))&&iSt(ihpOf(p.bk,id))>0);
+function arInfo(el,p,hp){if(!p){el.innerHTML='';return}const[sn,sc]=bStage(hp),bad=Object.keys(ITEMS).filter(id=>p.bk&&((p.bk.gad||{})[id]||(p.bk.deko||[]).includes(id))&&iSt(ihpOf(p.bk,id))>0);
  el.innerHTML=`<b style="color:${p.c}">${esc(p.n.slice(0,16))}${p.bonus?' <span title="Rundensieger-Bonus: 25 % weniger Schaden in dieser Runde" style="color:var(--haz)">★</span>':''}</b><span class="vsm"><i style="width:${Math.max(0,hp)}%;background:${sc}"></i></span><span><b style="color:${sc}">${sn}</b> · ${Math.max(0,hp)} / 100${p.wins?` · ${p.wins} Rundensieg${p.wins>1?'e':''}`:''}${bad.length?` · <span style="color:#ff8a2a">${bad.length} Gerät${bad.length>1?'e':''} beschädigt</span>`:''}</span>`}
 function arMount(){$('arena').classList.remove('hide');$('cam').classList.add('hide');
  if(!arL)arL=ISO.mount($('abL').querySelector('canvas'),{state:isoSt(),view:'out'});if(!arR)arR=ISO.mount($('abR').querySelector('canvas'),{state:isoSt(),view:'out'})}
@@ -457,7 +463,7 @@ function arOppOf(pl,me){const o=pl.filter(p=>!p.me);return o.find(p=>p.id===arOp
 function renderArena(){if(G.mode!=='multi'||!MR||MR.status==='lobby'||G.revealing)return;const pl=players(),me=pl.find(p=>p.me),op=arOppOf(pl,me);if(!me)return;arMount();
  arL.set(mbkIso(me));arInfo($('abLi'),me,me.hp);$('abLt').textContent='DEINE BASIS';$('abL').className='ab';
  if(op){arR.set(mbkIso(op));arInfo($('abRi'),op,op.hp);$('abRt').textContent=pl.length>2?'GEGNER · antippen zum Wechseln':'GEGNER';$('abR').className='ab'}
- $('arR').textContent='RUNDE '+((MR.idx||0)+1);if(MR.phase==='vote'){$('arT').textContent=MR.pressure?`Endzeit-Druck: +${MR.pressure} Schaden für alle, die zurückliegen`:'Basis gegen Basis';$('arHit').innerHTML=''}}
+ $('arR').textContent='AKTE '+((MR.idx||0)+1)+' / '+(MR.len||12);if(MR.phase==='vote'){$('arT').textContent=MR.pressure?`Endzeit-Druck: +${MR.pressure} Schaden für alle, die zurückliegen`:'Basis gegen Basis';$('arHit').innerHTML=''}}
 $('abR').addEventListener('click',()=>{const o=players().filter(p=>!p.me);if(o.length<2||G.revealing)return;const i=o.findIndex(p=>p.id===(arOppOf(players())||{}).id);arOpp=o[(i+1)%o.length].id;SFX.tap();renderArena()});
 // Zustand einer Basis VOR der Runde (für den Start der Sequenz): Schäden der Runde zurückrechnen
 function beforeOf(p,r){const b=p.bk||{},ihp={...(b.ihp||{})},rf={...(b.rfr||{})};(r.items||[]).forEach(it=>{ihp[it.id]=Math.min(100,(+it.hp||0)+(+it.d||0))});
@@ -467,7 +473,7 @@ async function arenaSequence(RV,c){const pl=players(),meId=MR.me,res=RV.results,
  const hit=r=>r&&!(r.out&&!r.dmg&&!r.was)&&((+r.dmg||0)>0||r.blocked);const mine=R_(meId)||{};
  // Welches Ereignis zeigen? 1. Angriff auf mich  2. mein Angriff  3. der größte Treffer der Runde
  let tgt=hit(mine)?mine:res.filter(r=>hit(r)&&r.by===meId).sort((a,b)=>b.dmg-a.dmg)[0]||res.filter(hit).sort((a,b)=>b.dmg-a.dmg)[0];
- arMount();const hz=RV.hz||'einschlag',kind=BK.kindOf(c.id,c.ty);
+ arMount();const hz=RV.hz||'einschlag',kind=BK.kindOf(c.id,RV.ty);
  if(!tgt){const me=P_(meId),op=arOppOf(pl,me);arL.set(mbkIso(me));arInfo($('abLi'),me,me.hp);if(op){arR.set(mbkIso(op));arInfo($('abRi'),op,op.hp)}
   $('arT').textContent='Kein Treffer in dieser Runde';$('abL').className='ab';$('abR').className='ab';await wait(600);return}
  const T=P_(tgt.id),attId=tgt.by&&tgt.by!=='krise'?tgt.by:null,A=attId?P_(attId):(T.me?arOppOf(pl,T):P_(meId));
@@ -481,11 +487,11 @@ async function arenaSequence(RV,c){const pl=players(),meId=MR.me,res=RV.results,
  const def=!!tgt.blocked;await arR.hit(kind,def,def?[]:[{id:'kern',d:tgt.dmg},...(tgt.rooms||[])]);
  arR.set(mbkIso(T,{hp:tgt.hp}));arInfo($('abRi'),T,tgt.hp);
  (tgt.items||[]).forEach((it,k)=>setTimeout(()=>arR.text((ITEMS[it.id]||{n:it.id}).n+(it.st===3?' ZERSTÖRT':' beschädigt'),ISTC[it.st]),200+k*550));
- if(tgt.out){SFX.crumble();arR.text('BASIS ZERSTÖRT','#ff3b3b')}else if(tgt.lastStand)arR.text('LETZTE BASTION · 1 HP','#ffd23f');
+ if(tgt.fell){SFX.crumble();arR.text('NOTFUNK','#ff3b3b')}
  await wait(RM?100:(tgt.items||[]).length?900:500)}
 async function mFetch(){if(!mCode)return;if(mFetching){mQueued=true;return}mFetching=true;try{mApply(await api('api_room_state',{code:mCode},{quiet:true}))}catch(e){if(/Kein Zugriff|nicht gefunden/.test(e.message)){toast(/Kein Zugriff/.test(e.message)?'Du bist nicht mehr in diesem Raum.':'Der Raum existiert nicht mehr.','#ff3b3b');mLeave(true);renderStart()}}finally{mFetching=false;if(mQueued){mQueued=false;mFetch()}}}
-async function mJoin(code,create){SFX.init();let s;try{s=create?await api('api_room_create'):await api('api_room_join',{code:String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'')})}catch(e){return}
- mLeave(true);mCode=s.code;Object.assign(G,{mode:'multi',res:[],i:-1,rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,deck:[],mhp:100,out:false,revealing:false,final:null});
+async function mJoin(code,create){SFX.init();let s;try{s=create?await api('api_room_create',{hardcore:!!($('hcChk')&&$('hcChk').checked)}):await api('api_room_join',{code:String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'')})}catch(e){return}
+ mLeave(true);mCode=s.code;Object.assign(G,{mode:'multi',res:[],i:-1,rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,deck:[],mhp:100,out:false,nf:false,revealing:false,final:null});
  try{history.replaceState(null,'',location.pathname+location.search+'#raum-'+mCode)}catch(e){}
  mApply(s);mPoll=setInterval(()=>{if(!document.hidden)mFetch()},NET.realtime?6000:2500);
  mHb=setInterval(async()=>{if(!mCode||document.hidden)return;try{mApply(await api('api_room_heartbeat',{code:mCode},{quiet:true}))}catch(e){}},10000);
@@ -494,13 +500,13 @@ function mLeave(send){if(mPoll)clearInterval(mPoll);if(mHb)clearInterval(mHb);mP
  mCode='';MR=null;if(G.mode==='multi')G.mode='';try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}topbar()}
 function renderLobby(s){$('lcode').textContent=s.code;const pl=players();
  $('lplayers').innerHTML=pl.map(p=>`<div style="color:${p.c}"><i class="dot ${p.online?'on':''}" aria-hidden="true"></i>${esc(p.n)}${p.me?' (du)':''}${p.host?' · Spielleiter':''}${p.online?'':' · offline'}</div>`).join('');
- $('bStart').classList.toggle('hide',!s.host);$('bStart').disabled=pl.length<2;$('lwait').classList.toggle('hide',s.host&&pl.length>=2);$('lwait').textContent=s.host?'Warte auf mindestens einen Mitspieler …':'Warte, bis der Spielleiter startet …';
+ $('lhc').classList.toggle('hide',!s.hardcore);$('bStart').classList.toggle('hide',!s.host);$('bStart').disabled=pl.filter(p=>p.online).length<2;$('lwait').classList.toggle('hide',s.host&&pl.length>=2);$('lwait').textContent=s.host?'Warte auf mindestens einen Mitspieler …':'Warte, bis der Spielleiter startet …';
  if($('sLobby').classList.contains('hide'))show('sLobby')}
 function mApply(s){if(!s||!s.code||s.code!==mCode)return;MR=s;renderChat();renderVs();topbar();if(!(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx))renderArena();const me=s.players.find(p=>p.me);
  if(s.status==='lobby'){renderLobby(s);return}
  if(G.revealing){G.pending=true;return}
  if(s.status==='ended'){if(!G.done){G.done=true;G.final=s.final;refreshMe().catch(()=>{});renderEndMulti()}return}
- if(G.deck.join()!==s.deck.join()||G.i!==s.idx){G.deck=s.deck.filter(i=>byId[i]);G.i=s.idx;G.out=!!(me&&me.out);G.mhp=me?me.hp:0;loadCard();$('chat').classList.remove('hide');
+ if(G.deck.join()!==s.deck.join()||G.i!==s.idx){G.deck=s.deck.filter(i=>byId[i]);G.i=s.idx;G.out=!!(me&&me.out);G.nf=!!(me&&me.notfunk);G.mhp=me?me.hp:0;loadCard();$('chat').classList.remove('hide');
   if(me&&me.voted&&!G.out){G.locked=true;$('bLock').classList.add('hide');renderTiers();renderTL();renderTray()}}
  const act=s.players.filter(p=>!p.out),done=act.filter(p=>p.voted).length;
  if(s.phase==='vote'){if(!G.out&&G.locked)$('wait').textContent=`Eingeloggt. ${done} von ${act.length} sind fertig …`;else if(G.out)$('wait').textContent=`Zuschauer-Modus · ${done} von ${act.length} haben eingeordnet …`;
@@ -510,32 +516,36 @@ function mApply(s){if(!s||!s.code||s.code!==mCode)return;MR=s;renderChat();rende
 async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[G.deck[G.i]],pl=players(),meId=MR.me,mine=RV.results.find(r=>r.id===meId)||{},col=id=>(pl.find(p=>p.id===id)||{c:'#888'}).c;
  const voted=!!mine.voted;if(voted){G.sel=mine.t;G.stop=mine.s}const[cls,scls]=clsOf(voted?mine.t:-1,mine.s,RV.t,RV.s);lockUI();
  const others=RV.results.filter(r=>r.id!==meId&&r.voted).map(r=>({n:String(r.name).slice(0,14),t:r.t,s:r.s,c:col(r.id)}));
- revealBoard(c,{cls,scls,et:RV.t,es:RV.s,flip:RV.flip,tier:RV.tier,cm:RV.cm,voted,others});
+ revealBoard(c,{cls,scls,et:RV.t,es:RV.s,flip:RV.flip,tier:RV.tier,cm:RV.cm,voted,others});showCat(RV.ty);
  const wasOut=G.out;if(!wasOut){$('res').classList.remove('hide');$('brk').innerHTML=voted?`<span>Treffer +${mine.p}</span>`:'<span>Keine Einordnung abgegeben</span>';await countUp($('pts'),mine.p||0)}
  {const dmg=wasOut?0:(+mine.dmg||0),hpAfter=wasOut?0:+mine.hp;if(innerWidth<900)$('arena').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
   await arenaSequence(RV,c);G.mhp=hpAfter;topbar();
   const byN=mine.by&&mine.by!=='krise'?((pl.find(p=>p.id===mine.by)||{}).n||'?'):null,won=RV.winner===meId;
   $('arHit').className='hit'+(dmg?'':' def');
-  $('arHit').innerHTML=wasOut?`<b>Zuschauer</b><span class="sm mut"> · Deine Basis ist zerstört.</span>`:mine.blocked?`<b>Tesla-Turm fängt den Angriff ab!</b>`:dmg?`<b>Basis −${dmg}</b><span class="sm mut"> · ${byN?esc(byN)+' lag besser und trifft dich.':RV.allHit?'Endzeit-Druck: Die Krise trifft alle.':'Die Krise trifft dich.'}${mine.bonusUsed?' · Siegerbonus: −25 % Schaden':''}${mine.prot?` · Gadgets fingen ${Math.round(mine.prot*100)} % ab`:''}${RV.pressure?` · Druck +${RV.pressure}`:''} · Basis: ${hpAfter} / 100</span>${(mine.items||[]).length?`<div class="ilist">${itemsTxt(mine.items)}</div>`:''}`:`<b>Kein Treffer.</b><span class="sm mut"> Niemand lag besser als du. Basis: ${hpAfter} / 100</span>`;
+  $('arHit').innerHTML=wasOut?`<b>Zuschauer</b><span class="sm mut"> · Deine Basis ist zerstört.</span>`:G.nf&&!mine.fell?`<b>Notfunk</b><span class="sm mut"> · Deine Basis ist am Boden, deine Punkte zählen weiter (+${mine.p||0}).</span>`:mine.blocked?`<b>Tesla-Turm fängt den Angriff ab!</b>`:dmg?`<b>Basis −${dmg}</b><span class="sm mut"> · ${byN?esc(byN)+' lag besser und trifft dich.':RV.allHit?'Endzeit-Druck: Die Krise trifft alle.':'Die Krise trifft dich.'}${mine.bonusUsed?' · Siegerbonus: −25 % Schaden':''}${mine.prot?` · Gadgets fingen ${Math.round(mine.prot*100)} % ab`:''}${RV.pressure?` · Druck +${RV.pressure}`:''} · Basis: ${hpAfter} / 100</span>${(mine.items||[]).length?`<div class="ilist">${itemsTxt(mine.items)}</div>`:''}`:`<b>Kein Treffer.</b><span class="sm mut"> Niemand lag besser als du. Basis: ${hpAfter} / 100</span>`;
   if(won)$('arHit').innerHTML+=RV.bonus?`<p class="sm" style="color:var(--haz);margin:6px 0 0">★ Rundensieg! Nächste Runde nimmst du 25 % weniger Schaden.</p>`:`<p class="sm" style="color:var(--haz);margin:6px 0 0">★ Rundensieg! (Kein Bonus, du liegst schon klar vorne.)</p>`;
-  if(!wasOut&&mine.out)await eliminated()}
+  if(mine.fell)await notfunk()}
  G.res.push({i:G.i,id:c.id,p:wasOut?0:(mine.p||0),et:RV.t,me:voted?mine.t:-1,ms:voted?mine.s:-1,es:RV.s,cls,scls,core:mine.dmg||0});hud();
- G.doom=Math.min(.97,G.doom+[.06,.045,.025,.03,.01,0][RV.t]);setDoom(G.doom);explain(c,RV.s);G.rev=RV.idx}
+ G.doom=Math.min(.97,G.doom+DOOM[RV.t]);setDoom(G.doom);explain(RV,RV.s);G.rev=RV.idx}
  catch(e){G.rev=RV.idx;console.error(e);try{toast('Das Aufdecken konnte nicht angezeigt werden.','#ff3b3b')}catch(_){}}
  finally{G.revealing=false;if(G.pending){G.pending=false;mApply(MR)}else if(MR)mApply(MR)}}
-async function eliminated(){if(G.out)return;G.out=true;SFX.alarm();await wait(300);if(camIso){camIso.set(isoSt({hpf:.05}));await camIso.hit('atom',false,[{id:'kern',d:0,dead:true}]);camIso.set(isoSt({dead:true}))}
- SFX.boom(1.6);shake();flash(.8);$('outOv').classList.remove('hide');$('outT').textContent='Deine Basis wurde zerstört. Du bist aus dieser Partie ausgeschieden und kannst nur noch zuschauen und funken.';topbar()}
+/* Notfunk: Wer auf 0 HP fällt, scheidet nicht aus, sondern ordnet weiter ein und sammelt Punkte */
+async function notfunk(){if(G.nf)return;G.nf=true;SFX.alarm();await wait(300);
+ SFX.boom(1.2);shake();flash(.6);$('outOv').classList.remove('hide');$('outT').textContent='Deine Basis ist am Boden. Du bist jetzt im Notfunk: Du ordnest weiter ein und sammelst Punkte. Am Ende gewinnt, wer die meisten Punkte hat.';topbar()}
 $('outOk').onclick=()=>{$('outOv').classList.add('hide');SFX.tap()};
-function renderEndMulti(){const F=G.final||(MR&&MR.final)||{standings:[]},st=F.standings||[],meId=MR&&MR.me,mine=st.find(x=>x.id===meId)||{},tot=G.res.reduce((a,r)=>a+r.p,0);setDoom(mine.win?.45:mine.lose?1:.6);
- $('eHead').textContent=mine.win?'SIEG':mine.out?'NIEDERLAGE':mine.lose?'BASIS GEFALLEN':'GEHALTEN';$('eHead').style.color=mine.win?'#5fe08a':mine.lose?'#ff3b3b':'#fff';
- $('eSub').textContent=mine.win?'Deine Basis steht am Ende am stärksten da. +250 Vorräte als Siegerbonus.':mine.lose?`${mine.out?'Deine Basis wurde in der Partie zerstört. ':'Deine Basis hat am meisten eingesteckt. '}Strafe: −${mine.loss||0} Vorräte und Defekte in deinem echten Bunker (${(mine.defects||[]).map(r=>ROOMS[r].n).join(', ')}). Zerstört wird dort aber nichts.`:'Weder Sieg noch Niederlage. Deine Punkte gehen als Vorräte in deinen Bunker.';
- {const meP=players().find(p=>p.me);endArt(meP&&meP.bk?mbkIso(meP,{hp:Math.max(5,mine.hp||0),dead:!!mine.out}):isoSt({hpf:Math.max(.05,(mine.hp||0)/100),dead:!!mine.out}))}$('eTotal').textContent=(mine.score??tot).toLocaleString('de-DE')+' Punkte';const[t,d]=typeOf();$('eType').textContent='Dein Risiko-Typ: '+t;$('eTypeD').textContent=d;
- $('eBadges').innerHTML=`<p class="sm" style="margin:10px 0 0">+${(mine.gain||0).toLocaleString('de-DE')} Vorräte${mine.loss?` · −${mine.loss} Strafe`:''} · ${F.rounds||G.i+1} Runden · ${mine.wins||0} Rundensiege</p>`+((mine.items||[]).length?`<p class="sm" style="margin:6px 0 0">Schäden an deiner Ausstattung (${mine.lose?'voll':'zur Hälfte'} übernommen, im Bunker reparierbar):</p><div class="ilist">${itemsTxt(mine.items)}</div>`:'');
+function renderEndMulti(){const F=G.final||(MR&&MR.final)||{standings:[]},st=F.standings||[],meId=MR&&MR.me,mine=st.find(x=>x.id===meId)||{},tot=G.res.reduce((a,r)=>a+r.p,0),nf=!!(mine.notfunk||mine.out);setDoom(mine.win?.45:nf?.85:.6);
+ $('eHead').textContent=mine.win?'SIEG':nf?'NOTFUNK':'GEHALTEN';$('eHead').style.color=mine.win?'#5fe08a':nf?'#ff8a2a':'#fff';
+ $('eSub').textContent=(mine.win?'Du hast die meisten Punkte. +250 Vorräte als Siegerbonus. ':`Platz ${mine.rank||'?'} von ${st.length}. `)+(nf?'Deine Basis fiel, aber deine Punkte haben bis zum Schluss gezählt. ':'Deine Basis hat überlebt: +200 Bonuspunkte. ')+(F.hardcore?'Hardcore: Die Schäden aus der Partie gehen in deinen echten Bunker, Stufen bleiben.':'Dein echter Bunker bleibt unbeschädigt.');
+ {const meP=players().find(p=>p.me);endArt(meP&&meP.bk?mbkIso(meP,{hp:Math.max(5,mine.hp||0),dead:nf}):isoSt({hpf:Math.max(.05,(mine.hp||0)/100),dead:nf}))}$('eTotal').textContent=(mine.total??mine.score??tot).toLocaleString('de-DE')+' Punkte';const[t,d]=typeOf();$('eType').textContent='Dein Risiko-Typ: '+t;$('eTypeD').textContent=d;
+ const hc=F.hardcore&&(mine.hpLoss||(mine.items||[]).length||(mine.rooms||[]).length);
+ $('eBadges').innerHTML=`<p class="sm" style="margin:10px 0 0">${fmtV(mine.score)} aus den Akten${mine.survBonus?` + ${fmtV(mine.survBonus)} fürs Überleben`:''} · ${F.rounds||G.i+1} Akten · ${mine.wins||0} Rundensiege</p>`+
+  abrechnung({earn:mine.earn!=null?(+mine.earn)+(+mine.bonus||0):(+mine.gain||0),bonus:+mine.bonus||0,bonusTxt:`inkl. ${fmtV(mine.bonus)} Siegerbonus`,lostCap:+mine.lostCap||0,loss:+mine.loss||0,lossWhy:'Strafe',gain:mine.gain,after:null})+
+  (hc?`<p class="sm" style="margin:6px 0 0">Hardcore-Schäden in deinem echten Bunker (im Bunker reparierbar):${mine.hpLoss?` Kern −${mine.hpLoss} HP`:''}${(mine.rooms||[]).map(x=>` · ${esc((ROOMS[x.id]||{n:x.id}).n)} −${x.d}`).join('')}</p>${(mine.items||[]).length?`<div class="ilist">${itemsTxt(mine.items)}</div>`:''}`:'');
  $('eList').innerHTML=G.res.map(r=>`<div><span>${r.i+1}. ${esc(byId[r.id].t)} <span class="mut sm">(${r.me>=0?T[r.me].k:'–'} → ${T[r.et].k})</span></span><b>+${r.p}</b></div>`).join('');
- $('eBoard').innerHTML='<h3 style="margin-top:12px">Basen</h3>'+st.map(p=>`<div><span>${p.rank}. ${esc(p.name)}${p.id===meId?' (du)':''}${p.win?' · Sieg':''}</span><span class="vsm"><i style="width:${p.hp}%;background:${p.hp>50?'var(--ok)':p.hp>25?'var(--haz)':'var(--red)'}"></i></span><b>${p.out?'zerstört':p.hp+' HP'} · ${p.score}</b></div>`).join('');
- $('chat2').classList.remove('hide');$('eAgain').classList.add('hide');show('sEnd');topbar();if(mine.lose){SFX.boom(1.4);shake();flash(.6)}else SFX.coin()}
+ $('eBoard').innerHTML='<h3 style="margin-top:12px">Rangliste</h3>'+st.map(p=>`<div><span>${p.rank}. ${esc(p.name)}${p.id===meId?' (du)':''}${p.win?' · Sieg':''}</span><span class="vsm"><i style="width:${Math.max(0,p.hp)}%;background:${p.hp>50?'var(--ok)':p.hp>25?'var(--haz)':'var(--red)'}"></i></span><b>${p.notfunk||p.out?'Notfunk':p.hp+' HP'} · ${fmtV(p.total??p.score)} P</b></div>`).join('');
+ $('chat2').classList.remove('hide');$('eAgain').classList.add('hide');show('sEnd');topbar();if(nf&&!mine.win){SFX.boom(1.4);shake();flash(.6)}else SFX.coin()}
 function renderVs(){const el=$('vs');if(G.mode!=='multi'||!MR||MR.status==='lobby'){el.classList.add('hide');return}el.classList.remove('hide');
- el.innerHTML=players().map(p=>`<div class="vsb ${p.out?'dead':''}"><b style="color:${p.c}">${esc(p.n.slice(0,12))}${p.me?' (du)':''}${p.bonus?' ★':''}</b><span class="vsm"><i style="width:${p.hp}%;background:${p.hp>50?'var(--ok)':p.hp>25?'var(--haz)':'var(--red)'}"></i></span><span class="sm">${p.out?'ZERSTÖRT':(p.online?'Aktiv':'offline')+' · '+p.hp}</span></div>`).join('')}
+ el.innerHTML=players().map(p=>`<div class="vsb ${p.hp<=0?'dead':''}"><b style="color:${p.c}">${esc(p.n.slice(0,12))}${p.me?' (du)':''}${p.bonus?' ★':''}</b><span class="vsm"><i style="width:${p.hp}%;background:${p.hp>50?'var(--ok)':p.hp>25?'var(--haz)':'var(--red)'}"></i></span><span class="sm">${p.hp<=0?'NOTFUNK':(p.online?'Aktiv':'offline')+' · '+p.hp+' HP'} · ${p.sc} P</span></div>`).join('')}
 function renderChat(){const ms=(MR&&MR.msgs)||[],pl=players(),col=n=>(pl.find(p=>p.n===n)||{c:'#ccc'}).c;const h=ms.map(m=>`<p><b style="color:${col(m.n)}">${esc(m.n)}:</b> ${esc(m.m)}</p>`).join('')||'<p class="mut">Noch kein Funkverkehr.</p>';
  ['msgs','msgs2'].forEach(id=>{const el=$(id);if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;el.scrollTop=el.scrollHeight})}
 async function sendChat(inp){const t=$(inp).value.trim().slice(0,140);if(!t||!mCode)return;$(inp).value='';SFX.tap();try{mApply(await api('api_room_chat',{code:mCode,msg:t}))}catch(e){$(inp).value=t}}

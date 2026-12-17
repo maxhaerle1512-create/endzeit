@@ -8,7 +8,7 @@ def sql(q):
     return r.stdout.strip()
 def call(uid, fn, a=None):
     tag = 'J' + uuid.uuid4().hex[:8]
-    q = f"begin; set local role authenticated;\n\\o /dev/null\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\nselect public.{fn}(${tag}${json.dumps(a or {})}${tag}$::jsonb); commit;\n"
+    q = f"begin; set local role authenticated;\n\\o {os.devnull}\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\nselect public.{fn}(${tag}${json.dumps(a or {})}${tag}$::jsonb); commit;\n"
     return json.loads(sql(q))
 def user(name):
     u = str(uuid.uuid4()); sql(f"insert into auth.users(id,email) values ('{u}','{name}@s')"); call(u, 'api_me'); call(u, 'api_set_name', {'name': name}); return u
@@ -61,40 +61,46 @@ A = user('Ava'); sql(f"update players set vor=20000, bk = jsonb_set(jsonb_set(bk
 s = call(A, 'api_me'); check(s['bk']['gad']['akku'] == 2 and s['bk']['ihp']['akku'] == 0, 'zerstörtes Gadget bleibt im Besitz (Stufe 2)')
 check(err(call, A, 'api_item_repair', {'target': 'tesla'}) is not None, 'nicht beschädigtes/fremdes Gerät: nichts zu reparieren')
 v0 = s['vor']; s = call(A, 'api_item_repair', {'target': 'alle'})
-cost = v0 - s['vor']; check(cost == 100 * 4 + 45 * 5 and set(s['bk']['irep']['ids']) == {'akku', 'funk'}, f'Reparatur „alle“: Kosten nach Gerät und Schaden ({cost} Vorräte)')
+cost = v0 - s['vor']; check(cost == 60 + 34 and set(s['bk']['irep']['ids']) == {'akku', 'funk'}, f'Reparatur „alle“: Kosten nach Gerät und Schaden ({cost} Vorräte)')
 check(err(call, A, 'api_item_repair', {'target': 'akku'}) is not None, 'nur ein Gegenstands-Auftrag gleichzeitig')
 sql(f"update players set bk = jsonb_set(bk,'{{irep,end}}','0') where id='{A}'")
 s = call(A, 'api_me'); check(s['bk']['ihp']['akku'] == 100 and s['bk']['ihp']['funk'] == 100 and 'irep' not in s['bk'], 'nach Ablauf: Geräte wieder voll nutzbar, ohne neu zu kaufen')
 check(any(h['kind'] == 'gegenstaende_repariert' for h in call(A, 'api_history')), 'Reparatur in der Historie')
 
 # ---------- Zusammenbruch: zerstört statt verloren ----------
-col = j("select public.bk_collapse('{\"lv\":{\"gen\":2},\"gad\":{\"akku\":1,\"abc\":2}}'::jsonb)")
-check(col['bk']['gad'] == {'akku': 1, 'abc': 2} and col['bk']['ihp']['akku'] == 0 and col['bk']['ihp']['abc'] == 0, 'Zusammenbruch: Gadgets zerstört, Stufen und Besitz bleiben')
+col = j("select public.bk_collapse('{\"lv\":{\"gen\":2},\"gad\":{\"akku\":1,\"abc\":2,\"funk\":1}}'::jsonb)")
+hurt = [g for g in ('akku', 'abc', 'funk') if col['bk']['ihp'].get(g, 100) == 50]
+check(col['bk']['lv']['gen'] == 2 and col['bk']['gad'] == {'akku': 1, 'abc': 2, 'funk': 1} and len(hurt) == 2 == len(col['hurt']), 'Zusammenbruch (mild): Stufen und Besitz bleiben, genau 2 Geräte beschädigt')
 
 # ---------- Einzelspieler bleibt spielbar ----------
 B = user('Ben'); st = call(B, 'api_solo_start'); check(len(st['deck']) == 10, 'Einzelspieler: weiterhin 10 Akten')
 r = call(B, 'api_solo_answer', {'run': st['run'], 'idx': 0, 't': 5, 's': 6})['result']
 check('items' in r and 'hz' in r and r['hz'], 'Einzelspieler-Ergebnis enthält Gefahrenart und Gegenstandsschäden')
 
-# ---------- Mehrspieler: Endlos, Rotation, Bonus, Ereignisse ----------
+# ---------- Mehrspieler: feste 12 Akten, Rundensieger-Bonus, Ereignisse, keine Dauerschäden ----------
 P1, P2 = user('Pia'), user('Pit')
 sql(f"update players set bk = jsonb_set(bk,'{{gad}}','{{\"akku\":1,\"funk\":1}}'), eq='{{\"tog\":{{\"flagge\":1}}}}', own='[\"d_flagge\"]' where id in ('{P1}','{P2}')")
+bk_before = {u: call(u, 'api_me')['bk'] for u in (P1, P2)}
 code = call(P1, 'api_room_create')['code']; call(P2, 'api_room_join', {'code': code}); st = call(P1, 'api_room_start', {'code': code})
 check(len(st['deck']) == 1 and all(p['bk'] and p['bk']['gad'].get('akku') == 1 for p in st['players']), 'Start: Match-Bunker beider Spieler sichtbar, künftige Akten verborgen')
+check(st['len'] == 12 and st['endless'] is False and st['hardcore'] is False, 'feste Länge: 12 Akten, Standard-Regel ohne Hardcore')
 seen, rounds, bonus_seen, eids = [], 0, 0, set()
 while True:
     st = call(P1, 'api_room_state', {'code': code})
     if st['status'] == 'ended': break
     i = st['idx']; seen.append(st['deck'][i])
     if st['phase'] == 'vote':
-        # Runde 1: Pia besser (Rundensieg), danach beide gleich → nur der steigende Endzeit-Druck entscheidet
-        a1, a2 = ((0, 0), (5, 6)) if i < 1 else ((0, 0), (0, 0))
+        # Runde 1: Pia liegt genau richtig, Pit weit daneben (klarer Rundensieg). Danach beide gleich.
+        tg = j(f"select public.card_target('{st['deck'][i]}')")
+        far = next(k for k in range(6) if k != tg['t'] and sql(f"select public.is_near({tg['t']}, {k})") == 'f')
+        a1, a2 = ((tg['t'], tg['s']), (far, 6 if tg['s'] < 3 else 0)) if i < 1 else ((0, 0), (0, 0))
         me = {p['id']: p for p in st['players']}
         b_before = me[P1]['bonus']
         with cf.ThreadPoolExecutor(4) as ex:
             list(ex.map(lambda x: call(x[0], 'api_room_vote', {'code': code, 'idx': i, 't': x[1][0], 's': x[1][1]}), [(P1, a1), (P2, a2), (P1, a1), (P2, a2)]))
         st = call(P2, 'api_room_state', {'code': code}); rv = st['reveal']
         check(rv['eid'] == f"{st['rid']}:{i}", 'jedes Aufdecken hat eine eindeutige Ereignis-ID') if i == 0 else None
+        check(rv.get('ty') and rv.get('why'), 'Auflösung (Kategorie und Erklärung) kommt mit dem Aufdecken') if i == 0 else None
         eids.add(rv['eid'])
         if b_before:
             bonus_seen += 1; mine = [x for x in rv['results'] if x['id'] == P1][0]
@@ -102,27 +108,24 @@ while True:
     # Doppeltes/gleichzeitiges Weiterschalten
     with cf.ThreadPoolExecutor(3) as ex: list(ex.map(lambda u: err(call, u, 'api_room_next', {'code': code, 'idx': i}), [P1, P1, P1]))
     rounds += 1
-    if rounds > 120: break
+    if rounds > 40: break
 fin = call(P2, 'api_room_state', {'code': code})
-check(rounds > 10, f'Partie läuft über 10 Runden hinaus ({rounds} Runden)')
-check(fin['status'] == 'ended' and sum(1 for p in fin['players'] if not p['out']) <= 1, 'Ende erst, wenn höchstens eine Basis übrig ist')
-check(any(s['win'] for s in fin['final']['standings']), 'die letzte Basis gewinnt')
+check(fin['status'] == 'ended' and rounds == 12 and fin['final']['rounds'] == 12, f'Partie endet genau nach 12 Akten ({rounds})')
+check(len(set(seen)) == 12, 'zwölf verschiedene Akten in einer Partie')
+check(any(s['win'] for s in fin['final']['standings']), 'es gibt einen Sieger')
 ev = int(sql(f"select count(*) from room_events where room_id={fin['rid']}"))
 check(ev == rounds == len(eids), f'genau ein Ereignis pro Runde ({ev}), trotz doppelter Klicks')
 check(int(sql(f"select max(wins) from room_players where room_id={fin['rid']}")) >= 1, 'Rundensiege werden gezählt')
 bon = int(sql(f"select count(*) from room_events where room_id={fin['rid']} and (data->>'bonus')::boolean"))
 check(bon == 1, f'Bonus nur bei klarem Rundensieg, nicht bei Gleichstand ({bon}×)')
-win_dist = [seen[k:k + 20] for k in range(0, len(seen) - 20)]
-check(all(len(set(w)) == len(w) for w in win_dist[:max(1, len(seen) - 20)]), 'keine Akte wiederholt sich innerhalb von 20 Runden')
-check(len(set(seen)) == min(len(seen), n_cards), f'Rotation nutzt viele verschiedene Akten ({len(set(seen))})')
 rec = sql("select string_agg(id, ',') from (select id from cards order by id limit 20) x").split(',')
 bt = sql("select array_to_string(public.mp_batch(array(select id from cards order by id limit 20)), ',')").split(',')
-check(len(bt) == n_cards and set(bt[-20:]) == set(rec) and len(set(bt)) == n_cards, 'neuer Stapel nach Durchlauf: jede Akte einmal, die 20 zuletzt gespielten ganz hinten')
-# Match-Gegenstandsschaden → echter Bunker (Verlierer voll)
-lo = [s for s in fin['final']['standings'] if s['lose']]
-real = call(lo[0]['id'], 'api_me')['bk']
-check(lo and (not lo[0]['items'] or all(real['ihp'][it['id']] < 100 for it in lo[0]['items'])), 'Gegenstandsschäden aus dem Match landen im echten Bunker')
-check(real['gad'].get('akku') == 1 and real['gad'].get('funk') == 1, 'Besitz bleibt nach der Partie erhalten')
+check(len(bt) == n_cards and set(bt[-20:]) == set(rec) and len(set(bt)) == n_cards, 'Stapel-Mischer: jede Akte einmal, die 20 zuletzt gespielten ganz hinten')
+# Standard-Regel: keine Strafe, keine Schäden am echten Bunker
+after = {u: call(u, 'api_me')['bk'] for u in (P1, P2)}
+check(all(after[u]['ihp'] == bk_before[u]['ihp'] and after[u]['rhp'] == bk_before[u]['rhp'] and after[u]['hp'] == bk_before[u]['hp'] for u in after), 'Standard-Regel: echter Bunker bleibt unbeschädigt')
+check(all(s['loss'] == 0 and not s['items'] and not s['lose'] for s in fin['final']['standings']), 'keine −250 und keine Verlierer-Strafe')
+check(all(after[u]['gad'].get('akku') == 1 and after[u]['gad'].get('funk') == 1 for u in after), 'Besitz bleibt nach der Partie erhalten')
 call(P1, 'api_room_next', {'code': code})
 check(sql(f"select count(*) from history where kind='partie_ende' and data->>'code'='{code}'") == '2', 'Partie-Ende genau einmal verbucht')
 

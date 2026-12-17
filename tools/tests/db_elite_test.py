@@ -8,10 +8,10 @@ def sql(q):
     return r.stdout.strip()
 def call(uid, fn, a=None):
     tag = 'J' + uuid.uuid4().hex[:8]
-    q = f"begin; set local role authenticated;\n\\o /dev/null\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\nselect public.{fn}(${tag}${json.dumps(a or {})}${tag}$::jsonb); commit;\n"
+    q = f"begin; set local role authenticated;\n\\o {os.devnull}\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\nselect public.{fn}(${tag}${json.dumps(a or {})}${tag}$::jsonb); commit;\n"
     return json.loads(sql(q))
 def raw(uid, q):
-    return sql(f"begin; set local role authenticated;\n\\o /dev/null\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\n{q}; commit;")
+    return sql(f"begin; set local role authenticated;\n\\o {os.devnull}\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\n{q}; commit;")
 def user(name):
     u = str(uuid.uuid4()); sql(f"insert into auth.users(id,email) values ('{u}','{name}@e')"); call(u, 'api_me'); call(u, 'api_set_name', {'name': name}); return u
 ok = 0

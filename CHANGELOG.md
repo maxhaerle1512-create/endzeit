@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.8.0 · Revanche (Dezember 2026, Testversion)
+- **Bunker viel günstiger:** Räume und Geräte kosten nur noch rund 13 % des alten Preises (Generator Stufe 2: 80 statt 600). Reparaturen kosten rund 15 % und dauern nur noch wenige Sekunden. Die Lagergröße bleibt, wie sie ist.
+- **Milder Zusammenbruch:** Fällt der Bunker auf 0, geht keine Raumstufe mehr verloren und die gesparten Vorräte bleiben. Stattdessen entfallen der Überlebensbonus und die halbe Rundenbelohnung, und höchstens 2 gekaufte Geräte werden beschädigt (günstig reparierbar). Der Bunker startet danach mit 40 % neu.
+- **Lösungen nur noch auf dem Server:** Stufe, Zeitpunkt, Kategorie, Erklärung und Quellen stehen nicht mehr im Browser. Man sieht sie erst nach dem Einordnen. Bis dahin steht dort „Kategorie verdeckt“.
+- **Nachbarstufen leuchten:** Wer eine Stufe antippt, sieht sofort, welche Nachbarstufen noch 40 Punkte bringen.
+- **Ehrliche Abrechnung** nach jeder Runde: verdient, verdorben wegen vollem Lager, Verluste, tatsächliche Änderung.
+- **Weniger Wiederholungen:** Im Einzelspieler kommen keine Akten aus den letzten 2 Runden.
+- **Grundschaden angepasst:** Seltene Katastrophen (C) richten weniger Schaden an als schleichende Krisen (B).
+- **Mehrspieler neu:** immer 12 Akten, niemand fliegt raus. Wessen Basis fällt, ordnet im **Notfunk** weiter ein und sammelt Punkte. Es gewinnt, wer die meisten Punkte hat; Überleben gibt +200 Bonuspunkte. Der echte Bunker bleibt unberührt, und es gibt keine −250 Vorräte mehr.
+- **Hardcore-Regel** (wählbar beim Erstellen des Raums): Schäden aus der Partie gehen in den echten Bunker, aber keine Stufe geht verloren.
+- Das unfertige Spiel der Elite ist im Orden ausgeblendet.
+- Kleinkram: Bei Punktgleichstand teilen sich die Spieler Platz 1. Bricht nach der letzten Akte die Verbindung ab, wird die Runde beim nächsten Start nachträglich abgerechnet, statt verloren zu gehen. Bei Hardcore steht nur der Schaden in der Abrechnung, der wirklich vom Bunker abgezogen wird.
+
 ## 0.7.1 · Fairness und Fehlerkorrekturen (Dezember 2026, Testversion)
 - **Mehrspieler fair:** Die Einordnungen der anderen bleiben bis zum Aufdecken geheim. Bisher konnte man sie mit den Entwicklerwerkzeugen des Browsers vorher sehen.
 - **Nur Mitglieder steuern einen Raum:** Wer einen Raumcode kennt, aber nicht im Raum ist, kann nicht mehr aufdecken, weiterschalten oder mitlesen (Endzeit, Erwachen, DAS AUGE, Orden).

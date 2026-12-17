@@ -37,9 +37,9 @@ Der Browser darf Tabellen nur **lesen** (und nur die eigenen bzw. die seiner Rä
 ## Mehrspieler-Ablauf
 
 1. `api_room_create` legt einen Raum mit Code an, `api_room_join` lässt andere beitreten. In eine laufende Partie kommen nur Mitglieder zurück.
-2. `api_room_start` (nur Spielleiter) mischt alle Akten. Ist der Stapel durch, hängt `api_room_next` einen neuen an; die zuletzt gespielten 20 Akten kommen darin ans Ende.
-3. `api_room_vote`: Sobald alle aktiven **und online** Spieler abgestimmt haben, deckt der Server **in derselben Transaktion** auf. Er berechnet Punkte, Schaden (inklusive Schild und Tesla-Turm des jeweiligen Bunkers) und wer ausscheidet. Danach steht das Ergebnis für alle gleich in `rooms.reveal`.
-4. `api_room_next` geht weiter oder beendet die Partie. Dann landen Belohnungen und Strafen genau einmal in den echten Bunkern.
+2. `api_room_start` (nur Spielleiter) zieht 12 gemischte Akten (seit 0.8 feste Länge).
+3. `api_room_vote`: Sobald alle aktiven **und online** Spieler abgestimmt haben, deckt der Server **in derselben Transaktion** auf. Er berechnet Punkte und Schaden (inklusive Schild und Tesla-Turm des jeweiligen Bunkers). Seit 0.8 scheidet niemand aus: Wer 0 HP hat, ordnet im Notfunk weiter ein, bekommt keinen Schaden mehr und sammelt Punkte. Danach steht das Ergebnis für alle gleich in `rooms.reveal`.
+4. `api_room_next` geht weiter oder beendet die Partie nach der 12. Akte. Rangliste nach Punkten plus 200 fürs Überleben. Belohnungen landen genau einmal in den echten Bunkern. Schäden gehen nur bei der Hardcore-Regel (`rooms.hardcore`) in den echten Bunker, ohne Stufenverlust.
 5. Online-Status: Der Browser meldet sich alle 10 s (`api_room_heartbeat`). Wer 40 s nichts sendet, gilt als offline und hält die Runde nicht mehr auf. Ist der Spielleiter 45 s weg, dürfen andere weiterschalten.
 6. Synchronisierung: Supabase Realtime meldet Änderungen sofort. Zusätzlich fragt jeder Browser regelmäßig den Zustand ab, falls Echtzeit-Nachrichten verloren gehen.
 
