@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.1.0 · Krisenjahr, Teil 2 (Dezember 2026, Testversion)
+- **Aktive Geräte im Einzelspieler:** Vor jedem Krisenjahr wählst du bis zu 3 deiner Geräte. Jedes wirkt einmal pro Partie, auf Stufe 3 zweimal.
+  - Sofort: Sensor (ist die Meldung eine echte Gefahr?), Funkgerät (wie haben andere eingeschätzt?), Wasseraufbereitung (Versorgung +1), Akkubank (+3 Energie), Reparatur-Bot (heilt 30 HP).
+  - Für eine Meldung bereitmachen: Schild (halber Treffer), ABC-Filter (halber Bio- oder Atom-Treffer), Tesla-Turm (Vollalarm ohne Energie).
+  - Wirken von selbst: Faraday-Käfig (Strom fällt nicht unter 1), Notstrom-Diesel (Geräte laufen auch bei Strom 0).
+- **Strom 0 sperrt die Geräte**, außer mit Notstrom-Diesel. Zerstörte Geräte kann man nicht wählen. Der bisherige Schutz der Geräte gegen Gefahrenarten bleibt.
+
 ## 1.1.0 · Krisenjahr, Teil 1 (Dezember 2026, Testversion)
 - **Krisenverläufe im Einzelspieler:** Jede Partie ist einer von drei Verläufen („Schwarzer Winter“, „Fieberjahr“, „Lautes Netz“) mit 12 Meldungen in vier Abschnitten: Frühwarnung, Eskalation, Kettenreaktion, Finale. Jeder Platz hat 2 bis 3 austauschbare Akten, und jeder Verlauf mischt 3 bis 4 Mythen unter.
 - **Weltlage:** Versorgung, Strom und Ruhe, je 0 bis 3, Start bei 2. Eine echte Gefahr (Stufe S bis C) im Normalbetrieb senkt je nach Art einen Wert um 1. Vollalarm bei einer D- oder F-Akte senkt die Ruhe. Bei Versorgung 0 kostet Vorsorge 3 statt 2, bei Ruhe 0 kostet Vollalarm 5 statt 4.
