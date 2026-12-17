@@ -1,22 +1,22 @@
-/* Endzeit – Tagesfrage (Endzeit, Erwachen, DAS AUGE). Eine Frage pro Modus und Tag.
+/* Endzeit – Tagesfrage (Endzeit, Erwachen, DAS AUGE). Seit 1.2 eine Frage pro Tag für alle Modi, das Thema wechselt täglich.
    Erst antworten, dann die Antworten der anderen durchscrollen wie bei TikTok (eine Antwort pro Bildschirm).
    Doppeltippen oder Herz = Like, Fahne = Melden. Der Server entscheidet, wer was sehen darf (api_d_*). */
 window.DAILY=(()=>{
 const{$,esc,toast}=window.APP;
 const api=(fn,a,o)=>window.APP.api(fn,a,o).catch(()=>null);
 const BOX={sEndzeit:'endzeit',sSpirit:'erwachen',sAuge:'auge'};
-const TITLE={endzeit:'☢ Tagesfrage · Endzeit',erwachen:'✦ Tagesfrage · Erwachen',auge:'◉ Tagesfrage · Das Auge'};
+const TITLE={endzeit:'☢ Tagesfrage · Thema heute: Endzeit',erwachen:'✦ Tagesfrage · Thema heute: Erwachen',auge:'◉ Tagesfrage · Thema heute: Das Auge'};
 let mode='',T=null,items=[],total=0,loading=false;
 const fmt=n=>Number(n||0).toLocaleString('de-DE');
 // Kästchen im jeweiligen Modus
 async function onShow(id){const m=BOX[id];if(!m)return;const el=document.querySelector(`[data-dq="${m}"]`);if(!el)return;const t=await api('api_d_today',{mode:m},{quiet:true});if(!t)return;
- el.innerHTML=`<span class="dqk">${TITLE[m]}</span><p class="dqq">${esc(t.q)}</p>
+ el.innerHTML=`<span class="dqk">${TITLE[t.mode]||TITLE[m]}</span><p class="dqq">${esc(t.q)}</p>
   <p class="sm" style="margin:0">${t.mine?`✓ Du hast geantwortet · ${fmt(t.count)} Antwort${t.count===1?'':'en'} heute`:`${fmt(t.count)} haben schon geantwortet. Du siehst ihre Antworten, sobald du selbst geschrieben hast.`}</p>
   ${t.best?`<p class="dqbest">Gestern vorn (${fmt(t.best.likes)} ♥): „${esc(t.best.text)}“ – ${esc(t.best.name)}</p>`:''}
   <button class="btn dqgo">${t.mine?'Antworten durchscrollen ↕':'Antworten & mitreden'}</button>`;
  el.querySelector('.dqgo').onclick=()=>open(m)}
 async function open(m){mode=m;T=await api('api_d_today',{mode:m});if(!T)return;const o=$('dqOv');o.dataset.mode=m;o.classList.remove('hide');document.body.style.overflow='hidden';
- $('dqTitle').textContent=TITLE[m];T.mine?feed():write()}
+ $('dqTitle').textContent=TITLE[T.mode]||TITLE[m];T.mine?feed():write()}
 function close(){$('dqOv').classList.add('hide');document.body.style.overflow='';const id=Object.keys(BOX).find(k=>BOX[k]===mode);if(id)onShow(id)}
 function write(){$('dqBody').innerHTML=`<div class="dqwrite"><p class="dqbig">${esc(T.q)}</p>
   <textarea id="dqTxt" maxlength="500" placeholder="Was ist deine Meinung? (Die anderen sehen deinen Namen.)">${esc(T.mine?T.mine.text:'')}</textarea>

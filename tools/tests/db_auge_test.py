@@ -108,7 +108,7 @@ while True:
     expire(code); call(A, 'api_sp_state', {'code': code}); rnd += 1
     if rnd > 9: break
 fin = call(A, 'api_sp_state', {'code': code})['final']
-check(fin and max(x['score'] for x in fin['standings']) == 2 and rnd < 9, f'Ende sobald jemand 2 Punkte hat (nach {rnd} Runden)')
+check(fin and max(x['score'] for x in fin['standings']) in (2, 3) and rnd < 9, f'Ende sobald jemand 2 Punkte hat (nach {rnd} Runden; seit 1.2 sind mit zwei Auszeichnungen in einer Runde auch 3 möglich)')
 win = [x for x in fin['standings'] if x['win']][0]
 check(call(win['id'], 'api_c_me')['wins'] >= 1 and call(win['id'], 'api_sp_me')['wins'] == 0, 'Sieg zählt im Auge, nicht im Erwachen')
 check(call(C, 'api_me')['vor'] == call(C, 'api_me')['vor'], 'Bunker unberührt')

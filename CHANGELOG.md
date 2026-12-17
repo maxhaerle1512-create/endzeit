@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 3 (Dezember 2026, Testversion)
+- **Kürzeres Erwachen:** Standard ist ein Durchgang, in dem jeder einmal Beurteiler ist. Die lange Variante (jeder zweimal) wählt der Spielleiter in der Lobby.
+- **Eine Tagesfrage statt drei:** Alle Modi zeigen dieselbe Frage. Das Thema wechselt täglich: Endzeit, Erwachen, Das Auge. Wer einmal antwortet, hat überall geantwortet. Die Regel „erst antworten, dann die anderen sehen“ bleibt.
+
 ## 1.2.0 · Ein Bunker, Teil 2 (Dezember 2026, Testversion)
 - **Archiv (Das Auge) mit getrennter Faktenlage:** Punkte zählen nur noch nach der Faktenlage. Die Meinung der anderen Spieler steht danach getrennt daneben, nur zum Vergleich. Der „Spaßmodus“ entfällt.
 - **Zwei Auszeichnungen in Gruppenpartien:** beste Begründung (wählt der Beurteiler, wie bisher) und neu die treffendste Einordnung. Sie bekommt, wer am nächsten an der Faktenlage liegt, höchstens eine Stufe daneben. Beide geben +1 Punkt und Relikte.

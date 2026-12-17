@@ -78,7 +78,7 @@ check([x['nr'] for x in el] == [1, 2] and el[0]['name'] == 'Dio' and not el[0]['
 t = call(A, 'api_d_today', {'mode': 'endzeit'})
 check(t['q'] and t['mine'] is None and t['count'] == 0, 'Endzeit hat eine Tagesfrage')
 qs = {m: call(A, 'api_d_today', {'mode': m})['q'] for m in ('endzeit', 'erwachen', 'auge')}
-check(len(set(qs.values())) == 3, 'jeder Modus hat seine eigene Frage')
+check(len(set(qs.values())) == 1, 'seit 1.2: eine Tagesfrage für alle Modi')
 check(sql("select (d_question('endzeit', d_today())).id <> (d_question('endzeit', d_today() + 1)).id") == 't', 'morgen kommt eine andere Frage')
 check(err(call, A, 'api_d_today', {'mode': 'bunker'}) is not None, 'unbekannter Modus wird abgelehnt')
 check('antworten' in (err(call, A, 'api_d_feed', {'mode': 'endzeit'}) or ''), 'fremde Antworten erst nach der eigenen')
@@ -108,7 +108,7 @@ check(int(sql(f"select reports from d_answers where id={bid}")) == 3, 'jede Pers
 check(all(x['id'] != bid for x in call(C, 'api_d_feed', {'mode': 'endzeit'})['items']), 'ab 3 Meldungen für andere verborgen')
 check(any(x['id'] == bid for x in call(B, 'api_d_feed', {'mode': 'endzeit'})['items']), 'der Verfasser sieht seine Antwort weiter')
 # Antwort des Tages von gestern
-sql(f"update d_answers set day = day - 1 where id = {aid}"); sql(f"update d_answers set likes = 5 where id = {aid}")
+sql(f"update d_answers set day = day - 1, mode = d_theme(d_today() - 1) where id = {aid}"); sql(f"update d_answers set likes = 5 where id = {aid}")  # seit 1.2: Thema von gestern
 t = call(D, 'api_d_today', {'mode': 'endzeit'})
 check(t['best'] and t['best']['name'] == 'Ada' and t['best']['likes'] == 5, 'Antwort des Tages von gestern (meiste Likes)')
 check(call(A, 'api_d_today', {'mode': 'endzeit'})['mine'] is None, 'gestern zählt nicht als heute beantwortet')

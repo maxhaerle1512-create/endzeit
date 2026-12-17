@@ -83,9 +83,9 @@ function enlighten(uid){for(const k in minis){const m=minis[k][uid];if(!m)contin
   const f=document.createElement('div');f.className='spfloat';f.textContent='+1 ✦ Erleuchtung';m.el.appendChild(f);setTimeout(()=>f.remove(),2600);setTimeout(()=>m.el.classList.remove('erl'),3200)}}
 function players(){return(R.players||[]).map(p=>`<span class="${p.judge?'j':p.done?'d':''} ${p.online?'':'off'}">${esc(p.name)}${p.me?' (du)':''}${p.judge&&R.status==='playing'?' · Beurteiler':''}${R.status!=='lobby'?` · ${p.score}`:''}${p.done&&R.phase==='write'?' ✓':''}</span>`).join('')}
 function lobby(){go('sSLobby');$('slCode').textContent=R.code;bases('slPl');const n=R.players.filter(p=>p.online).length;
- $('slStart').classList.toggle('hide',!R.host);$('slStart').disabled=n<3;
+ $('slStart').classList.toggle('hide',!R.host);$('slLongL').classList.toggle('hide',!R.host);$('slStart').disabled=n<3;
  $('slHint').textContent=n<3?`Noch ${3-n} Spieler fehlen (online: ${n}).`:R.host?'Bereit. Du kannst beginnen.':'Warte, bis der Spielleiter beginnt.'}
-$('slStart').onclick=async()=>{const s=await api('api_sp_start',{code});if(s){SFX.coin();apply(s)}};
+$('slStart').onclick=async()=>{const s=await api('api_sp_start',{code,long:$('slLong').checked});if(s){SFX.coin();apply(s)}};
 $('slLeave').onclick=$('sgLeave').onclick=async()=>{if(code)await api('api_sp_leave',{code},{quiet:true});home()};
 $('slCopy').onclick=async()=>{const link=location.origin+location.pathname+'#erwachen-'+code;try{await navigator.clipboard.writeText(`Komm zum Spirituellen Erwachen! Code ${code}: ${link}`);$('slCopy').textContent='Einladung kopiert'}catch(e){$('slCopy').textContent=link}};
 

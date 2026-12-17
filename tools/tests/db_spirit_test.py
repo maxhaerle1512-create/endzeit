@@ -31,7 +31,7 @@ call(B, 'api_sp_join', {'code': code})
 check('3' in (err(call, A, 'api_sp_start', {'code': code}) or ''), 'mit 2 Spielern nicht startbar (mindestens 3)')
 call(C, 'api_sp_join', {'code': code})
 check(err(call, B, 'api_sp_start', {'code': code}) is not None, 'nur der Spielleiter startet')
-st = call(A, 'api_sp_start', {'code': code})
+st = call(A, 'api_sp_start', {'code': code, 'long': True})   # seit 1.2: lange Variante = 2 Durchgänge
 check(st['status'] == 'playing' and st['rounds'] == 6 and st['phase'] == 'write' and st['q'], '3 Spieler × 2 Durchgänge = 6 Runden, erste Frage steht')
 check(err(call, D, 'api_sp_join', {'code': code}) is not None, 'laufende Runde: Fremde können nicht beitreten')
 check(err(call, D, 'api_sp_state', {'code': code}) is not None, 'Nicht-Mitglieder sehen den Raum nicht')
