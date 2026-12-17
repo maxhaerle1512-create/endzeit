@@ -1,13 +1,13 @@
 /* Endzeit – Der Orden: der Weg in die ELITE (Oberfläche).
-   Drei Säulen laden sich nur durch Mehrspieler-Partien in Endzeit, Erwachen und DAS AUGE auf.
-   Sind alle drei voll, wird man vom Server in die Elite aufgenommen. Diese Datei zeigt nur an.
+   Drei Säulen (Endzeit, Funkraum, Archiv) mit je 6 Prüfungen, 3 pro Säule sind nötig (seit 1.2).
+   Sind alle drei erfüllt, wird man vom Server in die Elite aufgenommen. Diese Datei zeigt nur an.
    Nutzt aus app.js: $, esc, show, renderStart. */
 window.ORDEN=(()=>{
-const{$,esc,show,renderStart}=window.APP;
+const{$,esc,show,renderStart,toast}=window.APP;
 const api=(fn,a,o)=>window.APP.api(fn,a,o).catch(()=>null);
 let prof=null,base=null,last=null;
 const fmt=n=>Number(n||0).toLocaleString('de-DE');
-const KEY=['endzeit','erwachen','auge'],NAMEN={endzeit:'Endzeit-Einschätzung',erwachen:'Spirituelles Erwachen',auge:'DAS AUGE'};
+const KEY=['endzeit','erwachen','auge'],NAMEN={endzeit:'Endzeit-Einschätzung',erwachen:'Funkraum · Erwachen & Tagesfrage',auge:'Archiv · DAS AUGE'};
 const TIP={endzeit:'Mehrspieler-Partien ab 2 Spielern · +10 pro Partie, +15 für den Sieg, +1 je überlebte Runde (max. 10)',
  erwachen:'Mehrspieler-Partien ab 3 Spielern · +10 pro Partie, +15 für den Sieg, +4 je gewonnene Runde (max. 20)',
  auge:'Mehrspieler-Partien ab 3 Spielern · +10 pro Partie, +15 für den Sieg, +4 je gewonnene Runde (max. 20)'};
@@ -20,13 +20,14 @@ async function home(){const s=await api('api_o_me');if(!s)return;show('sOrden');
  if(s.newElite)ascend()}
 function render(){const s=prof;$('sOrden').classList.toggle('elite',s.elite);
  $('orCharge').textContent=s.charge+' %';
- $('orTitle').innerHTML=s.elite?`Du bist <b>ELITE</b> · Auserwählter Nr. ${s.eliteNr}`:'Fülle die drei Säulen. Werde Elite.';
+ $('orTitle').innerHTML=s.elite?`Du bist <b>ELITE</b> · Auserwählter Nr. ${s.eliteNr}`:'Erfülle in jeder Säule 3 Prüfungen. Werde Elite.';
+ if(s.neu&&s.neu.length){const all=s.pillars.flatMap(p=>p.trials||[]);s.neu.forEach((id,k)=>{const x=all.find(t=>t.id===id);if(x)setTimeout(()=>toast('Prüfung erfüllt: '+x.n,'#ffd23f'),k*900)})}
  $('orRare').innerHTML=s.eliteCount?`Erst <b>${fmt(s.eliteCount)}</b> von ${fmt(s.players)} Spielern haben es geschafft – das sind <b>${String(s.elitePct).replace('.',',')} %</b>.`:`Noch hat es <b>niemand</b> von ${fmt(s.players)} Spielern geschafft. Wirst du der Erste?`;
  $('orPil').innerHTML=s.pillars.map((p,i)=>{const pc=Math.min(100,Math.floor(p.pts/p.max*100)),left=Math.max(0,p.perDay-p.today),full=p.pts>=p.max;
   return`<div class="opil p${i} ${full?'full':''}"><span class="orkick">${esc(NAMEN[KEY[i]])}</span><b>${esc(p.n)}</b>
-   <div class="opbar"><i style="width:${pc}%"></i></div><div class="row" style="justify-content:space-between"><span><b>${fmt(p.pts)}</b> / ${fmt(p.max)}</span><span class="sm">${pc} %</span></div>
-   <p class="sm omut">${full?'<b class="okc">Säule geladen ✓</b>':`${p.games} Partien gezählt · heute zählen noch <b>${left}</b> von ${p.perDay}`}</p>
-   <p class="sm omut">${TIP[KEY[i]]}</p>${full?'':`<button class="btn" data-go="${KEY[i]}">Mehrspieler spielen →</button>`}</div>`}).join('');
+   <div class="opbar"><i style="width:${pc}%"></i></div><div class="row" style="justify-content:space-between"><span><b>${p.done}</b> von ${p.need} Prüfungen</span><span class="sm">${pc} %</span></div>
+   <p class="sm omut">${full?'<b class="okc">Säule erfüllt ✓</b>':`Erfülle 3 der 6 Prüfungen.`}${p.credit?` Aus deinem bisherigen Fortschritt gutgeschrieben: <b>${p.credit}</b>.`:''}</p>
+   <ul class="otr">${(p.trials||[]).map(x=>`<li class="${x.ok?'ok':''}">${x.ok?'✓':'○'} ${esc(x.n)}${x.solo?' <small>allein/zu zweit</small>':''}</li>`).join('')}</ul>${full?'':`<button class="btn" data-go="${KEY[i]}">Zum Modus →</button>`}</div>`}).join('');
  $('orPil').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>GO[b.dataset.go]());
  $('orHall').classList.toggle('open',s.elite);
  $('orHallTxt').innerHTML=s.elite?`Willkommen in der Halle der Elite, <b>Auserwählter Nr. ${s.eliteNr}</b>. Du gehörst zu den ${String(s.elitePct).replace('.',',')} %, die alle drei Wege gegangen sind.`

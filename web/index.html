@@ -487,7 +487,8 @@ body.orden[data-zone="1"] #sOEcho{--zbg:radial-gradient(ellipse at 50% 0%,rgba(2
 .orpils{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
 .opil{border-radius:16px;padding:14px;background:var(--obg);border:1px solid var(--pc);display:grid;gap:6px;align-content:start;box-shadow:0 0 24px var(--pg)}.opil b{color:#fff4d6;font-size:18px}.opil p{margin:0}
 .opil.p0{--pc:rgba(255,176,0,.55);--pg:rgba(255,176,0,.12);--pf:linear-gradient(90deg,#ff8a00,#ffd23f)}.opil.p1{--pc:rgba(63,242,224,.55);--pg:rgba(160,107,255,.14);--pf:linear-gradient(90deg,#3ff2e0,#a06bff)}.opil.p2{--pc:rgba(255,42,61,.55);--pg:rgba(255,42,61,.12);--pf:linear-gradient(90deg,#b3001b,#ff5a6a)}
-.opil .orkick{color:var(--pc)}.opbar{height:12px;border-radius:6px;background:#100c2a;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}.opbar i{display:block;height:100%;background:var(--pf);transition:width 1s;box-shadow:0 0 14px var(--pc)}
+.opil .orkick{color:var(--pc)}.otr{list-style:none;margin:2px 0;padding:0;display:grid;gap:3px;font-size:13px;color:#cfc6a8}.otr li.ok{color:#ffd23f}.otr small{opacity:.6}
+.opbar{height:12px;border-radius:6px;background:#100c2a;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}.opbar i{display:block;height:100%;background:var(--pf);transition:width 1s;box-shadow:0 0 14px var(--pc)}
 .opil.full{box-shadow:0 0 40px var(--pc)}
 .orhall{position:relative;margin-top:16px;overflow:hidden;text-align:center;border:1px solid rgba(232,195,106,.35);background:linear-gradient(180deg,rgba(20,16,40,.95),rgba(8,6,20,.95))}
 .orhall h3{font-size:clamp(24px,4.5vw,40px);letter-spacing:.14em;margin:6px 0;color:#8f86b5}.orhall p{max-width:620px;margin:0 auto 10px}
@@ -672,7 +673,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
   <button class="mode m-end" id="mEnd"><div class="mpic"><img id="mEndImg" alt=""></div><div class="mtxt"><span class="mkick">☢ Modus 1 · allein oder bis 6</span><b>Endzeit-Einschätzung</b><p>Weltuntergänge einordnen, Experten schlagen, deinen Bunker am Leben halten.</p><span class="mstat" id="mEndSt"></span></div><span class="mgo">Öffnen →</span></button>
   <button class="mode m-sp" id="mSp"><div class="mpic"><canvas id="mSpCv"></canvas></div><div class="mtxt"><span class="mkick">✦ Modus 2 · ab 3 Spielern</span><b>Spirituelles Erwachen</b><p>Tiefe Fragen, anonyme Antworten, ein Beurteiler wählt. Deine Basis erwacht mit jedem Licht.</p><span class="mstat" id="mSpSt"></span></div><span class="mgo">Öffnen →</span></button>
   <button class="mode m-au" id="mAu"><div class="mpic"><canvas id="mAuCv"></canvas></div><div class="mtxt"><span class="mkick">◉ Modus 3 · allein oder ab 3</span><b>DAS AUGE</b><p>Verschwörungstheorien von S bis F einordnen und herausfinden, was wirklich dran ist.</p><span class="mstat" id="mAuSt"></span></div><span class="mgo">Öffnen →</span></button>
-  <button class="mode m-or" id="mOr"><div class="mpic"><canvas id="mOrCv"></canvas></div><div class="mtxt"><span class="mkick">◬ Der Orden · der Weg in die Elite</span><b>Der Orden</b><p>Fülle die drei Säulen im Mehrspieler aller drei Welten. Nur wenige werden Elite.</p><span class="mstat" id="mOrSt"></span></div><span class="mgo">Öffnen →</span></button>
+  <button class="mode m-or" id="mOr"><div class="mpic"><canvas id="mOrCv"></canvas></div><div class="mtxt"><span class="mkick">◬ Der Orden · der Weg in die Elite</span><b>Der Orden</b><p>18 Prüfungen in drei Säulen: Endzeit, Funkraum und Archiv. Nur wenige werden Elite.</p><span class="mstat" id="mOrSt"></span></div><span class="mgo">Öffnen →</span></button>
  </div>
 </section>
 
@@ -798,7 +799,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
    <div class="row" style="gap:10px;align-items:center"><span class="orbw"><span id="orCharge">0 %</span> <small>geladen</small></span><button class="btn" id="orBack">← Modi</button></div></div>
   <div class="orstage"><canvas id="orCv" aria-label="Die drei Säulen des Ordens"></canvas></div>
   <div class="panel orhype"><p class="orlead">Drei Welten. Drei Säulen. <b>Ein Ziel.</b></p>
-   <p>Jede Säule lädt sich nur im <b>Mehrspieler</b> ihres Modus auf. Wer alle drei füllt, wird in die <b>ELITE</b> aufgenommen – für immer, mit eigener Nummer. Es dauert Wochen. Es soll so sein.</p>
+   <p>Jede Säule hat <b>6 Prüfungen</b>, 3 davon sind nötig. Viele gehen auch allein oder zu zweit. Wer alle drei Säulen erfüllt, wird in die <b>ELITE</b> aufgenommen – für immer, mit eigener Nummer.</p>
    <p class="sm" id="orRare"></p></div>
   <div class="orpils" id="orPil"></div>
   <div class="panel orhall" id="orHall"><div class="orgate"><span class="orkick">Halle der Elite</span><h3>◬ DIE AUSERWÄHLTEN</h3><p id="orHallTxt"></p>

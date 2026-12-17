@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 5 (Dezember 2026, Testversion)
+- **Orden mit Prüfungen:** Drei Säulen (Endzeit, Funkraum, Archiv) mit je 6 Prüfungen, 3 pro Säule sind nötig. Beispiele: „Eine Partie mit höchstens 10 HP überleben“, „5 Tagesfragen beantworten“, „Die treffendste Einordnung gewinnen“. Jede Säule hat mindestens 3 Prüfungen, die allein oder zu zweit gehen.
+- Erfüllte Prüfungen werden beim Öffnen des Ordens erkannt und bleiben für immer erfüllt. Auch was du vorher schon geschafft hast, zählt.
+- **Bisheriger Fortschritt:** Je 400 alte Säulenpunkte zählen einmalig als eine erfüllte Prüfung (höchstens 3 pro Säule). Wer schon Elite ist, bleibt Elite.
+- Noch nicht dabei: die Abschlussprüfung „Die letzte Nacht“. Bis dahin wird man Elite, sobald alle drei Säulen erfüllt sind.
+
 ## 1.2.0 · Ein Bunker, Teil 4 (Dezember 2026, Testversion)
 - **Klang, der auf die Lage reagiert:** Ein beschädigter Bunker und Weltwerte auf 0 machen Bild und Klang bedrohlicher, auch auf der Startseite. Unter jeder Musik liegt dann ein leises, dunkles Brummen, ab großer Gefahr ein Herzschlag, der immer schneller wird.
 - Animationen lassen sich wie bisher per Tippen überspringen.
