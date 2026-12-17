@@ -136,18 +136,39 @@ async function introTitle(){if(introTitled)return;introTitled=true;$('ititle').c
 $('intro').addEventListener('pointerdown',async e=>{if($('intro').dataset.st)return;$('intro').dataset.st='1';await runIntro();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');introTitle()},{once:false});
 $('skip').onclick=e=>{e.stopPropagation();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');if($('ititle').classList.contains('hide'))introTitle()};
 /* ---------- Bildschirme ---------- */
-const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));document.body.classList.toggle('orden',id==='sOrden');if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay','sEndzeit','sOrden'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0);if(window.DAILY)DAILY.onShow(id)};
+const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));document.body.classList.toggle('orden',id==='sOrden');if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay','sEndzeit','sOrden'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0);navSync(id);if(window.DAILY)DAILY.onShow(id)};
 /* ---------- Startseite: drei Spielmodi ---------- */
 let mMini=null;const pics={};
 function bunkerPic(w,h){const k=w+'x'+h+JSON.stringify([P.bk&&P.bk.lv,P.bk&&P.bk.gad,P.eq&&P.eq.sky,P.eq&&P.eq.tog]);if(!pics[k])try{pics[k]=ISO.thumb(isoSt(),'out',w,h)}catch(e){pics[k]=''}return pics[k]}
 function renderStart(){show('sStart');loadWeek();$('hpTop').classList.add('hide');setDoom(.2);try{
-  $('accName').textContent=P.name||'';$('mEndImg').src=bunkerPic(640,400);
+  $('accName').textContent=P.name||'';$('mEndImg').src=bunkerPic(640,400);homeRooms();
   const k=rankOf(P.pts);$('mEndSt').textContent=`${RANKS[k][1]} · Bunker Level ${bkLv()} · ${P.vor.toLocaleString('de-DE')} Vorräte`;
   if(!mMini)mMini={sp:SPBASE.mount($('mSpCv'),{mini:true}),au:AUGEBASE.mount($('mAuCv'),{mini:true}),or:window.ORDENBASE?ORDENBASE.mount($('mOrCv'),{mini:true}):null};
   api('api_sp_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.sp.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.4});$('mSpSt').textContent=`${s.licht.toLocaleString('de-DE')} ✦ Relikte · ${s.wins} Siege`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
   api('api_o_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.or&&mMini.or.set({fill:s.pillars.map(p=>Math.min(1,p.pts/p.max)),elite:s.elite});$('mOrSt').textContent=s.elite?`ELITE · Auserwählter Nr. ${s.eliteNr}`:`${s.charge} % geladen · ${s.eliteCount} von ${s.players} sind Elite`}).catch(()=>{});
   api('api_c_me',{},{quiet:true}).then(s=>{if(!s)return;mMini.au.set({lvl:s.lvl||{},fx:(s.eq||{}).fx||{},glow:.3});$('mAuSt').textContent=`${s.indizien.toLocaleString('de-DE')} ✦ Relikte · Enthüllung ${s.erl} %`+(s.active?` · Raum ${s.active} läuft`:'')}).catch(()=>{});
  }catch(e){console.error(e)}}
+// 1.2: Startseite als Bunker mit Räumen, feste Leiste unten
+function navSync(id){const NAVS={sStart:'nHome',sEndzeit:'nPlay',sBunker:'nHome',sShop:'nShop',sOrden:'nHome',sSpirit:'nFr',sAuge:'nFr'};if(!$('nav'))return;const on=id in NAVS;$('nav').classList.toggle('hide',!on);document.body.classList.toggle('hasnav',on);
+ ['nPlay','nHome','nFr','nShop'].forEach(n=>$(n).classList.toggle('on',NAVS[id]===n));$('pickOv').classList.add('hide')}
+function hurtGear(){return Object.keys(GEARD).filter(id=>gl(id)>0&&iSt(ihp(id))>0)}
+function homeRooms(){const[sn,sc]=stateOf(hpf()),hurt=hurtGear();
+ $('homeStat').innerHTML=`<span style="color:${sc}">♥ ${Math.round(hpNow())} / ${maxHP()} HP</span><span>${P.vor.toLocaleString('de-DE')} Vorräte</span><span>Level ${bkLv()}</span>`;
+ $('mWsSt').textContent=hurt.length?`${hurt.length} ${hurt.length>1?'Geräte':'Gerät'} beschädigt · reparieren`:hpf()<1?'Bunker reparieren':'Alles intakt';
+ $('mWs').classList.toggle('hurt',hurt.length>0||hpf()<.5)}
+function pick(title,items){$('pickH').textContent=title;$('pickList').innerHTML=items.map((x,k)=>`<button class="btn${k===0?' pri':''}" data-k="${k}"><b>${esc(x[0])}</b><small>${esc(x[1])}</small></button>`).join('');
+ $('pickList').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{$('pickOv').classList.add('hide');SFX.tap();items[+b.dataset.k][2]()});$('pickOv').classList.remove('hide');const f=$('pickList').querySelector('button');if(f)f.focus()}
+function toMulti(){renderEndzeit();setTimeout(()=>{const el=$('bHost');el.scrollIntoView({block:'center',behavior:'smooth'});el.focus({preventScroll:true})},80)}
+$('pickX').onclick=()=>$('pickOv').classList.add('hide');document.addEventListener('keydown',e=>{if(e.key==='Escape')$('pickOv').classList.add('hide')});$('pickOv').onclick=e=>{if(e.target===$('pickOv'))$('pickOv').classList.add('hide')};
+$('nPlay').onclick=()=>{SFX.init();pick('Partie starten',[
+ ['Krise der Woche',WK&&WK.path?`${WK.path.name} · für alle derselbe Verlauf`:'Für alle derselbe Verlauf, die ganze Woche',()=>{renderEndzeit();soloGo('woche')}],
+ ['Freies Krisenjahr','Allein · 12 Meldungen in einem zufälligen Verlauf',()=>{renderEndzeit();soloGo()}],
+ ['Nachtschicht mit Freunden','Raum erstellen oder mit Code beitreten',toMulti]])};
+$('nHome').onclick=()=>{SFX.tap();mLeave(true);renderStart()};
+$('nShop').onclick=()=>{SFX.tap();openShop()};
+$('nFr').onclick=()=>{SFX.init();const rs=(P.activeRooms||[]).map(x=>[`Partie ${x.code} fortsetzen`,x.status==='playing'?'Läuft gerade':'Wartet in der Lobby',()=>{renderEndzeit();const b=[...document.querySelectorAll('[data-resume]')].find(e=>e.dataset.resume===x.code);if(b)b.click();else toast('Diese Partie ist schon vorbei.','#ffd23f')}]);
+ pick('Mit Freunden spielen',[...rs,['Nachtschicht','Endzeit · bis 6 Spieler, Basis gegen Basis',toMulti],['Spirituelles Erwachen','Funkraum · ab 3 Spielern',()=>$('mSp').click()],['DAS AUGE in der Gruppe','Archiv · ab 3 Spielern',()=>$('mAu').click()]])};
+$('mWs').onclick=()=>{SFX.init();renderBunker()};
 function renderEndzeit(){show('sEndzeit');loadWeek();try{renderStart2()}catch(e){console.error(e)}}
 function ezPic(){$('ezImg').src=bunkerPic(900,560)}
 function renderStart2(){setDoom(.35);$('hello').textContent='Willkommen im Bunker, '+name()+'.';const k=rankOf(P.pts);$('sRank').textContent=RANKS[k][1];
@@ -468,7 +489,7 @@ function showDec(){const d=G.dec;$('decQ').textContent=d.q;$('decY').textContent
 async function decide(yes){const run=G.run;$('decY').disabled=$('decN').disabled=true;SFX.tap();try{const r=await api('api_solo_decide',{run,yes,after:G.dec&&G.dec.after});if(G.run!==run)return;G.world=r.world;G.dec=r.dec||null;if(G.dec){showDec();return}$('decOv').classList.add('hide');if(r.dup)yes=false;if(yes)toast('Entschieden: '+['v','s','r'].map(k=>`${WN[k]} ${r.world[k]}`).join(' · '),'#ffd23f');if(G.i<G.deck.length-1){G.i++;loadCard()}else finish()}catch(e){}finally{$('decY').disabled=$('decN').disabled=false}}
 $('decY').onclick=()=>decide(true);$('decN').onclick=()=>decide(false);
 $('bSolo').onclick=()=>soloGo();$('eAgain').onclick=()=>soloGo(G.week?'woche':'');
-let WK=null;async function loadWeek(){try{const r=await api('api_week');WK=r;$('weekTxt').innerHTML=`<span style="color:var(--haz);font-weight:700">${esc(r.path.name)}</span> · ${esc(r.label)}. ${esc(r.path.intro)} Für die Wochenliste zählt nur dein erster Versuch.`+(r.lastWinner?`<br>Sieger letzte Woche: <b>${esc(r.lastWinner.name)}</b>${r.lastWinner.me?' (du! Schau in deine Vitrine)':''}`:'');
+let WK=null;async function loadWeek(){try{const r=await api('api_week');WK=r;{const top=(r.board||[]).find(b=>b.done!==false&&Number.isFinite(+b.score));$('homeWeek').innerHTML=`Krise der Woche: <b>${esc(r.path.name)}</b>.`+(top?` ${esc(top.name)} führt mit ${Number(top.score).toLocaleString('de-DE')} Punkten.`:' Noch hat niemand gespielt.')}$('weekTxt').innerHTML=`<span style="color:var(--haz);font-weight:700">${esc(r.path.name)}</span> · ${esc(r.label)}. ${esc(r.path.intro)} Für die Wochenliste zählt nur dein erster Versuch.`+(r.lastWinner?`<br>Sieger letzte Woche: <b>${esc(r.lastWinner.name)}</b>${r.lastWinner.me?' (du! Schau in deine Vitrine)':''}`:'');
  $('bWeek').textContent=r.played?'Nochmal üben (zählt nicht)':'Krise der Woche spielen';
  $('weekBoard').innerHTML=r.board.length?`<p class="mut" style="margin:6px 0 4px">${r.mates?'Wochenliste (du und deine Mitspieler)':'Wochenliste (die besten 10)'}</p>`+r.board.map((b,k)=>`<div class="row" style="justify-content:space-between;${b.me?'color:var(--haz);font-weight:700':''}"><span>${k+1}. ${esc(b.name)}</span><span>${b.done?b.score.toLocaleString('de-DE')+(b.surv?'':' · zusammengebrochen'):'abgebrochen oder läuft'}</span></div>`).join(''):'<p class="mut" style="margin:6px 0 0">Noch hat diese Woche niemand gespielt.</p>'}catch(e){}}
 $('bWeek').onclick=()=>{SFX.tap();soloGo('woche')};

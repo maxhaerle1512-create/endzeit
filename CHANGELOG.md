@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 7 (Dezember 2026, Testversion)
+- **Neue Startseite:** Dein Bunker von außen mit HP, Vorräten und Level, darunter der Bunker im Schnitt mit antippbaren Räumen: Kommandozentrale (Endzeit), Archiv (DAS AUGE), Funkraum (Erwachen und Tagesfrage), Werkstatt (Ausbau und Reparatur) und die Verschlossene Kammer (Orden).
+- Beschädigte Geräte lassen die Werkstatt flackern. Oben steht, wer in der Krise der Woche führt.
+- **Feste Leiste unten:** Spielen, Bunker, Freunde, Shop. „Spielen“ führt zur Wahl: Krise der Woche, freies Krisenjahr oder Nachtschicht mit Freunden. „Freunde“ zeigt laufende Partien und alle Gruppenspiele. Während einer Partie ist die Leiste ausgeblendet.
+
 ## 1.2.0 · Ein Bunker, Teil 6 (Dezember 2026, Testversion)
 - **Abschlussprüfung „Die letzte Nacht“:** Sind alle drei Säulen des Ordens erfüllt, öffnet sich im Orden die letzte Nacht. Ein eigener, besonders harter Krisenverlauf mit 12 Meldungen und nur 2 Mythen. Weltwerte starten bei 1, Energie bei 12.
 - Bestanden, wenn der Bunker am Ende noch steht. Höchstens ein Versuch pro Tag; ein abgebrochener Versuch zählt mit.

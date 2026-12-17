@@ -641,6 +641,29 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 .hcopt{display:flex;gap:8px;align-items:flex-start;margin:8px 0 4px;font-size:13px;line-height:1.35;color:var(--mut);cursor:pointer}.hcopt input{margin-top:2px;width:18px;height:18px;flex:0 0 18px;accent-color:#ff3b3b}.hcopt b{color:#ff8a7a}
 .hcban{margin:10px 0 0;padding:8px 10px;border-radius:10px;border:1px solid #ff3b3b;background:rgba(255,40,40,.1);color:#ffb0a8;font-size:13.5px}
 @media(max-width:420px){.tier.nb::after{top:auto;bottom:4px;right:4px;font-size:9px}.abr td:nth-child(3){display:none}.abr .abn{display:block;color:var(--mut);font-size:11.5px;font-weight:400;margin-top:2px}}
+/* ---------- 1.2: Startseite Bunker mit Räumen und fester Leiste ---------- */
+.bkhome{display:grid;gap:14px}@media(min-width:900px){.bkhome{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}.homeweek{grid-column:1/-1}}
+.bkpic{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(255,176,0,.35);background:#000;aspect-ratio:16/9}.bkpic img{width:100%;height:100%;object-fit:cover;display:block}
+.bkst{position:absolute;left:10px;right:10px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;font:700 13px Barlow,Arial}.bkst span{background:rgba(0,0,0,.72);border-radius:8px;padding:3px 8px}
+.schnitt{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:28px 10px 12px;border-radius:18px;background:repeating-linear-gradient(135deg,#17120c 0 10px,#130f0a 10px 20px);border:3px solid #3a2c1a;box-shadow:inset 0 0 40px rgba(0,0,0,.8)}
+.erde{position:absolute;top:6px;left:12px;font:800 10.5px Barlow,Arial;letter-spacing:.14em;text-transform:uppercase;color:#7a6a50}
+.room{position:relative;overflow:hidden;display:grid;gap:3px;align-content:start;text-align:left;min-height:104px;padding:10px 12px;border-radius:12px;cursor:pointer;font:inherit;color:#fff;border:2px solid var(--rc);background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.65)),var(--rb);box-shadow:inset 0 0 22px var(--rg)}
+.room:hover,.room:focus-visible{filter:brightness(1.15);outline:none;box-shadow:inset 0 0 22px var(--rg),0 0 16px var(--rg)}
+.room canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35;pointer-events:none}.room>*:not(canvas){position:relative}
+.room b{font-size:18px;line-height:1.1}.room small{opacity:.8;font-size:12.5px}.room .mstat{font-size:12px;color:var(--rc);font-weight:700}
+.rkick{font:800 10.5px Barlow,Arial;letter-spacing:.1em;text-transform:uppercase;color:var(--rc)}
+.r-kz{grid-column:1/-1;--rc:#ffb000;--rg:rgba(255,176,0,.3);--rb:#2a1806}.r-kz b{font-family:'Black Ops One',Impact,sans-serif;font-weight:400;font-size:21px}
+.r-ar{--rc:#ff2a3d;--rg:rgba(255,42,61,.25);--rb:#0a1410}.r-fu{--rc:#3ff2e0;--rg:rgba(160,110,255,.3);--rb:#160b36}
+.r-ws{--rc:#c8ccd4;--rg:rgba(200,204,212,.18);--rb:#1a1c20}.r-or{--rc:#ffd23f;--rg:rgba(255,210,63,.22);--rb:#100c2a}
+.room.hurt{animation:rflick 2.4s infinite}@keyframes rflick{0%,92%,100%{filter:none}94%{filter:brightness(.55)}96%{filter:brightness(1.2)}}
+.homeweek{margin:0;padding:8px 12px;border-radius:10px;background:rgba(255,176,0,.08);border:1px solid rgba(255,176,0,.25)}.homeweek:empty{display:none}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(10,8,6,.96);border-top:1px solid rgba(255,176,0,.35);backdrop-filter:blur(6px)}
+#nav button{display:grid;justify-items:center;gap:1px;padding:6px 2px;border:0;border-radius:10px;background:transparent;color:#cfc6a8;font:700 12.5px Barlow,Arial;cursor:pointer}#nav button span{font-size:19px;line-height:1}
+#nav button.on{color:#ffb000;background:rgba(255,176,0,.1)}#nav .npri{color:#100c06;background:#ffb000}#nav .npri.on{color:#100c06;background:#ffd23f}
+@media(min-width:900px){#nav{left:50%;right:auto;transform:translateX(-50%);width:min(640px,100%);border-radius:14px 14px 0 0;border:1px solid rgba(255,176,0,.35);border-bottom:0}}
+body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav #snd{bottom:78px}body.hasnav .toast{bottom:84px}body.hasnav .envtag{bottom:76px}
+#pickOv{position:fixed;inset:0;z-index:70;display:grid;place-items:end center;background:rgba(0,0,0,.6);padding:12px 12px 90px}#pickOv.hide{display:none}
+.pickbox{width:min(460px,100%);max-height:calc(100vh - 110px);overflow-y:auto}.picklist{display:grid;gap:8px;margin-top:8px}.picklist button{text-align:left;display:grid;gap:2px;padding:12px 14px}.picklist small{opacity:.75;font-weight:400}
 </style>
 </head>
 <body>
@@ -663,17 +686,27 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 
 <div id="netBan" class="hide" role="alert">Verbindung zum Server unterbrochen. Ich versuche es weiter …</div>
 <div id="hpTop" class="hide" role="status"><div class="ht"><svg viewBox="0 0 40 46" class="hti" aria-hidden="true"><path d="M20 2 37 8v14c0 11-8 19-17 22C11 41 3 33 3 22V8z" fill="currentColor"/></svg><b id="htL">Bunker-HP</b><div class="htb"><i id="htBar"></i></div><b id="htV"></b><span id="htS"></span></div><div id="htMp" class="htmp hide"></div></div>
+<nav id="nav" class="hide" aria-label="Hauptmenü">
+ <button id="nPlay" class="npri"><span>▶</span>Spielen</button><button id="nHome"><span>⌂</span>Bunker</button><button id="nFr"><span>👥</span>Freunde</button><button id="nShop"><span>🛒</span>Shop</button>
+</nav>
+<div id="pickOv" class="hide" role="dialog" aria-labelledby="pickH"><div class="panel pickbox"><h3 id="pickH" style="margin:0 0 4px"></h3><div id="pickList" class="picklist"></div><button class="btn" id="pickX" style="width:100%;margin-top:10px">Abbrechen</button></div></div>
 <div id="gearOv" class="hide" role="dialog" aria-labelledby="gearH"><div class="outc" style="max-width:520px"><h2 id="gearH" style="font-size:clamp(28px,7vw,44px);color:var(--haz);text-shadow:0 0 24px rgba(255,210,63,.6)">GERÄTE</h2><p>Wähle bis zu 3 Geräte für dieses Krisenjahr. Jedes wirkt einmal, auf Stufe 3 zweimal. <span class="sm mut" id="gearCnt" style="display:block"></span></p><div class="preps" id="gearList" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div><div class="row" style="justify-content:center;gap:10px;margin-top:14px"><button class="btn pri" id="gearGo">Krisenjahr starten</button><button class="btn" id="gearX">Zurück</button></div></div></div><div id="decOv" class="hide" role="dialog" aria-labelledby="decH"><div class="outc"><h2 id="decH" style="color:var(--haz);text-shadow:0 0 24px rgba(255,210,63,.6)">LAGE</h2><p id="decQ" style="font-size:20px"></p><div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn pri" id="decY"></button><button class="btn" id="decN">Nein · nichts ändert sich</button></div></div></div><div id="outOv" class="hide" role="alertdialog" aria-labelledby="outH"><div class="outc"><h2 id="outH">NOTFUNK</h2><p id="outT"></p><button class="btn pri" id="outOk">Weiter einordnen</button></div></div>
 <div class="wrap">
 <section id="sStart" class="hide">
- <div class="mhead"><div><h1 class="mtitle">ENDZEIT</h1><p class="mut" style="margin:2px 0 0">Wähle deinen Spielmodus. Jeder Modus hat seine eigene Basis. Relikte sammelst du im Erwachen und im Auge gemeinsam.</p></div>
+ <div class="mhead"><div><h1 class="mtitle">ENDZEIT</h1><p class="mut" style="margin:2px 0 0">Dein Bunker. Tippe einen Raum an oder starte unten eine Partie.</p></div>
   <div class="acct"><span class="sm mut">Angemeldet als <b id="accName"></b></span><button class="btn sm2" id="bName">Name ändern</button><button class="btn sm2" id="bLogout">Abmelden</button></div></div>
  <form id="nameF" class="row hide" style="gap:6px;margin:0 0 10px"><input type="text" id="nmNew" maxlength="20" style="flex:1 1 140px" aria-label="Neuer Spielername"><button class="btn sm2">Speichern</button></form><span id="nameRow" class="hide"></span>
- <div class="modes">
-  <button class="mode m-end" id="mEnd"><div class="mpic"><img id="mEndImg" alt=""></div><div class="mtxt"><span class="mkick">☢ Modus 1 · allein oder bis 6</span><b>Endzeit-Einschätzung</b><p>Weltuntergänge einordnen, Experten schlagen, deinen Bunker am Leben halten.</p><span class="mstat" id="mEndSt"></span></div><span class="mgo">Öffnen →</span></button>
-  <button class="mode m-sp" id="mSp"><div class="mpic"><canvas id="mSpCv"></canvas></div><div class="mtxt"><span class="mkick">✦ Modus 2 · ab 3 Spielern</span><b>Spirituelles Erwachen</b><p>Tiefe Fragen, anonyme Antworten, ein Beurteiler wählt. Deine Basis erwacht mit jedem Licht.</p><span class="mstat" id="mSpSt"></span></div><span class="mgo">Öffnen →</span></button>
-  <button class="mode m-au" id="mAu"><div class="mpic"><canvas id="mAuCv"></canvas></div><div class="mtxt"><span class="mkick">◉ Modus 3 · allein oder ab 3</span><b>DAS AUGE</b><p>Verschwörungstheorien von S bis F einordnen und herausfinden, was wirklich dran ist.</p><span class="mstat" id="mAuSt"></span></div><span class="mgo">Öffnen →</span></button>
-  <button class="mode m-or" id="mOr"><div class="mpic"><canvas id="mOrCv"></canvas></div><div class="mtxt"><span class="mkick">◬ Der Orden · der Weg in die Elite</span><b>Der Orden</b><p>18 Prüfungen in drei Säulen: Endzeit, Funkraum und Archiv. Nur wenige werden Elite.</p><span class="mstat" id="mOrSt"></span></div><span class="mgo">Öffnen →</span></button>
+ <div class="bkhome">
+  <div class="bkpic"><img id="mEndImg" alt="Dein Bunker von außen"><div class="bkst" id="homeStat"></div></div>
+  <div class="schnitt" aria-label="Dein Bunker im Schnitt. Tippe einen Raum an.">
+   <span class="erde">Oberfläche · Luke</span>
+   <button class="room r-kz" id="mEnd"><span class="rkick">☢ Kommandozentrale</span><b>Krisen bestehen</b><small>Krisenjahr · Krise der Woche · Nachtschicht</small><span class="mstat" id="mEndSt"></span></button>
+   <button class="room r-ar" id="mAu"><canvas id="mAuCv"></canvas><span class="rkick">◉ Archiv</span><b>DAS AUGE</b><small>Theorien prüfen</small><span class="mstat" id="mAuSt"></span></button>
+   <button class="room r-fu" id="mSp"><canvas id="mSpCv"></canvas><span class="rkick">✦ Funkraum</span><b>Erwachen</b><small>Mit Freunden · Tagesfrage</small><span class="mstat" id="mSpSt"></span></button>
+   <button class="room r-ws" id="mWs"><span class="rkick">⚙ Werkstatt</span><b>Ausbau</b><small>Räume · Geräte · Reparatur</small><span class="mstat" id="mWsSt"></span></button>
+   <button class="room r-or" id="mOr"><canvas id="mOrCv"></canvas><span class="rkick">◬ Verschlossene Kammer</span><b>Der Orden</b><small>18 Prüfungen · Elite</small><span class="mstat" id="mOrSt"></span></button>
+  </div>
+  <p class="sm homeweek" id="homeWeek"></p>
  </div>
 </section>
 
