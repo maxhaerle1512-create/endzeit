@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.1.0 · Krisenjahr, Teil 3 (Dezember 2026, Testversion)
+- **Krise der Woche:** Jede Woche (Montag bis Sonntag) gibt es einen festen Krisenverlauf mit festen Akten, für alle gleich. Gespielt wird allein, wann man will.
+- **Nur der erste Versuch zählt** für die Wochenliste. Weitere Versuche sind Übung und ändern nichts.
+- **Wochenliste** auf der Startseite von Modus 1: du und alle, mit denen du schon im Mehrspieler gespielt hast. Ohne Mitspieler zeigt sie die besten 10.
+- **Wochensieger** (höchste Punktzahl aller ersten Versuche) bekommt nach Ende der Woche ein Erinnerungsstück für die Vitrine. Wer eine Woche verpasst, verliert nichts.
+
 ## 1.1.0 · Krisenjahr, Teil 2 (Dezember 2026, Testversion)
 - **Aktive Geräte im Einzelspieler:** Vor jedem Krisenjahr wählst du bis zu 3 deiner Geräte. Jedes wirkt einmal pro Partie, auf Stufe 3 zweimal.
   - Sofort: Sensor (ist die Meldung eine echte Gefahr?), Funkgerät (wie haben andere eingeschätzt?), Wasseraufbereitung (Versorgung +1), Akkubank (+3 Energie), Reparatur-Bot (heilt 30 HP).
