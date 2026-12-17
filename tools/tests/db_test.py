@@ -11,6 +11,8 @@ def call(uid, fn, a=None):
     out = json.loads(sql(q))
     # Diese Tests prüfen die Regeln ohne Riss (der hat eigene Tests in db_riss_test.py)
     if fn == 'api_room_start' and isinstance(out, dict) and out.get('status') == 'playing': sql(f"update rooms set riss_idx = '{{}}' where id = {out['rid']}")
+    # Diese Tests prüfen den Einzelspieler ohne Krisenverlauf (der hat eigene Tests in db_krisenjahr_test.py)
+    if fn == 'api_solo_start' and isinstance(out, dict) and out.get('run'): sql(f"update solo_runs set path_id = null where id = {out['run']}")
     return out
 def user(email):
     u = str(uuid.uuid4()); sql(f"insert into auth.users(id,email) values ('{u}','{email}')"); call(u, 'api_me'); return u

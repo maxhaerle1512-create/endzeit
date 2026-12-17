@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.1.0 · Krisenjahr, Teil 1 (Dezember 2026, Testversion)
+- **Krisenverläufe im Einzelspieler:** Jede Partie ist einer von drei Verläufen („Schwarzer Winter“, „Fieberjahr“, „Lautes Netz“) mit 12 Meldungen in vier Abschnitten: Frühwarnung, Eskalation, Kettenreaktion, Finale. Jeder Platz hat 2 bis 3 austauschbare Akten, und jeder Verlauf mischt 3 bis 4 Mythen unter.
+- **Weltlage:** Versorgung, Strom und Ruhe, je 0 bis 3, Start bei 2. Eine echte Gefahr (Stufe S bis C) im Normalbetrieb senkt je nach Art einen Wert um 1. Vollalarm bei einer D- oder F-Akte senkt die Ruhe. Bei Versorgung 0 kostet Vorsorge 3 statt 2, bei Ruhe 0 kostet Vollalarm 5 statt 4.
+- **Lageentscheidungen** nach Meldung 3, 7 und 10: Ja ändert die Weltwerte (einer steigt, einer fällt), Nein ändert nichts.
+- Noch nicht dabei: aktive Geräte (Strom 0 sperrt sie dann), Krise der Woche, Weltwerte im Mehrspieler.
+
 ## 1.0.0 · Nachtschicht, Teil 3: Erinnerungsstücke (Dezember 2026, in Arbeit)
 - **Vitrine:** Besondere Momente im Mehrspieler landen automatisch als Erinnerungsstück in deiner Vitrine (auf der Startseite von Modus 1), mit Datum, Mitspielern und einem Satz. Kaufen kann man sie nicht.
 - Erste Sorten: mit höchstens 5 HP überlebt, einen Riss als Erster erkannt, eine ganze Partie ohne unnötigen Vollalarm, einen Freund mit einer Hilfslieferung gerettet.

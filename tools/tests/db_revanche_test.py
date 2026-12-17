@@ -14,6 +14,8 @@ def call(uid, fn, a=None):
     out = json.loads(sql(q))
     # Diese Tests prüfen die Regeln ohne Riss (der hat eigene Tests in db_riss_test.py)
     if fn == 'api_room_start' and isinstance(out, dict) and out.get('status') == 'playing': sql(f"update rooms set riss_idx = '{{}}' where id = {out['rid']}")
+    # Diese Tests prüfen den Einzelspieler ohne Krisenverlauf (der hat eigene Tests in db_krisenjahr_test.py)
+    if fn == 'api_solo_start' and isinstance(out, dict) and out.get('run'): sql(f"update solo_runs set path_id = null where id = {out['run']}")
     return out
 def as_role(role, q): return sql(f"begin; set local role {role};\n{q};\ncommit;")
 def user(name):
@@ -117,7 +119,8 @@ W = user('Wim'); decks = []
 for _ in range(3):
     st, sm = play(W, exact, guard); decks.append(set(st['deck']))
 check(not decks[1] & decks[0], 'zweite Partie: keine Akte aus der ersten')
-check(not decks[2] & (decks[0] | decks[1]), 'dritte Partie: keine Akte aus den letzten zwei')
+# seit 1.1 (Krisenverläufe mit 2–3 Akten je Platz) lässt sich nicht jede Wiederholung aus zwei Partien vermeiden
+check(len(decks[2] & (decks[0] | decks[1])) <= 4, "dritte Partie: höchstens 4 Akten aus den letzten zwei")
 
 # Fertig gespielte, aber nicht abgeschlossene Runde: Belohnung geht beim nächsten Start nicht verloren
 V = user('Vic'); st = call(V, 'api_solo_start'); v0 = call(V, 'api_me')['vor']
