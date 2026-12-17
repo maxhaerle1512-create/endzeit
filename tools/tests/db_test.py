@@ -8,7 +8,10 @@ def sql(q):
 def call(uid, fn, a=None):
     tag = 'J' + uuid.uuid4().hex[:8]
     q = f"begin; set local role authenticated;\n\\o {os.devnull}\nselect set_config('request.jwt.claim.sub','{uid}',true);\n\\o\nselect public.{fn}(${tag}${json.dumps(a or {})}${tag}$::jsonb); commit;\n"
-    return json.loads(sql(q))
+    out = json.loads(sql(q))
+    # Diese Tests prüfen die Regeln ohne Riss (der hat eigene Tests in db_riss_test.py)
+    if fn == 'api_room_start' and isinstance(out, dict) and out.get('status') == 'playing': sql(f"update rooms set riss_idx = '{{}}' where id = {out['rid']}")
+    return out
 def user(email):
     u = str(uuid.uuid4()); sql(f"insert into auth.users(id,email) values ('{u}','{email}')"); call(u, 'api_me'); return u
 ok = 0

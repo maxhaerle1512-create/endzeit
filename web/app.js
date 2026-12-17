@@ -508,33 +508,37 @@ function renderLobby(s){$('lcode').textContent=s.code;const pl=players();
  $('lplayers').innerHTML=pl.map(p=>`<div style="color:${p.c}"><i class="dot ${p.online?'on':''}" aria-hidden="true"></i>${esc(p.n)}${p.me?' (du)':''}${p.host?' · Spielleiter':''}${p.online?'':' · offline'}</div>`).join('');
  $('lhc').classList.toggle('hide',!s.hardcore);$('bStart').classList.toggle('hide',!s.host);$('bStart').disabled=pl.filter(p=>p.online).length<2;$('lwait').classList.toggle('hide',s.host&&pl.length>=2);$('lwait').textContent=s.host?'Warte auf mindestens einen Mitspieler …':'Warte, bis der Spielleiter startet …';
  if($('sLobby').classList.contains('hide'))show('sLobby')}
+const PH={vote:0,funk:1,reveal:2};
 function mApply(s){if(!s||!s.code||s.code!==mCode)return;
- if(MR&&MR.rid===s.rid&&MR.status==='playing'&&s.status==='playing'&&(s.idx<MR.idx||s.idx===MR.idx&&MR.phase==='reveal'&&s.phase==='vote'))return;  // veraltete Antwort
+ if(MR&&MR.rid===s.rid&&MR.status==='playing'&&s.status==='playing'&&(s.idx<MR.idx||s.idx===MR.idx&&PH[s.phase]<PH[MR.phase]))return;  // veraltete Antwort
  MR=s;if(s.now)mOff=s.now-Date.now();renderChat();renderVs();topbar();if(!(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx))renderArena();const me=s.players.find(p=>p.me);
  if(s.status==='lobby'){renderLobby(s);return}
  if(G.revealing){G.pending=true;return}
  if(s.status==='ended'){if(!G.done){G.done=true;G.final=s.final;refreshMe().catch(()=>{});renderEndMulti()}return}
  {const nr=s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx;if(me&&!nr&&G.deck.join()===s.deck.join()&&G.i===s.idx){G.mhp=me.hp;if(me.en!=null&&!G.locked)G.energy=me.en;hud();renderPrep()}}
  if(G.deck.join()!==s.deck.join()||G.i!==s.idx){G.deck=s.deck.filter(i=>byId[i]);G.i=s.idx;G.out=!!(me&&me.out);G.nf=!!(me&&me.notfunk);G.mhp=me?me.hp:0;if(me&&me.en!=null)G.energy=me.en;G.emax=s.enMax||16;loadCard();$('chat').classList.remove('hide');
-  if(me&&me.voted&&!G.out){G.locked=true;if(s.myReact!=null)G.react=s.myReact;$('bLock').classList.add('hide');renderTiers();renderTL();renderTray();renderPrep()}}
+  if(me&&me.voted&&!G.out){G.locked=true;if(s.myReact!=null)G.react=s.myReact;if(s.myVote){G.sel=s.myVote.t;G.stop=s.myVote.s}$('bLock').classList.add('hide');renderTiers();renderTL();renderTray();renderPrep()}}
+ if(s.status==='playing'&&G.i===s.idx){const c=byId[G.deck[G.i]];if(c)$('txt').textContent=s.myText||c.txt}renderRiss();
  const act=s.players.filter(p=>!p.out),done=act.filter(p=>p.voted).length;
  if(s.phase==='vote'){if(!G.out&&G.locked)$('wait').textContent=`Eingeloggt. ${done} von ${act.length} sind fertig …`;else if(G.out)$('wait').textContent=`Zuschauer-Modus · ${done} von ${act.length} haben eingeordnet …`;
-  $('bReveal').classList.toggle('hide',!(s.canLead&&done>0&&(G.locked||G.out)));$('bNext2').classList.add('hide')}
+  $('bReveal').textContent='Jetzt aufdecken';$('bReveal').classList.toggle('hide',!(s.canLead&&done>0&&(G.locked||G.out)));$('bNext2').classList.add('hide')}
+ else if(s.phase==='funk'){if(!G.locked){G.locked=true;$('bLock').classList.add('hide');renderTiers();renderTL();renderTray()}$('wait').textContent='📡 Funkphase: Beschreibt eure Akte im Funk, ohne sie vorzulesen.';$('bReveal').textContent='Funk beenden';$('bReveal').classList.toggle('hide',!s.canLead);$('bNext2').classList.add('hide')}
  else if(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx)revealMulti(s.reveal);
  else if(s.phase==='reveal'){$('bNext2').classList.toggle('hide',!s.canLead);$('bNext2').textContent=s.reveal&&s.reveal.decided?'Zum Ergebnis':'Nächste Akte';if(!s.canLead)$('wait').textContent=G.out?'Du bist ausgeschieden und schaust zu.':'Der Spielleiter öffnet die nächste Akte, wenn ihr fertig diskutiert habt.'}}
 async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[G.deck[G.i]],pl=players(),meId=MR.me,mine=RV.results.find(r=>r.id===meId)||{},col=id=>(pl.find(p=>p.id===id)||{c:'#888'}).c;
- const voted=!!mine.voted;if(voted){G.sel=mine.t;G.stop=mine.s}if(mine.energy!=null)G.energy=mine.energy;G.react=mine.r||0;renderPrep();$('camBox').classList.remove('al1','al2');const[cls,scls]=clsOf(voted?mine.t:-1,mine.s,RV.t,RV.s);lockUI();
+ const voted=!!mine.voted;if(voted){G.sel=mine.t;G.stop=mine.s}if(mine.energy!=null)G.energy=mine.energy;G.react=mine.r||0;renderPrep();$('camBox').classList.remove('al1','al2');const ov=mine.v>0&&RV.riss?(RV.riss.variants||[]).find(x=>x.v===mine.v):null,[cls,scls]=clsOf(voted?mine.t:-1,mine.s,ov?ov.t:RV.t,ov?ov.s:RV.s);lockUI();
  const others=RV.results.filter(r=>r.id!==meId&&r.voted).map(r=>({n:String(r.name).slice(0,14),t:r.t,s:r.s,c:col(r.id)}));
  revealBoard(c,{cls,scls,et:RV.t,es:RV.s,flip:RV.flip,tier:RV.tier,cm:RV.cm,voted,others});showCat(RV.ty);
- const wasOut=G.out;if(!wasOut){$('res').classList.remove('hide');$('brk').innerHTML=(voted?`<span>Treffer +${mine.p}</span>`:'<span>Keine Einordnung abgegeben</span>')+(!G.nf&&mine.energy!=null?`<span>Energie ${(mine.back||0)-(mine.cost||0)>=0?'+':'−'}${Math.abs((mine.back||0)-(mine.cost||0))}${mine.cost?` (−${mine.cost} eingesetzt)`:''}</span>`:'');if(mine.waste)toast('Vollalarm für eine harmlose Akte – der Nachbarbunker lacht schon.','#ffd23f');await countUp($('pts'),mine.p||0)}
+ const wasOut=G.out;if(!wasOut){$('res').classList.remove('hide');$('brk').innerHTML=(voted?`<span>Treffer +${mine.p}</span>`:'<span>Keine Einordnung abgegeben</span>')+(mine.rp?`<span>Riss ${mine.rp>0?'+':'−'}${Math.abs(mine.rp)}</span>`:'')+(!G.nf&&mine.energy!=null?`<span>Energie ${(mine.back||0)-(mine.cost||0)>=0?'+':'−'}${Math.abs((mine.back||0)-(mine.cost||0))}${mine.cost?` (−${mine.cost} eingesetzt)`:''}</span>`:'');if(mine.waste)toast('Vollalarm für eine harmlose Akte – der Nachbarbunker lacht schon.','#ffd23f');{const tot=(mine.p||0)+(mine.rp||0);if(tot<0)$('pts').textContent='−'+Math.abs(tot);else await countUp($('pts'),tot)}}
  {const dmg=wasOut?0:(+mine.dmg||0),hpAfter=wasOut?0:+mine.hp;if(innerWidth<900)$('arena').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
   await arenaSequence(RV,c);G.mhp=hpAfter;topbar();
   const won=RV.winner===meId,RT=['Normalbetrieb','Vorsorge (halber Schaden)','Vollalarm (10 % Schaden)'][mine.r||0];
   $('arHit').className='hit'+(dmg?'':' def');
   $('arHit').innerHTML=wasOut?`<b>Zuschauer</b><span class="sm mut"> · Deine Basis ist zerstört.</span>`:G.nf&&!mine.fell?`<b>Notfunk</b><span class="sm mut"> · Deine Basis ist am Boden, deine Punkte zählen weiter (+${mine.p||0}).</span>`:mine.blocked?`<b>Tesla-Turm fängt den Angriff ab!</b>`:dmg?`<b>Basis −${dmg}</b><span class="sm mut"> · Die Krise trifft dich. Deine Reaktion: ${RT} · Basis: ${hpAfter} / ${HM()}</span>${(mine.items||[]).length?`<div class="ilist">${itemsTxt(mine.items)}</div>`:''}`:`<b>Kein Schaden.</b><span class="sm mut"> ${RV.threat?'Deine Reaktion: '+RT+'.':'Diese Akte war harmlos.'} Basis: ${hpAfter} / ${HM()}</span>`;
   if(won)$('arHit').innerHTML+=`<p class="sm" style="color:var(--haz);margin:6px 0 0">★ Rundensieg: Niemand hat diese Akte besser eingeschätzt.</p>`;
+  if(RV.riss)$('arHit').innerHTML+=rissReveal(RV,meId);
   if(mine.fell)await notfunk()}
- G.res.push({i:G.i,id:c.id,p:wasOut?0:(mine.p||0),et:RV.t,me:voted?mine.t:-1,ms:voted?mine.s:-1,es:RV.s,cls,scls,core:mine.dmg||0});hud();
+ G.res.push({i:G.i,id:c.id,p:wasOut?0:(mine.p||0)+(mine.rp||0),et:RV.t,me:voted?mine.t:-1,ms:voted?mine.s:-1,es:RV.s,cls,scls,core:mine.dmg||0});hud();
  G.doom=Math.min(.97,G.doom+DOOM[RV.t]);setDoom(G.doom);explain(RV,RV.s);G.rev=RV.idx}
  catch(e){G.rev=RV.idx;console.error(e);try{toast('Das Aufdecken konnte nicht angezeigt werden.','#ff3b3b')}catch(_){}}
  finally{G.revealing=false;if(G.pending){G.pending=false;mApply(MR)}else if(MR)mApply(MR)}}
@@ -558,6 +562,25 @@ function renderVs(){const el=$('vs');if(G.mode!=='multi'||!MR||MR.status==='lobb
 const AWN={bunker:'🛡 Letzter sicherer Bunker',analyst:'🔎 Bester Analyst',kopf:'🧊 Kühler Kopf',retter:'📦 Retter der Nacht'};
 function awardsHtml(m){const r=m.rew;if(!r)return'';return`${(m.awards||[]).length?`<p class="sm" style="margin:8px 0 0"><b>Auszeichnungen:</b> ${m.awards.map(a=>AWN[a]||a).join(' · ')}</p>`:''}<p class="sm mut" style="margin:6px 0 0">Vorräte: ${fmtV(r.done)} zu Ende gespielt · ${fmtV(r.perf)} eigene Leistung${r.surv?` · ${fmtV(r.surv)} überlebt`:''}${r.win?` · ${fmtV(r.win)} Gesamtsieg`:''}${r.awards?` · ${fmtV(r.awards)} Auszeichnungen`:''}${r.cmd?` · ${fmtV(r.cmd)} Kommandoraum`:''}</p>`}
 function clearHelp(){const el=$('helpBox');if(!el)return;el.classList.add('hide');el.innerHTML='';delete el.dataset.h}
+// Der Riss: Funkphase mit Faktencheck, Verdacht, Korrektur und Fertig
+function rissWin(){if(!MR||MR.phase!=='funk'||!MR.funkUntil)return false;const l=MR.funkUntil-(Date.now()+mOff);return l>0&&l<=(MR.decideSecs||10)*1000}
+function renderRiss(){const el=$('rissBox');if(!el)return;if(G.mode!=='multi'||!MR||MR.status!=='playing'||MR.phase!=='funk'){if(el.dataset.h){el.dataset.h='';el.innerHTML='';el.classList.add('hide')}return}
+ const pl=players(),me=pl.find(p=>p.me),my=MR.myRiss||{},dec=rissWin()&&!my.done,voted=me&&me.voted,dis=dec?'':'disabled',rd=(G.rd&&G.rd.k===MR.rid+':'+MR.idx)?G.rd:{};el.classList.remove('hide');
+ let h=`<p style="margin:0 0 6px"><b>📡 Riss in der Leitung!</b> <span class="sm mut">Mindestens eine Fassung dieser Akte ist verändert. ${dec?'Jetzt entscheiden:':'Erst schreiben: Beschreibt eure Akte im Funk in einem Satz, ohne sie vorzulesen. Gleich könnt ihr entscheiden.'}</span></p>`;
+ h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0">`+(my.checked?`<span class="sm"><b>Faktencheck:</b> Deine Fassung ist ${my.real?'<b style="color:#5fe08a">echt</b>':'<b style="color:#ff3b3b">verändert</b>'}.</span>`:`<button class="btn" data-riss="check" ${MR.checks>0?dis:'disabled'}>🔎 Faktencheck (${MR.checks||0} übrig)</button>`)+`</div>`;
+ h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0"><span class="sm">Verdacht:</span>`+(my.sus?`<span class="sm">${my.sus===MR.me?'Du verdächtigst <b>deine eigene Fassung</b>.':`Du verdächtigst <b>${esc((pl.find(p=>p.id===my.sus)||{n:'?'}).n)}</b>.`}</span>`:pl.map(p=>`<button class="btn" data-riss="suspect" data-to="${p.id}" ${dis}>${p.me?'Meine Fassung':esc(p.n.slice(0,12))}</button>`).join(''))+`</div>`;
+ if(voted)h+=`<div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0"><span class="sm">Korrektur (+20, wenn sie genau stimmt):</span><select id="rT" ${dis}>${T.map((x,k)=>`<option value="${k}" ${(my.t2??rd.t??G.sel)===k?'selected':''}>${x.k} · ${esc(x.n)}</option>`).join('')}</select><select id="rS" ${dis}>${TL.map((x,k)=>`<option value="${k}" ${(my.s2??rd.s??G.stop)===k?'selected':''}>${esc(x[0])} · ${esc(x[1])}</option>`).join('')}</select><button class="btn" data-riss="change" ${dis}>${my.t2!=null?'Gespeichert ✓':'Speichern'}</button></div>`;
+ h+=`<div class="row" style="margin-top:6px"><button class="btn pri" data-riss="done" ${dec?'':'disabled'}>${my.done?'Fertig ✓ · warte auf die anderen':'Fertig'}</button></div>`;
+ if(el.dataset.h!==h){const a=document.activeElement&&document.activeElement.id;el.dataset.h=h;el.innerHTML=h;if(a&&$(a))$(a).focus()}}
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='rT'||e.target.id==='rS')&&MR)G.rd={k:MR.rid+':'+MR.idx,t:+$('rT').value,s:+$('rS').value}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-riss]');if(!b||!mCode||!MR)return;const k=b.dataset.riss,a={code:mCode,idx:MR.idx,act:k};
+ if(k==='suspect')a.to=b.dataset.to;if(k==='change'){a.t=+$('rT').value;a.s=+$('rS').value}b.disabled=true;SFX.tap();
+ try{const r=await api('api_room_riss',a);if(r.check)toast(r.check.real?'Faktencheck: Deine Fassung ist echt.':'Faktencheck: Deine Fassung ist verändert!',r.check.real?'#5fe08a':'#ff3b3b');mApply(r)}catch(_){b.disabled=false}});
+function rissReveal(RV,meId){const vs=(RV.riss&&RV.riss.variants)||[],who=RV.results.filter(r=>r.v>0),mine=RV.results.find(r=>r.id===meId)||{};
+ let h=`<div class="panel" style="margin:8px 0 0;text-align:left"><p style="margin:0 0 4px"><b>📡 Der Riss</b></p>`;
+ h+=who.length?who.map(r=>{const v=vs.find(x=>x.v===r.v)||{};return`<p class="sm" style="margin:4px 0"><b>${esc(r.name)}</b> hatte eine veränderte Fassung: „${esc(v.body||'')}“<br><span class="mut">Gefälscht: ${esc(v.why||'')}</span></p>`}).join(''):'<p class="sm mut">Niemand hatte eine veränderte Fassung.</p>';
+ const bits=[];if(mine.sus)bits.push(mine.susOk?(mine.sus===meId?'Eigene veränderte Fassung erkannt':'Veränderte Fassung erkannt'):'Falscher Verdacht');if(mine.fix)bits.push('Antwort richtig korrigiert');
+ if(bits.length||mine.rp)h+=`<p class="sm" style="margin:4px 0 0">${bits.join(' · ')}${mine.rp?` · <b>${mine.rp>0?'+':'−'}${Math.abs(mine.rp)} Punkte</b>`:''}</p>`;return h+'</div>'}
 function renderHelp(){const el=$('helpBox');if(!el)return;const pl=players(),me=pl.find(p=>p.me);
  if(G.mode!=='multi'||!MR||MR.status!=='playing'||!me||me.hp>0||me.helped||MR.phase==='reveal'&&MR.reveal&&MR.reveal.decided){clearHelp();return}
  const to=pl.filter(p=>!p.me&&p.hp>0);if(!to.length){clearHelp();return}el.classList.remove('hide');
@@ -566,9 +589,10 @@ function renderHelp(){const el=$('helpBox');if(!el)return;const pl=players(),me=
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-help]');if(!b||!mCode)return;b.disabled=true;SFX.tap();
  try{const r=await api('api_room_help',{code:mCode,to:b.dataset.to,kind:b.dataset.help});toast(`Hilfslieferung unterwegs: +${r.help.gain} ${r.help.kind==='hp'?'HP':'Energie'}`,'#5fe08a');mApply(r)}catch(_){b.disabled=false}});
 // Uhr für die Meldung: zeigt die Restzeit; ist sie abgelaufen, fragt der Browser einmal nach, damit der Server aufdeckt
-let mOff=0,mLate=-1;setInterval(()=>{const el=$('mTimer');if(!el)return;if(G.mode!=='multi'||!MR||MR.status!=='playing'||MR.phase!=='vote'||!MR.voteUntil){el.classList.add('hide');return}
- const left=MR.voteUntil-(Date.now()+mOff),s=Math.max(0,Math.ceil(left/1000));el.classList.remove('hide');el.textContent='⏱ '+s+' s';el.classList.toggle('low',s<=5);
- const key=MR.rid+':'+MR.idx;if(left<-1500&&mLate!==key&&mCode){mLate=key;api('api_room_heartbeat',{code:mCode},{quiet:true}).then(mApply).catch(()=>{setTimeout(()=>{if(mLate===key)mLate=''},3000)})}},250);
+let mOff=0,mLate=-1;setInterval(()=>{const el=$('mTimer');if(!el)return;const until=MR&&(MR.phase==='funk'?MR.funkUntil:MR.voteUntil);if(G.mode!=='multi'||!MR||MR.status!=='playing'||MR.phase==='reveal'||!until){el.classList.add('hide');return}
+ const left=until-(Date.now()+mOff),s=Math.max(0,Math.ceil(left/1000)),ds=MR.decideSecs||10;el.classList.remove('hide');
+ if(MR.phase==='funk'){const fs=Math.max(0,s-ds);el.textContent=fs>0?'📡 Funk '+fs+' s':'⚖ Entscheiden '+s+' s';el.classList.toggle('low',fs===0);renderRiss()}else{el.textContent='⏱ '+s+' s';el.classList.toggle('low',s<=5)}
+ const key=MR.rid+':'+MR.idx+':'+MR.phase+':'+until;if(left<-1500&&mLate!==key&&mCode){mLate=key;api('api_room_heartbeat',{code:mCode},{quiet:true}).then(mApply).catch(()=>{setTimeout(()=>{if(mLate===key)mLate=''},3000)})}},250);
 function renderChat(){const ms=(MR&&MR.msgs)||[],pl=players(),col=n=>(pl.find(p=>p.n===n)||{c:'#ccc'}).c;const h=ms.map(m=>`<p><b style="color:${col(m.n)}">${esc(m.n)}:</b> ${esc(m.m)}</p>`).join('')||'<p class="mut">Noch kein Funkverkehr.</p>';
  ['msgs','msgs2'].forEach(id=>{const el=$(id);if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;el.scrollTop=el.scrollHeight})}
 async function sendChat(inp){const t=$(inp).value.trim().slice(0,140);if(!t||!mCode)return;$(inp).value='';SFX.tap();try{mApply(await api('api_room_chat',{code:mCode,msg:t}))}catch(e){$(inp).value=t}}
@@ -577,7 +601,7 @@ $('bJoin').onclick=()=>{const c=$('jc').value.trim();if(c.length<5){toast('Bitte
 $('bLeave').onclick=()=>{mLeave(true);renderEndzeit()};
 $('bCopy').onclick=async()=>{const link=location.origin+location.pathname+'#raum-'+mCode;try{await navigator.clipboard.writeText(`Spiel mit mir Endzeit! Raum-Code ${mCode}: ${link}`);$('bCopy').textContent='Einladung kopiert'}catch(e){$('bCopy').textContent=link}};
 $('bStart').onclick=async()=>{$('bStart').disabled=true;try{mApply(await api('api_room_start',{code:mCode}))}catch(e){$('bStart').disabled=false}};
-$('bReveal').onclick=async()=>{try{mApply(await api('api_room_reveal',{code:mCode}))}catch(e){}};
+$('bReveal').onclick=async()=>{try{mApply(await api('api_room_reveal',{code:mCode,idx:MR&&MR.idx,phase:MR&&MR.phase}))}catch(e){}};
 $('cf').onsubmit=e=>{e.preventDefault();sendChat('ci')};$('cf2').onsubmit=e=>{e.preventDefault();sendChat('ci2')};
 /* ---------- Konto & Start ---------- */
 let authMode='login',booted=false;

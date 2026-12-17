@@ -715,7 +715,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 <section id="sLobby" class="hide">
  <div class="hud"><h2>Funkraum</h2><button class="btn" id="bLeave">Verlassen</button></div>
  <div class="panel"><p class="mut sm">Raum-Code</p><div class="code" id="lcode"></div>
-  <p class="sm mut" id="linv">Schick deinen Freunden den Code oder den Einladungslink. Sie brauchen ein kostenloses Konto. Bis zu 6 Spieler. Der Raum bleibt bestehen, auch wenn jemand die Seite schließt.</p><p class="sm" id="lrules"><b>Nachtschicht:</b> Alle starten gleich: 200 HP und 16 Energie. 12 Meldungen, je 25 Sekunden. Wie im Einzelspieler gibt es Energie zurück: +1 für die richtige Stufe (wenn vorbereitet), +1 für den richtigen Zeitpunkt. Niemand fliegt raus: Wer auf 0 HP fällt, funkt weiter, sammelt Punkte und darf einmal eine Hilfslieferung schicken. Wer am Ende noch HP hat, bekommt 200 Punkte dazu; die höchste Gesamtpunktzahl gewinnt.</p>
+  <p class="sm mut" id="linv">Schick deinen Freunden den Code oder den Einladungslink. Sie brauchen ein kostenloses Konto. Bis zu 6 Spieler. Der Raum bleibt bestehen, auch wenn jemand die Seite schließt.</p><p class="sm" id="lrules"><b>Nachtschicht:</b> Alle starten gleich: 200 HP und 16 Energie. 12 Meldungen, je 25 Sekunden. Wie im Einzelspieler gibt es Energie zurück: +1 für die richtige Stufe (wenn vorbereitet), +1 für den richtigen Zeitpunkt. Niemand fliegt raus: Wer auf 0 HP fällt, funkt weiter, sammelt Punkte und darf einmal eine Hilfslieferung schicken. Wer am Ende noch HP hat, bekommt 200 Punkte dazu; die höchste Gesamtpunktzahl gewinnt. <b>Der Riss:</b> In 2 bis 3 Meldungen hat mindestens einer eine veränderte Fassung. Danach 30 Sekunden Funk (beschreiben, nicht vorlesen) und 10 Sekunden zum Entscheiden: Faktencheck (2 pro Partie), Verdacht oder Antwort ändern. Der Schaden richtet sich nach der echten Fassung.</p>
   <button class="btn" id="bCopy">Einladung kopieren</button><p class="hcban hide" id="lhc"><b>Hardcore-Regel aktiv:</b> Schäden aus dieser Partie gehen in euren echten Bunker. Keine Stufe geht verloren. Wer das nicht will, verlässt den Raum vor dem Start.</p><h3 style="margin-top:16px">Im Raum</h3><div class="plist" id="lplayers"></div>
   <button class="btn pri" id="bStart">Einsatz starten</button><p class="mut sm" id="lwait">Warte, bis der Host startet …</p></div>
 </section>
@@ -723,7 +723,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 <section id="sPlay" class="hide">
  <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
  <div id="vs" class="hide"></div>
- <div id="helpBox" class="panel hide" style="margin:8px 0"></div>
+ <div id="rissBox" class="panel hide" style="margin:8px 0;border-color:#a06bff"></div><div id="helpBox" class="panel hide" style="margin:8px 0"></div>
  <div class="hud">
   <div class="pips" id="pips"></div><span class="mtimer hide" id="mTimer" aria-live="polite"></span>
   <div class="clock"><b id="cSec">300</b><span>Sek. bis Mitternacht</span></div>
