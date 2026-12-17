@@ -6,7 +6,7 @@ Das Weltuntergangs-Spiel als eigenständige Web-App: mit Konten, dauerhaftem Spi
 
 - **Konten:** Registrieren, Anmelden, Abmelden, Passwort zurücksetzen, eigener Spielername.
 - **Dauerhafter Spielstand:** Bunker, Räume, Gadgets, HP, Vorräte, Shop-Käufe, Abzeichen und Historie liegen in der Datenbank. Es ist egal, welches Gerät man benutzt.
-- **Einzelspieler:** Der Server mischt die Akten, wertet jede Antwort aus, berechnet den Schaden und zahlt am Ende aus.
+- **Einzelspieler:** 12 Akten pro Partie. Du schätzt jede Akte ein und bereitest den Bunker mit Energie vor (Normalbetrieb, Vorsorge, Vollalarm). Der Server mischt die Akten, wertet jede Antwort aus, berechnet Schaden und Energie und zahlt am Ende aus.
 - **Mehrspieler (Basis gegen Basis):**
   - Ablauf: Raum mit 5-stelligem Code erstellen, Freunde treten per Code oder Link bei, der Spielleiter startet.
   - 12 Akten pro Partie. Alle sehen dieselbe Akte und dieselben HP. Niemand fliegt raus: Wer auf 0 fällt, spielt im Notfunk weiter. Es gewinnt, wer die meisten Punkte hat (Überleben +200).

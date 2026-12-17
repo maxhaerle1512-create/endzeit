@@ -1,6 +1,14 @@
 # Änderungen
 
-## 0.8.0 · Revanche (Dezember 2026, Testversion)
+## 0.9.0 · Alarmstufe (Dezember 2026, Testversion)
+- **Energie und drei Reaktionen** im Einzelspieler: Nach dem Einschätzen bereitest du den Bunker vor. Normalbetrieb kostet nichts, Vorsorge 2 Energie (halber Schaden), Vollalarm 4 Energie (nur 10 % Schaden). Du startest mit 16 Energie, mehr geht nicht.
+- **Energie zurück:** +1 für die richtige Stufe, wenn du vorbereitet warst, und +1 für den richtigen Zeitpunkt. Übrige Energie bringt am Ende je 10 Punkte, wenn der Bunker hält.
+- **Neuer Schaden:** Er hängt nur an der wahren Stufe und deiner Vorbereitung (S 60 / 30 / 6 … D 12 / 6 / 1), danach wirken die Schutzgeräte. Richtig liegen bringt Punkte und Energie, schützt aber nicht mehr von selbst. Die feste Panikstrafe für Mythen entfällt.
+- **12 Akten** pro Partie statt 10.
+- **Der Bunker reagiert:** Bei Vorsorge glüht der Rand orange, bei Vollalarm rot, und in der Bunker-Kamera fahren die Schotten herunter. Die Aufdeck-Animation lässt sich ab der zweiten Akte per Tipp überspringen.
+- Der Mehrspieler bleibt vorerst wie in 0.8; er bekommt die neuen Regeln mit 1.0.
+
+## 0.8.0 · Revanche (Dezember 2026, live)
 - **Bunker viel günstiger:** Räume und Geräte kosten nur noch rund 13 % des alten Preises (Generator Stufe 2: 80 statt 600). Reparaturen kosten rund 15 % und dauern nur noch wenige Sekunden. Die Lagergröße bleibt, wie sie ist.
 - **Milder Zusammenbruch:** Fällt der Bunker auf 0, geht keine Raumstufe mehr verloren und die gesparten Vorräte bleiben. Stattdessen entfallen der Überlebensbonus und die halbe Rundenbelohnung, und höchstens 2 gekaufte Geräte werden beschädigt (günstig reparierbar). Der Bunker startet danach mit 40 % neu.
 - **Lösungen nur noch auf dem Server:** Stufe, Zeitpunkt, Kategorie, Erklärung und Quellen stehen nicht mehr im Browser. Man sieht sie erst nach dem Einordnen. Bis dahin steht dort „Kategorie verdeckt“.
@@ -13,7 +21,7 @@
 - Das unfertige Spiel der Elite ist im Orden ausgeblendet.
 - Kleinkram: Bei Punktgleichstand teilen sich die Spieler Platz 1. Bricht nach der letzten Akte die Verbindung ab, wird die Runde beim nächsten Start nachträglich abgerechnet, statt verloren zu gehen. Bei Hardcore steht nur der Schaden in der Abrechnung, der wirklich vom Bunker abgezogen wird.
 
-## 0.7.1 · Fairness und Fehlerkorrekturen (Dezember 2026, Testversion)
+## 0.7.1 · Fairness und Fehlerkorrekturen (Dezember 2026, live)
 - **Mehrspieler fair:** Die Einordnungen der anderen bleiben bis zum Aufdecken geheim. Bisher konnte man sie mit den Entwicklerwerkzeugen des Browsers vorher sehen.
 - **Nur Mitglieder steuern einen Raum:** Wer einen Raumcode kennt, aber nicht im Raum ist, kann nicht mehr aufdecken, weiterschalten oder mitlesen (Endzeit, Erwachen, DAS AUGE, Orden).
 - **Zusammenbruch im Einzelspieler** lässt sich nicht mehr durch einen Neustart umgehen. Die Strafe wird beim nächsten Start nachgeholt, mit Hinweis.

@@ -52,17 +52,17 @@ sql(f"update players set bk = jsonb_set(bk,'{{rep,end}}','0') where id='{A}'")
 s = call(A, 'api_me'); check('rep' not in s['bk'] and s['bk']['hp'] == 190, 'fertige Reparatur wird beim nächsten Laden angewendet')
 # Einzelspieler
 st = call(B, 'api_solo_start'); run = st['run']; deck = st['deck']
-check(len(deck) == 10, 'Solo-Runde mit 10 Akten')
+check(len(deck) == 12, 'Solo-Runde mit 12 Akten')
 check(err(call, B, 'api_solo_answer', {'run': run, 'idx': 3, 't': 1, 's': 1}) is not None, 'Akten können nicht übersprungen werden')
 check(err(call, B, 'api_solo_finish', {'run': run}) is not None, 'Runde kann nicht vorzeitig kassiert werden')
 tot = 0; fell = False
-for i in range(10):
+for i in range(12):
     r = call(B, 'api_solo_answer', {'run': run, 'idx': i, 't': 0, 's': 0})['result']; tot += r['p']
     r2 = call(B, 'api_solo_answer', {'run': run, 'idx': i, 't': 5, 's': 6})
     check(r2.get('dup') and r2['result']['t'] == 0, f'Akte {i+1}: Antwort zählt nur einmal') if i == 0 else None
     if r['fell']: fell = True; break
 check(err(call, C, 'api_solo_answer', {'run': run, 'idx': 0, 't': 0, 's': 0}) is not None, 'fremde Runde nicht spielbar')
-sm = call(B, 'api_solo_finish', {'run': run}); check(sm['tot'] == tot and sm['surv'] == (not fell), f"Abschluss: {tot} Punkte, überlebt={not fell}")
+sm = call(B, 'api_solo_finish', {'run': run}); check(sm['tot'] == tot + sm['energyPts'] and sm['surv'] == (not fell), f"Abschluss: {tot} Punkte, überlebt={not fell}")
 sm2 = call(B, 'api_solo_finish', {'run': run}); check(sm2.get('dup') and sm2['state']['vor'] == sm['state']['vor'], 'Abschluss zahlt nur einmal aus')
 hist = call(B, 'api_history'); check(any(h['kind'] == 'solo_runde' for h in hist), 'Historie gespeichert')
 # Mehrspieler

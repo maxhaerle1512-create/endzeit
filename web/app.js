@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const T=window.DK_TIERS,TY=window.DK_TYPES,CARDS=window.DK_CARDS,byId=Object.fromEntries(CARDS.map(c=>[c.id,c])),SFX=window.SFX,BK=window.BUNKER;
-const N=10,COLS=['#c77dff','#5fe0ff','#7bd88f','#f78fb3','#82aaff','#ffcb6b'],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=12,COLS=['#c77dff','#5fe0ff','#7bd88f','#f78fb3','#82aaff','#ffcb6b'],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TL=[['Jetzt','läuft schon'],['2030','in ~5 Jahren'],['2050','in ~25 Jahren'],['2100','bis 2100'],['1000 J.','Jahrhunderte'],['∞','Jahrtausende+'],['Nie','passiert nie']];
 const TLC=['#ff2b2b','#ff7a1a','#ffc21a','#e0d040','#b44dff','#3fa9ff','#8a8f98'];
 const DOOM=[.06,.045,.03,.025,.01,0];/* Stimmung je Stufe, passend zum Grundschaden */
@@ -376,16 +376,21 @@ $('tiers').addEventListener('click',e=>{const r=e.target.closest('[data-t]');if(
 $('tiers').addEventListener('keydown',e=>{const r=e.target.closest('[data-t]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setTier(+r.dataset.t)}});
 $('stops').addEventListener('click',e=>{const r=e.target.closest('[data-s]');if(r)setStop(+r.dataset.s)});
 $('stops').addEventListener('keydown',e=>{const r=e.target.closest('[data-s]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setStop(+r.dataset.s)}});
+const ACOST=[0,2,4],enNow=()=>G.energy==null?16:G.energy;
+function renderPrep(){const solo=G.mode==='solo';$('prep').classList.toggle('hide',!solo);$('enHud').classList.toggle('hide',!solo);if(!solo){$('alv').className='alv';return}
+ const e=enNow();document.querySelectorAll('#prep .pbtn').forEach(b=>{const r=+b.dataset.r;b.classList.toggle('on',r===G.react);b.disabled=G.locked||ACOST[r]>e});
+ $('enTxt').textContent=`· Energie ${e} / ${G.emax||16}`;$('enHud').textContent='⚡ '+e;$('alv').className='alv'+(G.react?' al'+G.react:'')}
+document.querySelectorAll('#prep .pbtn').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;if(G.locked||ACOST[r]>enNow())return;G.react=r;if(r===2)SFX.alarm();else SFX.tap();renderPrep()});
 function hud(){$('pips').innerHTML=G.mode==='multi'?`<span class="sm" style="color:var(--haz);font-weight:800">AKTE ${G.i+1} / ${(MR&&MR.len)||12}${MR&&MR.pressure?` · Endzeit-Druck +${MR.pressure}`:''}</span>`:G.deck.map((_,k)=>`<i class="${k<G.i?'done':k===G.i?'on':''}"></i>`).join('');const tot=G.res.reduce((a,r)=>a+r.p,0);$('score').textContent=tot.toLocaleString('de-DE');
  $('combo').textContent=G.streak>=3?'Combo ×1,5':G.streak?`Serie ${G.streak}`:'';const cv=G.mode==='multi'?G.mhp:hpf()*100;$('hpBar').style.width=Math.max(0,cv)+'%';$('hpTxt').textContent=G.mode==='multi'?Math.round(G.mhp)+' HP':Math.round(hpNow())+' HP';topbar();$('cSec').textContent=Math.max(0,Math.round(300*(1-G.doom)))}
-function loadCard(){if(G.i===0||!$('tick').textContent)ticker();const c=byId[G.deck[G.i]];Object.assign(G,{sel:-1,stop:-1,locked:!!G.out,curCls:null,curEt:null,curS:null});G.doom=Math.min(.97,Math.min(1,G.i/N)*.5+G.res.reduce((a,r)=>a+DOOM[r.et],0));setDoom(G.doom);
- $('art').innerHTML=art(c.id);$('stampBox').innerHTML='';$('akteNr').textContent=`AKTE ${String(G.i+1).padStart(2,'0')} / ${G.mode==='multi'?(MR&&MR.len)||12:N}`;$('ty').textContent='Kategorie verdeckt';$('ty').classList.add('hid');
+function loadCard(){if(G.i===0||!$('tick').textContent)ticker();const c=byId[G.deck[G.i]];Object.assign(G,{sel:-1,stop:-1,react:0,locked:!!G.out,curCls:null,curEt:null,curS:null});$('camBox').classList.remove('al1','al2');G.doom=Math.min(.97,Math.min(1,G.i/(G.mode==='multi'?10:G.deck.length||N))*.5+G.res.reduce((a,r)=>a+DOOM[r.et],0));setDoom(G.doom);
+ $('art').innerHTML=art(c.id);$('stampBox').innerHTML='';$('akteNr').textContent=`AKTE ${String(G.i+1).padStart(2,'0')} / ${G.mode==='multi'?(MR&&MR.len)||12:G.deck.length||N}`;$('ty').textContent='Kategorie verdeckt';$('ty').classList.add('hid');
  $('def').textContent=G.mode==='multi'&&G.nf?'NOTFUNK · weiter einordnen, jeder Punkt zählt':'';$('def').classList.toggle('hide',!(G.mode==='multi'&&G.nf));$('ttl').textContent=c.t;$('txt').textContent=c.txt;
- ['res','cam','expl'].forEach(i=>$(i).classList.add('hide'));if(G.mode!=='multi')$('arena').classList.add('hide');else{$('arHit').innerHTML='';renderArena()}$('bLock').classList.toggle('hide',!!G.out);$('bReveal').classList.add('hide');renderTiers();renderTray();renderTL();checkReady();hud();show('sPlay');
+ ['res','cam','expl'].forEach(i=>$(i).classList.add('hide'));if(G.mode!=='multi')$('arena').classList.add('hide');else{$('arHit').innerHTML='';renderArena()}$('bLock').classList.toggle('hide',!!G.out);$('bReveal').classList.add('hide');renderTiers();renderTray();renderTL();checkReady();renderPrep();hud();show('sPlay');
  if(G.out){$('bLock').classList.add('hide');$('wait').textContent='Zuschauer-Modus: Deine Basis ist zerstört. Du siehst die Einordnungen der anderen.'}const ak=$('akte');ak.classList.remove('flip');void ak.offsetWidth;ak.classList.add('flip');SFX.whoosh(.5);scrollTo({top:0,behavior:'auto'})}
 /* Schaden & Aufdecken: alle Zahlen kommen vom Server */
 let camIso=null,endIso=null;
-async function countUp(el,to){if(RM){el.textContent='+'+to;return}for(let k=0;k<=12;k++){el.textContent='+'+Math.round(to*k/12);if(k%3===0)SFX.tap();await wait(35)}}
+async function countUp(el,to){if(RM||G.skip){el.textContent='+'+to;return}for(let k=0;k<=12;k++){if(G.skip){el.textContent='+'+to;return}el.textContent='+'+Math.round(to*k/12);if(k%3===0)SFX.tap();await wait(35)}}
 function cam(){if(!camIso){$('camBox').innerHTML='<canvas class="isoc" id="camCv"></canvas>';camIso=ISO.mount($('camCv'),{state:isoSt(),view:'out',still:false})}return camIso}
 function isoOf(bkP,o){const cur=P;P=bkP;try{return isoSt(o)}finally{P=cur}}
 const clsOf=(t,s,et,es)=>t==null||t<0?['none','none']:[t===et?'ok':near(t,et)?'near':'off',Math.abs(s-es)===0?'ok':Math.abs(s-es)===1?'near':'off'];
@@ -402,18 +407,19 @@ function showCat(ty,sp){if(!ty)return;$('ty').textContent=TY[ty]||ty;$('ty').cla
  $('def').textContent=rl('cmd')>=2?`Bedrohungsanalyse: ${Math.round((sp>0?+sp:protFor(ty))*100)} % Schutz${gl('schild')?' + Schild':''}`:ms.length?'Schutz: '+ms.map(g=>g.n).join(', '):'Kein passendes Gadget';$('def').classList.remove('hide')}
 function lockUI(){G.rev=G.i;G.locked=true;$('bLock').classList.add('hide');$('bReveal').classList.add('hide');$('wait').textContent=''}
 
-async function revealSolo(R,before){const c=byId[G.deck[G.i]];lockUI();
+async function revealSolo(R,before){const c=byId[G.deck[G.i]];lockUI();if(R.energy!=null)G.energy=R.energy;G.react=R.r==null?G.react:R.r;renderPrep();G.skip=false;const sk=()=>{if(G.i>0)G.skip=true};$('sPlay').addEventListener('pointerdown',sk);if(G.i>0)$('wait').textContent='Tippen überspringt die Animation.';if(R.r)$('camBox').classList.add('al'+R.r);
  revealBoard(c,{cls:R.cls,scls:R.scls,et:R.et,es:R.es,flip:R.flip,tier:R.tier,cm:R.cm,voted:true});showCat(R.ty,R.prot);
- $('res').classList.remove('hide');$('brk').innerHTML=`<span>Stufe +${R.tp}</span><span>Zeit +${R.zp}</span>${R.mult>1?'<span>Combo ×1,5</span>':''}`;await countUp($('pts'),R.p);
+ $('res').classList.remove('hide');$('brk').innerHTML=`<span>Stufe +${R.tp}</span><span>Zeit +${R.zp}</span>${R.mult>1?'<span>Combo ×1,5</span>':''}${R.r!=null?`<span>Energie ${R.back?'+'+R.back:'±0'}${R.cost?' (−'+R.cost+' eingesetzt)':''}</span>`:''}`;await countUp($('pts'),R.p);if(!R.threat&&R.cost)toast(R.r===2?'Vollalarm wegen einer harmlosen Akte. Der Nachbarbunker lacht schon.':'Vorsorge war hier unnötig: keine echte Gefahr.','#ffb000');
  if(R.threat){$('cam').classList.remove('hide');const ci=cam();ci.set(isoOf(before));ci.view('out');$('camT').textContent='Einschlag!';$('hit').innerHTML='';if(innerWidth<900)$('cam').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
-  const def=R.base===0||R.blocked,kind=R.panic?'static':BK.kindOf(c.id,R.ty);await wait(350);await ci.hit(kind,def,def?[]:[{id:'kern',d:R.dmg},...R.rooms]);
+  const def=R.base===0||R.blocked,kind=R.panic?'static':BK.kindOf(c.id,R.ty);if(!G.skip)await wait(350);await ci.hit(kind,def,def?[]:[{id:'kern',d:R.dmg},...R.rooms]);
   ci.set(isoSt());if(R.heal){ci.heal();ci.text('+'+R.heal+' HP','#5fe08a')}if(R.rooms.some(h=>h.dead)){SFX.crumble();toast('Ausgefallen: '+R.rooms.filter(h=>h.dead).map(h=>ROOMS[h.id].n).join(', '),'#ff3b3b')}topbar();
   $('camT').textContent=def?'Abgewehrt':'Schadensbericht';$('hit').className='hit'+(def?' def':'');
-  $('hit').innerHTML=R.blocked?`<b>Tesla-Turm fängt den Treffer ab!</b>`:R.base===0?`<b>Schutzschild hält!</b> <span class="mut sm">Weil du richtig lagst, prallt die Bedrohung ab.</span>`:
-   `<b>Bunker −${R.dmg} HP</b><span class="sm mut"> · ${R.rooms.map(h=>`${ROOMS[h.id].n} ${h.dead?'AUSGEFALLEN':'−'+h.d}`).join(' · ')}${R.prot?` · Gadgets fingen ${Math.round(R.prot*100)} % ab`:' · Kein passendes Gadget'}${R.heal?` · Reparaturbot +${R.heal}`:''}${R.panic?' · Panik-Schaden: Du hast einen Mythos für gefährlich gehalten.':''}</span>${(R.items||[]).length?`<div class="ilist">${itemsTxt(R.items)}</div>`:''}`;
+  $('hit').innerHTML=R.blocked?`<b>Tesla-Turm fängt den Treffer ab!</b>`:R.base===0?`<b>Kein Schaden.</b>`:
+   `<b>Bunker −${R.dmg} HP</b><span class="sm mut"> · ${R.rooms.map(h=>`${ROOMS[h.id].n} ${h.dead?'AUSGEFALLEN':'−'+h.d}`).join(' · ')}${R.prot?` · Gadgets fingen ${Math.round(R.prot*100)} % ab`:' · Kein passendes Gadget'}${R.heal?` · Reparaturbot +${R.heal}`:''}${R.r===2?' · Vollalarm: nur 10 % Schaden':R.r===1?' · Vorsorge: halber Schaden':R.r===0?' · Normalbetrieb: voller Schaden':''}</span>${(R.items||[]).length?`<div class="ilist">${itemsTxt(R.items)}</div>`:''}`;
   (R.items||[]).forEach((it,k)=>setTimeout(()=>ci.text((ITEMS[it.id]||{n:it.id}).n+(it.st===3?' ZERSTÖRT':' beschädigt'),ISTC[it.st]),300+k*500))}
  G.res.push({i:G.i,id:c.id,p:R.p,et:R.et,me:R.t,ms:R.s,es:R.es,cls:R.cls,scls:R.scls,core:R.dmg});hud();
  G.doom=Math.min(.97,G.doom+DOOM[R.et]);setDoom(G.doom);explain(R,R.es);
+ $('sPlay').removeEventListener('pointerdown',sk);G.skip=false;if(G.i>0&&$('wait').textContent==='Tippen überspringt die Animation.')$('wait').textContent='';
  if(R.fell){G.fell=true;$('bNext2').textContent='Bunker bricht zusammen …';SFX.alarm()}else $('bNext2').textContent=G.i<G.deck.length-1?'Nächste Akte':'Zum Ergebnis';$('bNext2').classList.remove('hide')}
 
 function typeOf(){const v=G.res.filter(r=>r.me>=0);const n=v.length||1;const sev=t=>[5,4,2,3,1,0][t];const m=v.reduce((a,r)=>a+sev(r.me)-sev(r.et),0)/n;
@@ -431,14 +437,14 @@ function renderEnd(){const S=G.sum,tot=S.tot,surv=S.surv;setDoom(surv?.45:1);$('
  const col=S.col||{},hurt=(col.hurt||[]).map(g=>(gById[g.id]||{n:g.id}).n);
  $('eSub').textContent=surv?`Dein Bunker hält mit ${Math.round(hpNow())} von ${maxHP()} HP.`:`Die Lebenspunkte sind auf 0 gefallen. Deine Räume und deine gesparten Vorräte bleiben. Dafür entfallen der Überlebensbonus und die Hälfte der Belohnung${hurt.length?'. Beschädigt (im Bunker günstig reparierbar): '+hurt.join(', '):''}.`;
  endArt(isoSt({dead:!surv}));if(!surv)setTimeout(()=>endArt(isoSt()),4000);$('eTotal').textContent=tot.toLocaleString('de-DE')+' Punkte';const[t,d]=typeOf();$('eType').textContent='Dein Risiko-Typ: '+t;$('eTypeD').textContent=d;
- $('eBadges').innerHTML=abrechnung({earn:(+S.earn||0)+(+S.bonus||0),bonus:+S.bonus||0,lostCap:+S.lostCap||0,loss:+S.penalty||0,lossWhy:'Zusammenbruch: halbe Belohnung',gain:S.gain,after:S.vorAfter})+((S.newBadges||[]).length?`<p class="sm" style="color:var(--haz)">Neue Abzeichen: ${S.newBadges.map(b=>esc((BADGES.find(x=>x[0]===b)||[0,b])[1])).join(', ')}</p>`:'');
+ $('eBadges').innerHTML=(S.surv&&S.energy!=null?`<p class="sm" style="margin:6px 0 0">Restenergie: ${S.energy} × 10 = <b>+${S.energyPts||0} Punkte</b>${S.energy?'':' (alles eingesetzt)'}</p>`:'')+abrechnung({earn:(+S.earn||0)+(+S.bonus||0),bonus:+S.bonus||0,lostCap:+S.lostCap||0,loss:+S.penalty||0,lossWhy:'Zusammenbruch: halbe Belohnung',gain:S.gain,after:S.vorAfter})+((S.newBadges||[]).length?`<p class="sm" style="color:var(--haz)">Neue Abzeichen: ${S.newBadges.map(b=>esc((BADGES.find(x=>x[0]===b)||[0,b])[1])).join(', ')}</p>`:'');
  $('eList').innerHTML=G.res.map(r=>`<div><span>${r.i+1}. ${esc(byId[r.id].t)} <span class="mut sm">(${r.me>=0?T[r.me].k:'–'} → ${T[r.et].k})</span></span><b>+${r.p}</b></div>`).join('');$('eBoard').innerHTML='';
  $('chat2').classList.add('hide');$('eAgain').classList.remove('hide');show('sEnd');topbar();if(!surv){SFX.boom(1.4);shake();flash(.6)}else SFX.coin()}
 
 async function startSolo(){SFX.init();mLeave(true);$('vs').classList.add('hide');const b=$('bSolo');b.disabled=true;
- try{const r=await api('api_solo_start');setState(r.state);if(r.nachgeholt)toast('Dein Bunker war in der letzten Runde zusammengebrochen. Die Strafe wurde jetzt verrechnet.','#ff3b3b');Object.assign(G,{out:false,mhp:100,mode:'solo',run:r.run,deck:r.deck.filter(i=>byId[i]),i:0,res:[],rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,sum:null});loadCard()}catch(e){}finally{b.disabled=false}}
-$('bLock').onclick=async()=>{if(G.sel<0||G.stop<0||G.locked)return;G.locked=true;$('bLock').disabled=true;renderTiers();renderTL();renderTray();SFX.snap();
- if(G.mode==='solo'){const before=JSON.parse(JSON.stringify(P));try{const r=await api('api_solo_answer',{run:G.run,idx:G.i,t:G.sel,s:G.stop});setState(r.state);await revealSolo(r.result,before)}catch(e){G.locked=false;$('bLock').disabled=false;renderTiers();renderTL();renderTray();checkReady()}}
+ try{const r=await api('api_solo_start');setState(r.state);if(r.nachgeholt)toast('Dein Bunker war in der letzten Runde zusammengebrochen. Die Strafe wurde jetzt verrechnet.','#ff3b3b');Object.assign(G,{energy:r.energy==null?16:r.energy,emax:r.energyMax||16,react:0,out:false,mhp:100,mode:'solo',run:r.run,deck:r.deck.filter(i=>byId[i]),i:0,res:[],rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,sum:null});loadCard()}catch(e){}finally{b.disabled=false}}
+$('bLock').onclick=async()=>{if(G.sel<0||G.stop<0||G.locked)return;G.locked=true;$('bLock').disabled=true;renderTiers();renderTL();renderTray();renderPrep();SFX.snap();
+ if(G.mode==='solo'){const before=JSON.parse(JSON.stringify(P));try{const r=await api('api_solo_answer',{run:G.run,idx:G.i,t:G.sel,s:G.stop,r:G.react});setState(r.state);await revealSolo(r.result,before)}catch(e){G.locked=false;$('bLock').disabled=false;renderTiers();renderTL();renderTray();checkReady();renderPrep()}}
  else{$('wait').textContent='Eingeloggt. Warte auf die anderen …';try{mApply(await api('api_room_vote',{code:mCode,idx:G.i,t:G.sel,s:G.stop}))}catch(e){G.locked=false;$('bLock').disabled=false;checkReady()}}};
 $('bNext2').onclick=async()=>{SFX.tap();if(G.mode==='multi'){if(!MR)return;$('bNext2').disabled=true;try{mApply(await api('api_room_next',{code:mCode,idx:G.i}))}catch(e){}finally{$('bNext2').disabled=false}return}
  if(G.fell){finish();return}if(G.i<G.deck.length-1){G.i++;loadCard()}else finish()};

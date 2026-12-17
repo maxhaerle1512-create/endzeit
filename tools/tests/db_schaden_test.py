@@ -73,7 +73,7 @@ hurt = [g for g in ('akku', 'abc', 'funk') if col['bk']['ihp'].get(g, 100) == 50
 check(col['bk']['lv']['gen'] == 2 and col['bk']['gad'] == {'akku': 1, 'abc': 2, 'funk': 1} and len(hurt) == 2 == len(col['hurt']), 'Zusammenbruch (mild): Stufen und Besitz bleiben, genau 2 Geräte beschädigt')
 
 # ---------- Einzelspieler bleibt spielbar ----------
-B = user('Ben'); st = call(B, 'api_solo_start'); check(len(st['deck']) == 10, 'Einzelspieler: weiterhin 10 Akten')
+B = user('Ben'); st = call(B, 'api_solo_start'); check(len(st['deck']) == 12, 'Einzelspieler: 12 Akten (seit 0.9)')
 r = call(B, 'api_solo_answer', {'run': st['run'], 'idx': 0, 't': 5, 's': 6})['result']
 check('items' in r and 'hz' in r and r['hz'], 'Einzelspieler-Ergebnis enthält Gefahrenart und Gegenstandsschäden')
 

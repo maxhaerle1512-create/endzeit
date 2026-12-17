@@ -139,6 +139,21 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 #cam{margin-top:14px;animation:rise .4s}
 #camBox{position:relative;border-radius:14px;overflow:hidden;border:2px solid #4a4a4e;background:#0e0a08}
 #camBox svg{display:block;width:100%;height:auto}
+.prep{margin-top:14px}.preps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pbtn{display:flex;flex-direction:column;gap:3px;align-items:center;padding:10px 6px;min-height:58px;border-radius:12px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:14px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+.pbtn small{font-size:11px;color:var(--mut);line-height:1.2}
+.pbtn.on[data-r="0"]{border-color:#5fe08a;background:rgba(95,224,138,.10)}.pbtn.on[data-r="1"]{border-color:#ffb000;background:rgba(255,176,0,.14)}.pbtn.on[data-r="2"]{border-color:#ff3b3b;background:rgba(255,59,59,.18)}
+.pbtn:disabled{opacity:.35;cursor:not-allowed}
+.en{font-weight:800;color:#5fe0ff;white-space:nowrap}
+.alv{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:0;transition:opacity .4s}
+.alv.al1{opacity:1;box-shadow:inset 0 0 90px rgba(255,176,0,.38)}
+.alv.al2{opacity:1;box-shadow:inset 0 0 130px rgba(255,40,40,.6);animation:alp 1.1s ease-in-out infinite}
+@keyframes alp{50%{opacity:.45}}
+#camBox.al1{border-color:#ffb000;box-shadow:0 0 24px rgba(255,176,0,.35)}
+#camBox.al2{border-color:#ff3b3b;box-shadow:0 0 30px rgba(255,59,59,.5)}
+#camBox.al2::after{content:"";position:absolute;left:0;right:0;top:0;height:34%;z-index:3;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(52,52,58,.92) 0 11px,rgba(22,22,26,.92) 11px 13px);border-bottom:3px solid #ff3b3b;transform-origin:top;animation:shut .7s ease-out both}
+@keyframes shut{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.alv.al2,#camBox.al2::after{animation:none}}
 #camBox canvas{position:absolute;left:0;top:0;pointer-events:none}
 .camhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .rec{font-family:'Black Ops One',Impact,sans-serif;color:var(--red);font-size:14px;display:flex;gap:6px;align-items:center}.rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1s infinite}
@@ -677,7 +692,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
  </div>
  <div class="panel dqbox" data-dq="endzeit"></div>
  <details class="panel" style="margin-top:14px"><summary>So funktioniert's</summary><div class="legend" id="legend"></div>
-  <p class="sm mut">Zieh jede Akte in eine Stufe und die Sanduhr auf den Zeitpunkt. Liegst du richtig, hält das Schutzschild. Liegst du daneben, schlägt die Katastrophe in deinen Bunker ein: Passende Module fangen Schaden ab, gehen dabei kaputt und können komplett zerstört werden. Fällt der Kern auf 0, bricht der Bunker zusammen: Räume und gesparte Vorräte bleiben, aber der Überlebensbonus und die halbe Belohnung entfallen. Tippst du eine Stufe an, leuchten ihre Nachbar-Stufen mit auf: Dort gibt es noch 40 statt 100 Punkte.</p>
+  <p class="sm mut">Zieh jede Akte in eine Stufe und die Sanduhr auf den Zeitpunkt. Dann bereitest du deinen Bunker vor: Normalbetrieb kostet nichts, Vorsorge 2 Energie (halber Schaden), Vollalarm 4 Energie (nur 10 % Schaden). Du startest mit 16 Energie. Zurück gibt es +1 für die richtige Stufe, wenn du vorbereitet warst, und +1 für den richtigen Zeitpunkt. Hält dein Bunker bis zum Ende durch, bringt jede übrige Energie 10 Punkte; bei einem Zusammenbruch verfällt dieser Bonus. Der Schaden hängt nur an der wahren Stufe und deiner Vorbereitung; Mythen richten keinen Schaden an. Passende Module fangen Schaden ab, gehen dabei kaputt und können komplett zerstört werden. Fällt der Kern auf 0, bricht der Bunker zusammen: Räume und gesparte Vorräte bleiben, aber der Überlebensbonus und die halbe Belohnung entfallen. Tippst du eine Stufe an, leuchten ihre Nachbar-Stufen mit auf: Dort gibt es noch 40 statt 100 Punkte.</p>
   <p class="sm mut">Experten-Werte sind Näherungen aus Bulletin of the Atomic Scientists, Toby Ord („The Precipice"), IPCC, WHO und Faktenchecks. Ab 20 Community-Stimmen zählt die Community mit und kann die Wertung kippen.</p></details>
 </section>
 
@@ -710,7 +725,7 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
  <div class="hud">
   <div class="pips" id="pips"></div>
   <div class="clock"><b id="cSec">300</b><span>Sek. bis Mitternacht</span></div>
-  <div class="row" style="gap:8px"><span class="sm mut">Kern</span><div class="hp"><i id="hpBar" style="width:100%"></i></div><span class="sm" id="hpTxt">100</span></div>
+  <div class="row" style="gap:8px"><span class="sm mut">Kern</span><div class="hp"><i id="hpBar" style="width:100%"></i></div><span class="sm" id="hpTxt">100</span><span class="en hide" id="enHud" title="Energie"></span></div>
   <div class="row" style="gap:8px"><span class="ops" id="score" style="color:var(--haz)">0</span><span class="sm mut" id="combo"></span><button class="btn" id="bQuit" style="min-height:40px;padding:4px 12px">Abbrechen</button></div>
  </div>
  <div class="game">
@@ -724,6 +739,9 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
    <div id="tray"></div>
    <div class="tiers" id="tiers"></div>
    <div id="tl"><p class="step"><i>2</i>Wann wird es realistisch?</p><div id="hgTray"></div><div id="stops"></div></div>
+   <div id="prep" class="prep"><p class="step"><i>3</i>Vorbereiten <span class="sm mut" id="enTxt"></span></p>
+    <div class="preps"><button class="pbtn" data-r="0" type="button"><b>Normalbetrieb</b><small>0 Energie · voller Schaden</small></button><button class="pbtn" data-r="1" type="button"><b>Vorsorge</b><small>2 Energie · halber Schaden</small></button><button class="pbtn" data-r="2" type="button"><b>Vollalarm</b><small>4 Energie · 10 % Schaden</small></button></div></div>
+   <div class="alv" id="alv" aria-hidden="true"></div>
    <div class="row" style="margin-top:14px"><button class="btn pri" id="bLock" disabled>Einordnung bestätigen</button><button class="btn hide" id="bReveal">Jetzt aufdecken</button></div>
    <p class="mut sm" id="wait"></p>
    <div class="panel hide" id="arena"><div class="camhead"><h3 id="arT">Basis gegen Basis</h3><span class="rec" id="arR">RUNDE 1</span></div>

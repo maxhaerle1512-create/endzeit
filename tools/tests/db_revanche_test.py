@@ -29,8 +29,12 @@ def near(a, b): return sql(f"select public.is_near({a},{b})") == 't'
 def far(t): return next(k for k in range(6) if k != t and not near(t, k))
 def exact(card): tg = target(card); return tg['t'], tg['s']
 def bad(card):
-    """Garantiert Schaden: Mythen/Übertriebenes als Katastrophe (Panik), sonst weit daneben."""
+    """Weit daneben (seit 0.9 ohne Panikstrafe: Schaden kommt nur von echten Gefahren im Normalbetrieb)."""
     tg = target(card); return (0 if tg['t'] >= 4 else far(tg['t'])), (6 if tg['s'] < 3 else 0)
+def guard(card, energy):
+    """Sinnvolle Reaktion (seit 0.9): bei echter Gefahr Vollalarm/Vorsorge, solange die Energie reicht."""
+    t = target(card)['t']
+    return 0 if t >= 4 else 2 if energy >= 4 else 1 if energy >= 2 else 0
 
 # ---------- 1. Preise ----------
 R = j("select public.g_rooms()"); G = j("select public.g_gads()")
@@ -75,18 +79,19 @@ check(srv == cli and len(srv) == 7, 'Nachbar-Stufen im Browser = is_near auf dem
 check(re.search(r"near\(G\.sel,k\)\?'nb'", app), 'Browser markiert Nachbar-Stufen beim Antippen')
 
 # ---------- 6. Ehrliche Abrechnung ----------
-def play(u, how, n=10):
-    st = call(u, 'api_solo_start'); last = None
-    for i in range(n):
-        t, s_ = how(st['deck'][i]); last = call(u, 'api_solo_answer', {'run': st['run'], 'idx': i, 't': t, 's': s_})['result']
+def play(u, how, react=None):
+    st = call(u, 'api_solo_start'); last = None; en = st['energy']
+    for i in range(len(st['deck'])):
+        t, s_ = how(st['deck'][i]); r_ = react(st['deck'][i], en) if react else 0
+        last = call(u, 'api_solo_answer', {'run': st['run'], 'idx': i, 't': t, 's': s_, 'r': r_})['result']; en = last['energy']
         if last['fell']: break
     return st, call(u, 'api_solo_finish', {'run': st['run']})
 D = user('Dan'); v0 = call(D, 'api_me')['vor']
-st, sm = play(D, exact)
+st, sm = play(D, exact, guard)
 check(sm['surv'] and sm['gain'] > 0 and sm['gain'] == sm['state']['vor'] - v0, f"Gewinn-Feld stimmt beim Überleben (+{sm['gain']}, vorher kam hier 0 heraus)")
 check(sm['gain'] == sm['earn'] + sm['bonus'] - sm['penalty'] - sm['lostCap'] and sm['bonus'] == round(sm['earn'] * .25) and sm['penalty'] == 0, 'verdient + Bonus − Verluste − Lager voll = tatsächliche Veränderung')
 E = user('Eva'); sql(f"update players set vor=1450 where id='{E}'")
-st, sm = play(E, exact)
+st, sm = play(E, exact, guard)
 check(sm['lostCap'] > 0 and sm['gain'] == 50 and sm['state']['vor'] == 1500, f"volles Lager: {sm['lostCap']} verdorben, ehrlich ausgewiesen")
 
 # ---------- 7. Milder Zusammenbruch ----------
@@ -107,14 +112,15 @@ check(s['bk']['hp'] > 0 and call(F, 'api_solo_start')['run'], 'nach dem Zusammen
 # ---------- 8. Einzelspieler: keine schnellen Wiederholungen ----------
 W = user('Wim'); decks = []
 for _ in range(3):
-    st, sm = play(W, exact); decks.append(set(st['deck']))
+    st, sm = play(W, exact, guard); decks.append(set(st['deck']))
 check(not decks[1] & decks[0], 'zweite Partie: keine Akte aus der ersten')
 check(not decks[2] & (decks[0] | decks[1]), 'dritte Partie: keine Akte aus den letzten zwei')
 
 # Fertig gespielte, aber nicht abgeschlossene Runde: Belohnung geht beim nächsten Start nicht verloren
 V = user('Vic'); st = call(V, 'api_solo_start'); v0 = call(V, 'api_me')['vor']
-for i in range(10): t, s_ = exact(st['deck'][i]); call(V, 'api_solo_answer', {'run': st['run'], 'idx': i, 't': t, 's': s_})
-check('Falsche Akte' in (err(call, V, 'api_solo_answer', {'run': st['run'], 'idx': 10, 't': 0, 's': 0}) or '')
+en = st['energy']
+for i in range(12): t, s_ = exact(st['deck'][i]); en = call(V, 'api_solo_answer', {'run': st['run'], 'idx': i, 't': t, 's': s_, 'r': guard(st['deck'][i], en)})['result']['energy']
+check('Falsche Akte' in (err(call, V, 'api_solo_answer', {'run': st['run'], 'idx': 12, 't': 0, 's': 0}) or '')
       and 'Falsche Akte' in (err(call, V, 'api_solo_answer', {'run': st['run'], 't': 0, 's': 0}) or ''), 'keine Antwort hinter der letzten Akte oder ohne Nummer')
 call(V, 'api_solo_start')
 check(sql(f"select status from solo_runs where id = {st['run']}") == 'done' and call(V, 'api_me')['vor'] > v0, 'beantwortete Runde wird beim Neustart nachträglich abgerechnet')
