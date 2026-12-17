@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 6 (Dezember 2026, Testversion)
+- **Abschlussprüfung „Die letzte Nacht“:** Sind alle drei Säulen des Ordens erfüllt, öffnet sich im Orden die letzte Nacht. Ein eigener, besonders harter Krisenverlauf mit 12 Meldungen und nur 2 Mythen. Weltwerte starten bei 1, Energie bei 12.
+- Bestanden, wenn der Bunker am Ende noch steht. Höchstens ein Versuch pro Tag; ein abgebrochener Versuch zählt mit.
+- **Elite** gibt es jetzt erst nach bestandener letzter Nacht. Wer schon Elite ist, bleibt Elite.
+- Die letzte Nacht kommt nie im freien Krisenjahr und nie als Krise der Woche.
+
 ## 1.2.0 · Ein Bunker, Teil 5 (Dezember 2026, Testversion)
 - **Orden mit Prüfungen:** Drei Säulen (Endzeit, Funkraum, Archiv) mit je 6 Prüfungen, 3 pro Säule sind nötig. Beispiele: „Eine Partie mit höchstens 10 HP überleben“, „5 Tagesfragen beantworten“, „Die treffendste Einordnung gewinnen“. Jede Säule hat mindestens 3 Prüfungen, die allein oder zu zweit gehen.
 - Erfüllte Prüfungen werden beim Öffnen des Ordens erkannt und bleiben für immer erfüllt. Auch was du vorher schon geschafft hast, zählt.

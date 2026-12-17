@@ -43,7 +43,7 @@ check(err(raw, A, "insert into history (user_id, kind, data) values (auth.uid(),
 check(err(raw, A, "insert into o_trials (user_id, id) values (auth.uid(), 'a_zehn')") is not None, 'Prüfungen kann man nicht selbst eintragen')
 
 # ---------- Bis zur Elite (Prüfungen per Gutschrift simuliert) ----------
-def full(u): sql(f"update o_profile set credit = '{{\"endzeit\":3,\"erwachen\":3,\"auge\":3}}' where user_id = '{u}'")
+def full(u): sql(f"update o_profile set credit = '{{\"endzeit\":3,\"erwachen\":3,\"auge\":3}}', nacht_at = now() where user_id = '{u}'")   # seit 1.2: letzte Nacht bestanden
 call(D, 'api_o_me'); sql(f"update o_profile set credit = '{{\"endzeit\":3,\"erwachen\":3,\"auge\":2}}' where user_id = '{D}'")
 r = call(D, 'api_o_me')
 check(not r['elite'] and [p['done'] for p in r['pillars']] == [3, 3, 2], 'zwei Säulen voll, eine nicht: noch nicht Elite')

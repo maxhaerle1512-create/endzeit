@@ -38,7 +38,7 @@ def ans(u, st, i, card, r=0, exact=True):
     return call(u, 'api_solo_answer', {'run': st['run'], 'idx': i, 't': t, 's': g['s'], 'r': r})['result']
 
 # ---------- 1. Inhalte ----------
-P = sql("select id from crisis_paths order by id").split('\n')
+P = sql("select id from crisis_paths where not hidden order by id").split('\n')
 check(P == ['fieber', 'netz', 'winter'], 'drei Krisenverläufe: Fieberjahr, Lautes Netz, Schwarzer Winter')
 for p in P:
     n = sql(f"select string_agg(c::text, ',' order by pos) from (select pos, count(*) c from crisis_slots where path_id = '{p}' group by pos) x").split(',')
