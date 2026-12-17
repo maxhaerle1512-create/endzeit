@@ -542,6 +542,7 @@ body.orden[data-zone="1"] #sOEcho{--zbg:radial-gradient(ellipse at 50% 0%,rgba(2
 .m-au{--mc:#ff2a3d;--mg:rgba(255,42,61,.45);--mbg:#040a07}.m-au .mtxt b{letter-spacing:.08em}.m-au .mgo{color:#fff}
 @media(max-width:1100px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.modes{grid-template-columns:minmax(0,1fr)}.mpic{aspect-ratio:16/8}}
 /* ---------- Endzeit-Übersicht ---------- */
+.keep{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;margin:6px 0;border:1px solid #5a4030;border-radius:12px;background:rgba(255,210,63,.06)}.keep .ki{font-size:26px;line-height:1}
 .hubhead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between;margin:4px 0 14px}
 .hubh{margin:18px 0 8px;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;color:var(--haz);letter-spacing:.05em}
 .ezgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch}
@@ -681,8 +682,9 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
   <div class="panel ezstats">
    <div class="stat"><span>Rang</span><b id="sRank"></b></div><div class="rank" style="margin:4px 0 8px"><i id="sRankBar"></i></div>
    <div class="stat"><span>Bunker-HP</span><b id="sCore"></b></div><div class="stat"><span>Ausbau</span><b id="sUp"></b></div>
-   <button class="btn shopb" id="bShop" style="width:100%;margin-top:10px">Schwarzmarkt · Shop</button></div>
+   <button class="btn shopb" id="bShop" style="width:100%;margin-top:10px">Schwarzmarkt · Shop</button><button class="btn" id="bVitrine" style="width:100%;margin-top:8px">🏆 Vitrine · Erinnerungsstücke</button></div>
  </div>
+ <div id="vitrine" class="panel hide" style="margin-top:14px"></div>
  <h3 class="hubh">Spielen</h3>
  <div class="ezplay">
   <div class="panel eztile"><b>Allein</b><p class="sm mut">Akten einordnen, Experten schlagen, Vorräte verdienen.</p><button class="btn pri" id="bSolo">Einsatz starten</button></div>

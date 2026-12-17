@@ -1,6 +1,12 @@
 # Änderungen
 
-## 1.0.0 · Nachtschicht, Teil 2: Der Riss (Dezember 2026, in Arbeit)
+## 1.0.0 · Nachtschicht, Teil 3: Erinnerungsstücke (Dezember 2026, in Arbeit)
+- **Vitrine:** Besondere Momente im Mehrspieler landen automatisch als Erinnerungsstück in deiner Vitrine (auf der Startseite von Modus 1), mit Datum, Mitspielern und einem Satz. Kaufen kann man sie nicht.
+- Erste Sorten: mit höchstens 5 HP überlebt, einen Riss als Erster erkannt, eine ganze Partie ohne unnötigen Vollalarm, einen Freund mit einer Hilfslieferung gerettet.
+- Am Ende der Partie siehst du, was neu in deine Vitrine gekommen ist.
+- „Krise der Woche gewonnen“ kommt mit Version 1.1. Bis Version 1.2 steht die Vitrine auf der Startseite statt im Funkraum.
+
+## 1.0.0 · Nachtschicht, Teil 2: Der Riss (Dezember 2026, Testversion)
 - **Der Riss:** In 2 bis 3 der 12 Meldungen bekommt mindestens ein Spieler eine leicht veränderte Fassung der Akte. Jeder Browser bekommt nur den Text seiner eigenen Fassung.
 - **Funkphase:** Nach dem Einordnen 30 Sekunden Funk (beschreiben, nicht vorlesen), dann 10 Sekunden zum Entscheiden: Faktencheck (2 pro Partie, zeigt, ob die eigene Fassung echt ist), jemanden verdächtigen (auch sich selbst) oder die Antwort ändern. Die erste Einordnung bleibt verbindlich.
 - **Punkte:** Einordnung passend zur eigenen Fassung wie gewohnt; eigene veränderte Fassung erkannt +50, veränderte Fassung eines anderen erkannt +30, Antwort richtig korrigiert +20, falscher Verdacht −15. Der Schaden richtet sich nach der echten Fassung.
@@ -13,7 +19,7 @@
 - **Hilfslieferung:** Wer im Notfunk ist, darf einmal pro Partie 20 HP oder 2 Energie an einen anderen Bunker schicken. Alle sehen es im Funk.
 - **Auszeichnungen:** Letzter sicherer Bunker (meiste HP), Bester Analyst (meiste Punkte aus den Akten), Kühler Kopf (am wenigsten unnötiger Vollalarm), Retter der Nacht (wirksamste Hilfslieferung). Sie gibt es nur, wenn sich jemand abhebt.
 - **Neue Belohnung in Vorräten:** 200 fürs Zu-Ende-Spielen, 0 bis 250 für die eigene Leistung, 100 fürs Überleben, 150 für den Gesamtsieg und 50 je Auszeichnung.
-- Noch nicht dabei: die Gerätewahl vor der Partie, Erinnerungsstücke und Vitrine.
+- Noch nicht dabei: die Gerätewahl vor der Partie (kommt mit 1.1).
 
 ## 0.9.0 · Alarmstufe (Dezember 2026, Testversion)
 - **Energie und drei Reaktionen** im Einzelspieler: Nach dem Einschätzen bereitest du den Bunker vor. Normalbetrieb kostet nichts, Vorsorge 2 Energie (halber Schaden), Vollalarm 4 Energie (nur 10 % Schaden). Du startest mit 16 Energie, mehr geht nicht.
