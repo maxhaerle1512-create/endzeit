@@ -9,7 +9,7 @@ Das Weltuntergangs-Spiel als eigenständige Web-App: mit Konten, dauerhaftem Spi
 - **Einzelspieler:** 12 Akten pro Partie. Du schätzt jede Akte ein und bereitest den Bunker mit Energie vor (Normalbetrieb, Vorsorge, Vollalarm). Der Server mischt die Akten, wertet jede Antwort aus, berechnet Schaden und Energie und zahlt am Ende aus.
 - **Mehrspieler (Basis gegen Basis):**
   - Ablauf: Raum mit 5-stelligem Code erstellen, Freunde treten per Code oder Link bei, der Spielleiter startet.
-  - 12 Akten pro Partie. Alle sehen dieselbe Akte und dieselben HP. Niemand fliegt raus: Wer auf 0 fällt, spielt im Notfunk weiter. Es gewinnt, wer die meisten Punkte hat (Überleben +200).
+  - Nachtschicht: 12 Akten, je 25 Sekunden. Alle starten gleich (200 HP, 16 Energie) und wählen wie im Einzelspieler eine Reaktion. Niemand fliegt raus: Wer auf 0 fällt, spielt im Notfunk weiter und darf einmal eine Hilfslieferung schicken. Es gewinnt, wer die meisten Punkte hat (Überleben +200). Am Ende gibt es Auszeichnungen und Vorräte.
   - Der echte Bunker bleibt unberührt, außer der Raum wurde mit der Hardcore-Regel erstellt.
   - Läuft auch, wenn jemand die Seite schließt oder die Verbindung verliert.
   - Ist der Spielleiter länger als 45 Sekunden weg, dürfen die anderen weiterschalten.

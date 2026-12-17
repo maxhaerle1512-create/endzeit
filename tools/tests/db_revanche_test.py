@@ -133,14 +133,17 @@ def rnd(code, host, votes):
     for u, how in votes.items(): t, s_ = how(card); call(u, 'api_room_vote', {'code': code, 'idx': i, 't': t, 's': s_})
     st = call(host, 'api_room_state', {'code': code}); call(host, 'api_room_next', {'code': code, 'idx': i}); return st
 X1, X2 = user('Xia'), user('Xor'); code = room(X1, X2)
-for _ in range(3): rv = rnd(code, X1, {X1: exact, X2: bad})['reveal']
+sql(f"update room_players set hp = 1 where user_id = '{X2}'")  # seit 1.0: 200 HP, Schaden nach Stufe – direkt an den Rand setzen
+while [p for p in call(X2, 'api_room_state', {'code': code})['players'] if p['id'] == X2][0]['hp'] > 0: rv = rnd(code, X1, {X1: exact, X2: bad})['reveal']
 p2 = [p for p in call(X2, 'api_room_state', {'code': code})['players'] if p['id'] == X2][0]
 check(p2['hp'] == 0 and p2['notfunk'] and not p2['out'], 'auf 0 HP: Notfunk statt Ausscheiden')
 sc = p2['score']; st = rnd(code, X1, {X1: exact, X2: exact})
 mine = [x for x in st['reveal']['results'] if x['id'] == X2][0]
 check(mine['voted'] and mine['p'] > 0 and mine['dmg'] == 0 and mine['hp'] == 0, 'im Notfunk: weiter einordnen, Punkte sammeln, kein weiterer Schaden')
-n = 4
-while call(X1, 'api_room_state', {'code': code})['status'] != 'ended' and n < 30: rnd(code, X1, {X1: exact, X2: exact}); n += 1
+n = call(X1, 'api_room_state', {'code': code})['idx']
+while call(X1, 'api_room_state', {'code': code})['status'] != 'ended' and n < 30:
+    sql(f"update room_players set hp = 200 where user_id = '{X1}'")  # seit 1.0 trifft jede gefährliche Akte – X1 soll überleben
+    rnd(code, X1, {X1: exact, X2: exact}); n += 1
 fin = call(X2, 'api_room_state', {'code': code})['final']; S_ = {s['id']: s for s in fin['standings']}
 check(n == 12 and fin['rounds'] == 12, 'Partie endet nach genau 12 Akten')
 check(S_[X1]['survBonus'] == 200 and S_[X2]['survBonus'] == 0 and all(s['total'] == s['score'] + s['survBonus'] for s in S_.values()), 'Überleben bringt +200 Bonuspunkte')
@@ -164,8 +167,8 @@ for u in (Z1, Z2): call(u, 'api_room_vote', {'code': code, 'idx': i, 't': 5, 's'
 call(Z1, 'api_room_next', {'code': code, 'idx': i})
 S_ = {s['id']: s for s in call(Z1, 'api_room_state', {'code': code})['final']['standings']}
 check(all(s['win'] and s['rank'] == 1 for s in S_.values()), 'Gleichstand: beide gewinnen und stehen auf Platz 1')
-check(S_[Z1]['bonus'] == 250 and S_[Z1]['lostCap'] > 0 and all(s['earn'] + s['bonus'] - s['lostCap'] == s['gain'] for s in S_.values())
-      and call(Z1, 'api_me')['vor'] == 1500, f"Mehrspieler-Abrechnung stimmt auch bei vollem Lager (verdient {S_[Z1]['earn']} + 250, verdorben {S_[Z1]['lostCap']})")
+check(S_[Z1]['rew']['win'] == 150 and S_[Z1]['lostCap'] > 0 and all(s['earn'] + s['bonus'] - s['lostCap'] == s['gain'] for s in S_.values())
+      and call(Z1, 'api_me')['vor'] == 1500, f"Mehrspieler-Abrechnung stimmt auch bei vollem Lager (verdient {S_[Z1]['earn']} inkl. 150 Gesamtsieg, verdorben {S_[Z1]['lostCap']})")
 
 # ---------- 10. Hardcore-Regel ----------
 H1, H2 = user('Hal'), user('Hex')
