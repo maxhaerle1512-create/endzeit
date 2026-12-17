@@ -34,10 +34,10 @@ const sayBtn=(id,txt)=>TTS?`<button class="btn sm2 asay" data-say="${esc(id)}" d
 function claimBox(th){return`<div class="aclaim"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b class="awb">Es wird behauptet:</b>${sayBtn('c'+th.id,'Es wird behauptet: '+th.claim)}</div><p>„${esc(th.claim)}“</p></div>`}
 /* Einordnung + Faktenlage + Community */
 function truth(th,mine){const cm=th.comm||{},d=cm.dist||[0,0,0,0,0,0],n=cm.n||0,mx=Math.max(1,...d);
- return`<div class="atruth"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b class="agr">Was dran ist · Faktenlage: <span class="atier" style="--c:${TC[th.expert]}">${T[th.expert]}</span> ${TN[th.expert]}</b>${sayBtn('t'+th.id,'Was dran ist: '+th.check)}</div>
+ return`<div class="atruth"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><b class="agr">Faktenlage (zählt für Punkte): <span class="atier" style="--c:${TC[th.expert]}">${T[th.expert]}</span> ${TN[th.expert]}</b>${sayBtn('t'+th.id,'Was dran ist: '+th.check)}</div>
   <p>${esc(th.check)}</p>
-  <div class="adist" aria-label="Verteilung der Community-Einordnungen">${d.map((c,i)=>`<div class="${i===mine?'me':''}"><i style="height:${Math.round(c/mx*100)}%;background:${TC[i]}"></i><span>${T[i]}</span><small>${c}</small></div>`).join('')}</div>
-  <p class="sm amut">${n?`Community (andere Spieler): ${n} Einordnung${n===1?'':'en'}, Mittel ${T[Math.round(cm.mean)]} (${String(cm.mean).replace('.',',')})`:'Noch keine Einordnungen von anderen Spielern'}${cm.fun?' · <b style="color:#ffe03d">Spaßmodus</b>: wenig Daten, die Wertung hält sich noch an die Faktenlage':''}</p></div>`}
+  <p class="sm amut" style="margin:14px 0 4px;border-top:1px solid #ffffff22;padding-top:10px"><b>Meinung der Gruppe</b> (nur zum Vergleich, zählt nicht): ${n?`${n} Einordnung${n===1?'':'en'}, Mittel ${T[Math.round(cm.mean)]} (${String(cm.mean).replace('.',',')})`:'noch keine Einordnungen'}</p>
+  <div class="adist" aria-label="Verteilung der Einordnungen">${d.map((c,i)=>`<div class="${i===mine?'me':''}"><i style="height:${Math.round(c/mx*100)}%;background:${TC[i]}"></i><span>${T[i]}</span><small>${c}</small></div>`).join('')}</div></div>`}
 
 /* ---------- Basis und Shop ---------- */
 async function home(){const s=await api('api_c_me');if(!s)return;prof=s;stopRoom();hush();show('sAuge');setInd();
@@ -78,7 +78,7 @@ $('auTryX').onclick=()=>stopPreview();$('auTryBuy').onclick=()=>{const id=$('auT
 $('auBack').onclick=()=>{stopPreview();hush();music(prevMus);prevMus=null;stopRoom();renderStart()};
 
 
-/* ---------- Einzelspieler: Tierliste gegen die Community ---------- */
+/* ---------- Einzelspieler: Tierliste gegen die Faktenlage ---------- */
 function tierButtons(sel,dis){return`<div class="atiers">${T.map((t,i)=>`<button class="atb ${sel===i?'on':''}" data-tier="${i}" style="--c:${TC[i]}" ${dis?'disabled':''}><b>${t}</b><span>${TN[i]}</span></button>`).join('')}</div>`}
 $('auSolo').onclick=async()=>{SFX.init();stopPreview();const g=await api('api_c_solo_start');if(g){solo={g,res:null};go('sASolo');soloRender()}};
 function soloRender(){const{g,res}=solo;hush();
@@ -86,7 +86,7 @@ function soloRender(){const{g,res}=solo;hush();
  const th=res?res.theory:g.theory;$('asHead').textContent=`Akte ${(res?res.pos:g.pos)+1} von ${g.len}`;$('asScore').innerHTML=`${fmt(g.score)} Punkte${g.streak>1?` · <b style="color:#ffe03d">Serie ×${g.streak}</b>`:''}`;
  let h=`<div class="atop">${akte(th,true)}<div><div class="sm amut">${esc(th.cat)}</div><h2 class="atitle">${esc(th.title)}</h2>${g.fresh===false&&!res?'<p class="sm" style="color:#ffe03d">Schon einmal eingeordnet: halbe Punkte, zählt nicht erneut für die Community.</p>':''}</div></div>${claimBox(th)}`;
  if(!res)h+=`<p class="sm amut" style="margin:12px 0 4px">Wie wahrscheinlich ist das Fakt? Ordne es ein:</p>${tierButtons(null,false)}`;
- else{const r=res;h+=`<div class="ares ${r.pts>=60?'hit':''}"><div class="apts">+${r.pts}</div><div>Deine Einordnung: <span class="atier" style="--c:${TC[r.tier]}">${T[r.tier]}</span> · Abstand zur Wertung ${String(r.dist).replace('.',',')}${r.mult>1?` · Serie ×${String(r.mult).replace('.',',')}`:''}${r.fresh?'':' · Wiederholung (halbe Punkte)'}<br><small>+${r.ind} Indizien</small></div></div>${truth(r.theory,r.tier)}
+ else{const r=res;h+=`<div class="ares ${r.pts>=60?'hit':''}"><div class="apts">+${r.pts}</div><div>Deine Einordnung: <span class="atier" style="--c:${TC[r.tier]}">${T[r.tier]}</span> · Abstand zur Faktenlage ${String(r.dist).replace('.',',')}${r.gdist!=null?` · zur Gruppe ${String(r.gdist).replace('.',',')}`:''}${r.mult>1?` · Serie ×${String(r.mult).replace('.',',')}`:''}${r.fresh?'':' · Wiederholung (halbe Punkte)'}<br><small>+${r.ind} ✦ Relikte</small></div></div>${truth(r.theory,r.tier)}
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn aug" id="asNext">${g.status==='playing'?'Nächste Akte':'Auswertung'}</button></div>`}
  $('asBody').innerHTML=h;
  $('asBody').querySelectorAll('.atb').forEach(b=>b.onclick=async()=>{if(busy)return;busy=true;try{const s=await api('api_c_solo_answer',{run:g.run,pos:g.pos,tier:+b.dataset.tier});
@@ -95,7 +95,7 @@ function soloRender(){const{g,res}=solo;hush();
 function soloEnd(){const g=solo.g,log=g.log||[];$('asHead').textContent='Auswertung';$('asScore').textContent=fmt(g.score)+' Punkte';
  $('asBody').innerHTML=`<h2 class="atitle">${g.score>=700?'Du durchschaust alles.':g.score>=400?'Gute Spürnase.':'Die Akten bleiben rätselhaft.'}</h2><p class="amut">+${fmt(g.indizien)} ✦ Relikte gesammelt.</p>
   <div class="alog">${log.map(r=>`<div><span class="atier" style="--c:${TC[r.tier]}">${T[r.tier]}</span> → <span class="atier" style="--c:${TC[r.theory.expert]}">${T[r.theory.expert]}</span> <b>${esc(r.theory.title)}</b><small>+${r.pts}</small></div>`).join('')}</div>
-  <p class="sm amut">Links deine Einordnung, rechts die Faktenlage. Gewertet wird gegen die Community-Einordnung.</p>
+  <p class="sm amut">Links deine Einordnung, rechts die Faktenlage. Gewertet wird nur gegen die Faktenlage.</p>
   <div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="btn aug" id="asAgain">Neue Akten</button><button class="btn" id="asHome">Zur Basis</button></div>`;
  $('asAgain').onclick=()=>$('auSolo').click();$('asHome').onclick=()=>home()}
 $('asLeave').onclick=()=>{hush();home()};
@@ -154,7 +154,7 @@ function play(){bases('agPl');if(R.status==='ended')return ended();
   if(R.isJudge)$('agBody').querySelectorAll('.aa').forEach(b=>b.onclick=async()=>{if(busy)return;busy=true;try{const s=await api('api_sp_pick',{code,round:R.round,tok:b.dataset.tok});if(s){SFX.coin();apply(s)}}finally{busy=false}})}
  else if(R.phase==='reveal'&&k!==key){const rv=R.reveal||{},mine=rv.winner===R.me,my=(rv.answers||[]).find(a=>a.id===R.me);
   $('agBody').innerHTML=(rv.winner?`<p style="margin:0;font-weight:800;color:#ffe03d">${mine?'AHA! Deine Einordnung hat überzeugt.':esc(rv.judgeName||'')+' wählt die Einordnung von '+esc(rv.winName||'')+'.'}</p>`:`<p style="margin:0;color:#ff6a7a">${WHY[rv.why]||'Kein Punkt in dieser Runde.'}</p>`)+
-   `<div class="aans">${(rv.answers||[]).map(a=>`<div class="aa ${a.win?'win':''}"><span class="atier" style="--c:${TC[a.tier]}">${T[a.tier]}</span> ${esc(a.text)}<small>— ${esc(a.name)}${a.win?' · +1 Punkt':''}</small></div>`).join('')}</div>`+
+   `<div class="aans">${(rv.answers||[]).map(a=>`<div class="aa ${a.win?'win':''}"><span class="atier" style="--c:${TC[a.tier]}">${T[a.tier]}</span> ${esc(a.text)}<small>— ${esc(a.name)}${a.win?' · ✦ beste Begründung +1':''}${a.aim?' · 🎯 treffendste Einordnung +1':''}</small></div>`).join('')}</div>`+
    (rv.theory?truth(rv.theory,my?my.tier:null):'')+
    ((R.host||R.isJudge)?`<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn aug" id="agNext">Weiter</button></div>`:'');
   if(rv.winner)aha(rv.winner);if(mine)ahaOv('AHA! +1 Punkt');if($('agNext'))$('agNext').onclick=async()=>{const s=await api('api_sp_next',{code,round:R.round});if(s)apply(s)};

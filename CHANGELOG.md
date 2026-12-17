@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 2 (Dezember 2026, Testversion)
+- **Archiv (Das Auge) mit getrennter Faktenlage:** Punkte zählen nur noch nach der Faktenlage. Die Meinung der anderen Spieler steht danach getrennt daneben, nur zum Vergleich. Der „Spaßmodus“ entfällt.
+- **Zwei Auszeichnungen in Gruppenpartien:** beste Begründung (wählt der Beurteiler, wie bisher) und neu die treffendste Einordnung. Sie bekommt, wer am nächsten an der Faktenlage liegt, höchstens eine Stufe daneben. Beide geben +1 Punkt und Relikte.
+
 ## 1.2.0 · Ein Bunker, Teil 1 (Dezember 2026, Testversion)
 - **Relikte statt Licht und Indizien:** Beide Währungen werden einmalig 1 zu 1 zu Relikten zusammengelegt. Wer 120 Licht und 80 Indizien hatte, hat jetzt 200 Relikte. Alles Gekaufte bleibt.
 - **Ein Guthaben für beide Kammern:** Was du im Spirituellen Erwachen oder im Auge verdienst, landet bei denselben Relikten. Du kannst sie in beiden Läden ausgeben.
