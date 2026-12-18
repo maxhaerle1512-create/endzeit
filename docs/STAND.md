@@ -4,7 +4,7 @@
 
 ## Versionen
 
-- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen und -Resten, Version `3950ef8` (Nutzer: „nach Umsetzung direkt live“). Lauf #109 (dev) grün; Lauf #111 (main): Tests und Sicherung `backup-3950ef8` grün, nur das Seiten-Veröffentlichen scheiterte an GitHub („No artifacts named github-pages“, Paket war da). Seite wird über den Push dieses Stands auf dev neu gebaut. Keine Datenbank-Änderungen.
+- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen und -Resten, Version `3950ef8` (Nutzer: „nach Umsetzung direkt live“). Lauf #109 (dev) grün; Lauf #111 (main): Tests und Sicherung `backup-3950ef8` grün, nur das Seiten-Veröffentlichen scheiterte an GitHub („No artifacts named github-pages“, Paket war da). Seitenbau über einen Push auf dev neu angestoßen: Lauf #113 grün, live geprüft (Version `3950ef8`, neuer Code da, keine Fehler beim Laden). Keine Datenbank-Änderungen.
 - Mehrspieler-Reste (18.12., Zweig `v1-3-2-mehrspieler-reste`): Warteraum zeigt 200 HP statt 100 (`players()` nimmt dort die volle Basis); in der Funkphase kein ausgegrauter Knopf „Einordnung bestätigen“ mehr; der Funkverkehr-Kasten blieb nach einer Mehrspieler-Partie im Einzelspiel stehen (jetzt in `loadCard` versteckt).
 - Im Nachbau mit Bot „Lena“ zwei Partien bis zum Ende gespielt: Notfunk (Basis auf 0, Hinweis, Bunker abgedunkelt), Hilfslieferung (+20 HP, danach weg, Auszeichnung „Retter der Nacht“), Riss-Runden im Notfunk, Endbildschirm „NOTFUNK“ mit Platz, Punkten und Rangliste, „Zum Start“. Alles ok.
 - Davor (`da4b463`, Lauf #106): HP-Leisten beim Aufdecken (Merker `G.hpHold`), Spielerleiste nicht doppelt, Riss-Tafel als Stahl.
@@ -20,7 +20,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Zuerst prüfen:** Ist die Live-Seite auf `3950ef8` (Seitenbau nach dem Stand-Push grün)? Sonst einen Seitenbau neu anstoßen (Push auf dev).
+- **Nächster Schritt:** offen, der Nutzer entscheidet (Ideen unten oder Punkte aus dieser Liste).
 - **Nachbau überlastet:** Am 18.12. liefen 4 alte Nachbau-Server aus früheren Chats weiter (`node … mock.mjs`, seit 17 Uhr). Ihre Bots stauten über 300 hängende `psql`-Aufrufe, der Nachbau hing minutenlang. Claude durfte sie ohne OK nicht beenden: Der Nutzer soll sie beenden (Task-Manager oder Neustart). `mock.mjs` ist jetzt robuster (Bot-Runde nie doppelt, Abbruch nach 30 s, Lena drückt im Riss jetzt „Fertig“).
 - Ideen aus dem Test (Entwurf nötig, nicht gebaut): Der Notfunk-Hinweis nennt die einmalige Hilfslieferung nicht. Im Riss springen die Knöpfe beim Wechsel von „Schreiben“ zu „Entscheiden“ etwas nach unten, bei nur 10 s Entscheidungszeit.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
