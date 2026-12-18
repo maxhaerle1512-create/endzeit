@@ -16,10 +16,11 @@ Fertig auf `dev`:
 - `web/werk.js` Werkstatt und Anprobe, `spirit-base.js` / `auge-base.js` gemalte Innenansichten
 - `web/orseq.js` Orden-Sequenz, `orden-base.js` gemalte Halle (Tür öffnet nur für Elite, Säulen zeigen echten Fortschritt)
 - Läden von Erwachen und Das Auge und die Geräte-Auswahl zeigen die gemalten Bilder (`spirit.js`, `auge.js`, `app.js`)
+- Bildpaket (Schritt 2): Intro mit Bunker im Schneesturm (`#ibg`), Endbildschirm Überlebt/Zerstört, Hintergründe für Auge, Erwachen und Warteraum Nachtschicht (`#scrbg`, gesteuert über `body[data-scr]` aus `show()`), gemalte Symbole in der Leiste, Lichterkette im Shop
 - Aufgeräumt: `iso.js` gelöscht, `bunker.js` nur noch `kindOf`
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
-Offen: was noch im alten Stil ist, mit Reihenfolge: `docs/1_3_alter_stil.md`. Schritt 1 erledigt. Nächster Schritt: 2, ein Bildpaket bei Astra (Endbildschirm, Intro, Spielhintergründe Auge/Erwachen/Warteraum, Symbole für die Leiste, Lichterketten).
+Offen: was noch im alten Stil ist, mit Reihenfolge: `docs/1_3_alter_stil.md`. Schritte 1 und 2 erledigt. Nächster Schritt: 3, Spielbildschirm Endzeit mit den Aktenbildern. Vorher mit dem Nutzer klären: jede der 53 Akten ein eigenes Bild oder eine gemalte Aktenmappe mit Kategorie-Bild (etwa 8–10 Bilder). Danach noch Punkt 9 (untere Hälfte der Modus-Seiten, nur Rahmen und Farben) und die gezeichnete Einschlag-Szene im Intro.
 
 ## Entscheidungen des Nutzers
 
@@ -39,4 +40,4 @@ Offen: was noch im alten Stil ist, mit Reihenfolge: `docs/1_3_alter_stil.md`. Sc
 
 ## Zusammenarbeit Claude + Astra
 
-Seit 18.12. nach `docs/ki_zusammenarbeit_entwurf.md`: Prüfstufen in `CLAUDE.md`, Astra-Hinweise in `AGENTS.md`, Werkzeuge in `../endzeit-werkzeuge`. Verbrauch messen: `py -I tools/astra_tokens.py`. Nach etwa zwei Wochen (Anfang Januar 2027) vorher/nachher vergleichen.
+Seit 18.12. nach `docs/ki_zusammenarbeit_entwurf.md`: Prüfstufen in `CLAUDE.md`, Astra-Hinweise in `AGENTS.md`, Werkzeuge in `../endzeit-werkzeuge`. Bilder im Bündel funktionieren (18.12.: 11 Bilder in 3 Aufträgen, etwa 6 Tsd. Tokens pro Bild statt 10 Tsd.). Verbrauch messen: `py -I tools/astra_tokens.py`. Nach etwa zwei Wochen (Anfang Januar 2027) vorher/nachher vergleichen.
