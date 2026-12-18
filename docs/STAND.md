@@ -4,9 +4,10 @@
 
 ## Versionen
 
-- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen, Version `da4b463` (GitHub-Lauf #106 grün: Tests, Sicherung `backup-da4b463` (90 Tage), Veröffentlichen). 1.3 selbst ging am 18.12. mit `e7a7531` (Lauf #101) live. Beide Male nur vorgespult, keine Datenbank-Änderungen.
-- Mehrspieler-Korrekturen (18.12., Zweig `v1-3-1-mehrspieler`): Beim Aufdecken zeigen die Spielerleisten die HP von vorher, bis die Kampf-Animation den Schaden zeigt (Merker `G.hpHold` in `app.js`); Spielerleiste oben auf dem Spielbildschirm ausgeblendet (steht dort unter dem Funkband); Riss-Tafel als Stahl mit Messing und leichtem lila Schimmer. Im Nachbau mit Bot „Lena“ geprüft (PC + Handy), Astra-Review mit 3 behobenen Randfällen.
-- Live geprüft: neue Bilder und Dateien da, Version stimmt, keine Fehler beim Laden.
+- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen und -Resten, Version `3950ef8` (Nutzer: „nach Umsetzung direkt live“). Lauf #109 (dev) grün; Lauf #111 (main): Tests und Sicherung `backup-3950ef8` grün, nur das Seiten-Veröffentlichen scheiterte an GitHub („No artifacts named github-pages“, Paket war da). Seite wird über den Push dieses Stands auf dev neu gebaut. Keine Datenbank-Änderungen.
+- Mehrspieler-Reste (18.12., Zweig `v1-3-2-mehrspieler-reste`): Warteraum zeigt 200 HP statt 100 (`players()` nimmt dort die volle Basis); in der Funkphase kein ausgegrauter Knopf „Einordnung bestätigen“ mehr; der Funkverkehr-Kasten blieb nach einer Mehrspieler-Partie im Einzelspiel stehen (jetzt in `loadCard` versteckt).
+- Im Nachbau mit Bot „Lena“ zwei Partien bis zum Ende gespielt: Notfunk (Basis auf 0, Hinweis, Bunker abgedunkelt), Hilfslieferung (+20 HP, danach weg, Auszeichnung „Retter der Nacht“), Riss-Runden im Notfunk, Endbildschirm „NOTFUNK“ mit Platz, Punkten und Rangliste, „Zum Start“. Alles ok.
+- Davor (`da4b463`, Lauf #106): HP-Leisten beim Aufdecken (Merker `G.hpHold`), Spielerleiste nicht doppelt, Riss-Tafel als Stahl.
 
 ## Was 1.3 ist (nur Aussehen, keine Spielregeln, Preise oder Server)
 
@@ -19,7 +20,9 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt (neuer Chat):** kleine Mehrspieler-Reste: Im Warteraum zeigt die Spielerleiste „100 HP“, die Partie startet aber mit 200. Endbildschirm und Notfunk im Mehrspieler nie gesehen: im Nachbau mit Bot „Lena“ durchspielen und Fehler beheben.
+- **Zuerst prüfen:** Ist die Live-Seite auf `3950ef8` (Seitenbau nach dem Stand-Push grün)? Sonst einen Seitenbau neu anstoßen (Push auf dev).
+- **Nachbau überlastet:** Am 18.12. liefen 4 alte Nachbau-Server aus früheren Chats weiter (`node … mock.mjs`, seit 17 Uhr). Ihre Bots stauten über 300 hängende `psql`-Aufrufe, der Nachbau hing minutenlang. Claude durfte sie ohne OK nicht beenden: Der Nutzer soll sie beenden (Task-Manager oder Neustart). `mock.mjs` ist jetzt robuster (Bot-Runde nie doppelt, Abbruch nach 30 s, Lena drückt im Riss jetzt „Fertig“).
+- Ideen aus dem Test (Entwurf nötig, nicht gebaut): Der Notfunk-Hinweis nennt die einmalige Hilfslieferung nicht. Im Riss springen die Knöpfe beim Wechsel von „Schreiben“ zu „Entscheiden“ etwas nach unten, bei nur 10 s Entscheidungszeit.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
 - Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) sind live, aber nie ausdrücklich freigegeben.
@@ -45,3 +48,5 @@ Seit 18.12. nach `docs/ki_zusammenarbeit_entwurf.md`: Prüfstufen in `CLAUDE.md`
 - GitHub-Läufe ohne `gh`: Seite `https://github.com/maxhaerle1512-create/endzeit/actions` lesen (per `curl` oder Browser). Die einfache GitHub-Schnittstelle (`api.github.com`) sperrt nach 60 Abfragen pro Stunde.
 - Astra-Review für `app.js` mit `KONTEXT=2` aufrufen: Die Zeilen sind sehr lang, mit dem Standard (15) wurde der Auftrag am 18.12. 39 Tsd. Tokens groß.
 - Vor einem Push auf `main` warten, bis kein Lauf mehr läuft: Ein Push auf `dev` stößt danach einen Seitenbau auf `main` an, und ein wartender Lauf bricht einen anderen wartenden ab.
+- Git hat hier keinen Namen eingestellt: committen mit `git -c user.name=Claude -c user.email=noreply@anthropic.com commit …`.
+- Nachbau-Partien abkürzen: in der Datenbank `endzeit` den Raum auf wenige Akten kürzen (`update rooms set deck=deck[1:2] …`) oder die eigenen HP auf 0 setzen (Notfunk).
