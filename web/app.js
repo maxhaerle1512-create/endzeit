@@ -518,7 +518,7 @@ $('eHome').onclick=()=>{mLeave(true);renderEndzeit()};$('bQuit').onclick=()=>{mL
 /* ---------- Mehrspieler: Zustand liegt auf dem Server ---------- */
 let MR=null,mCode='',mPoll=null,mHb=null,mUn=null,mFetching=false,mQueued=false,mRtTimer=null;
 const host=()=>!!(MR&&MR.host);
-function players(){return(MR&&MR.players||[]).map((p,k)=>({id:p.id,n:p.name,sc:p.score,hp:p.hp,out:p.out,me:p.me,c:COLS[k%6],online:p.online,host:p.host,voted:p.voted,bonus:p.bonus,wins:p.wins||0,bk:p.bk,en:p.en,helped:p.helped,nf:!!p.notfunk}))}
+function players(){const H=G.hpHold;return(MR&&MR.players||[]).map((p,k)=>({id:p.id,n:p.name,sc:p.score,hp:H&&H[p.id]!=null?H[p.id]:p.hp,out:p.out,me:p.me,c:COLS[k%6],online:p.online,host:p.host,voted:p.voted,bonus:p.bonus,wins:p.wins||0,bk:p.bk,en:p.en,helped:p.helped,nf:!!p.notfunk}))}
 /* ---------- Arena: beide Basen nebeneinander, Zustand immer vom Server ---------- */
 let arL=null,arR=null,arOpp=null;
 const bStage=hp=>hp<=0?['Notfunk','#ff2b2b']:hp<25?['Kritisch','#ff3b3b']:hp<50?['Stark beschädigt','#ff8a2a']:hp<75?['Leicht beschädigt','#ffd23f']:['Intakt','#5fe08a'];
@@ -560,7 +560,7 @@ async function arenaSequence(RV,c){const pl=players(),meId=MR.me,res=RV.results,
  await wait(RM?100:(tgt.items||[]).length?900:500)}
 async function mFetch(){if(!mCode)return;if(mFetching){mQueued=true;return}mFetching=true;try{mApply(await api('api_room_state',{code:mCode},{quiet:true}))}catch(e){if(/Kein Zugriff|nicht gefunden/.test(e.message)){toast(/Kein Zugriff/.test(e.message)?'Du bist nicht mehr in diesem Raum.':'Der Raum existiert nicht mehr.','#ff3b3b');mLeave(true);renderStart()}}finally{mFetching=false;if(mQueued){mQueued=false;mFetch()}}}
 async function mJoin(code,create){SFX.init();let s;try{s=create?await api('api_room_create',{hardcore:!!($('hcChk')&&$('hcChk').checked)}):await api('api_room_join',{code:String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'')})}catch(e){return}
- mLeave(true);mCode=s.code;Object.assign(G,{mode:'multi',res:[],i:-1,rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,deck:[],mhp:100,out:false,nf:false,revealing:false,final:null});
+ mLeave(true);mCode=s.code;Object.assign(G,{mode:'multi',res:[],i:-1,rev:-1,streak:0,zhits:0,doom:0,done:false,fell:false,deck:[],mhp:100,out:false,nf:false,revealing:false,final:null,hpHold:null});
  try{history.replaceState(null,'',location.pathname+location.search+'#raum-'+mCode)}catch(e){}
  mApply(s);mPoll=setInterval(()=>{if(!document.hidden)mFetch()},NET.realtime?6000:2500);
  mHb=setInterval(async()=>{if(!mCode||document.hidden)return;try{mApply(await api('api_room_heartbeat',{code:mCode},{quiet:true}))}catch(e){}},10000);
@@ -574,12 +574,15 @@ function renderLobby(s){$('lcode').textContent=s.code;const pl=players();
 const PH={vote:0,funk:1,reveal:2};
 function mApply(s){if(!s||!s.code||s.code!==mCode)return;
  if(MR&&MR.rid===s.rid&&MR.status==='playing'&&s.status==='playing'&&(s.idx<MR.idx||s.idx===MR.idx&&PH[s.phase]<PH[MR.phase]))return;  // veraltete Antwort
- MR=s;if(s.now)mOff=s.now-Date.now();renderChat();renderVs();topbar();if(!(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx))renderArena();const me=s.players.find(p=>p.me);
+ MR=s;if(s.now)mOff=s.now-Date.now();
+ // Neue Auswertung: Leisten zeigen die HP von vorher, bis die Animation den Schaden zeigt
+ if(s.status!=='playing'){if(!G.revealing)G.hpHold=null}else if(!G.revealing&&!G.hpHold&&s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx)G.hpHold=Object.fromEntries((s.reveal.results||[]).filter(r=>r.was!=null).map(r=>[r.id,+r.was]));
+ renderChat();renderVs();topbar();if(!(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx))renderArena();const me=s.players.find(p=>p.me);
  if(s.status==='lobby'){renderLobby(s);return}
  if(G.revealing){G.pending=true;return}
  if(s.status==='ended'){if(!G.done){G.done=true;G.final=s.final;refreshMe().catch(()=>{});renderEndMulti()}return}
  {const nr=s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx;if(me&&!nr&&G.deck.join()===s.deck.join()&&G.i===s.idx){G.mhp=me.hp;if(me.en!=null&&!G.locked)G.energy=me.en;hud();renderPrep()}}
- if(G.deck.join()!==s.deck.join()||G.i!==s.idx){G.deck=s.deck.filter(i=>byId[i]);G.i=s.idx;G.out=!!(me&&me.out);G.nf=!!(me&&me.notfunk);G.mhp=me?me.hp:0;if(me&&me.en!=null)G.energy=me.en;G.emax=s.enMax||16;loadCard();$('chat').classList.remove('hide');
+ if(G.deck.join()!==s.deck.join()||G.i!==s.idx){G.deck=s.deck.filter(i=>byId[i]);G.i=s.idx;G.out=!!(me&&me.out);G.nf=!!(me&&me.notfunk);G.mhp=me?(G.hpHold&&G.hpHold[me.id]!=null?G.hpHold[me.id]:me.hp):0;if(me&&me.en!=null)G.energy=me.en;G.emax=s.enMax||16;loadCard();$('chat').classList.remove('hide');
   if(me&&me.voted&&!G.out){G.locked=true;if(s.myReact!=null)G.react=s.myReact;if(s.myVote){G.sel=s.myVote.t;G.stop=s.myVote.s}$('bLock').classList.add('hide');renderTiers();renderTL();renderTray();renderPrep()}}
  if(s.status==='playing'&&G.i===s.idx){const c=byId[G.deck[G.i]];if(c)$('txt').textContent=s.myText||c.txt}renderRiss();
  const act=s.players.filter(p=>!p.out),done=act.filter(p=>p.voted).length;
@@ -594,7 +597,9 @@ async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[
  revealBoard(c,{cls,scls,et:RV.t,es:RV.s,flip:RV.flip,tier:RV.tier,cm:RV.cm,voted,others});showCat(RV.ty);
  const wasOut=G.out;if(!wasOut){$('res').classList.remove('hide');$('brk').innerHTML=(voted?`<span>Treffer +${mine.p}</span>`:'<span>Keine Einordnung abgegeben</span>')+(mine.rp?`<span>Riss ${mine.rp>0?'+':'−'}${Math.abs(mine.rp)}</span>`:'')+(!G.nf&&mine.energy!=null?`<span>Energie ${(mine.back||0)-(mine.cost||0)>=0?'+':'−'}${Math.abs((mine.back||0)-(mine.cost||0))}${mine.cost?` (−${mine.cost} eingesetzt)`:''}</span>`:'');if(mine.waste)toast('Vollalarm für eine harmlose Akte – der Nachbarbunker lacht schon.','#ffd23f');{const tot=(mine.p||0)+(mine.rp||0);if(tot<0)$('pts').textContent='−'+Math.abs(tot);else await countUp($('pts'),tot)}}
  {const dmg=wasOut?0:(+mine.dmg||0),hpAfter=wasOut?0:+mine.hp;if(innerWidth<900)$('arena').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
-  await arenaSequence(RV,c);G.mhp=hpAfter;topbar();
+  await arenaSequence(RV,c);G.mhp=hpAfter;
+  // Steht schon die nächste Auswertung an, zeigen die Leisten bis dahin den Stand nach dieser Akte
+  G.hpHold=MR&&MR.reveal&&MR.reveal.idx!==RV.idx?Object.fromEntries(RV.results.filter(r=>r.hp!=null).map(r=>[r.id,+r.hp])):null;renderVs();topbar();
   const won=RV.winner===meId,RT=['Normalbetrieb','Vorsorge (halber Schaden)','Vollalarm (10 % Schaden)'][mine.r||0];
   $('arHit').className='hit'+(dmg?'':' def');
   $('arHit').innerHTML=wasOut?`<b>Zuschauer</b><span class="sm mut"> · Deine Basis ist zerstört.</span>`:G.nf&&!mine.fell?`<b>Notfunk</b><span class="sm mut"> · Deine Basis ist am Boden, deine Punkte zählen weiter (+${mine.p||0}).</span>`:mine.blocked?`<b>Tesla-Turm fängt den Angriff ab!</b>`:dmg?`<b>Basis −${dmg}</b><span class="sm mut"> · Die Krise trifft dich. Deine Reaktion: ${RT} · Basis: ${hpAfter} / ${HM()}</span>${(mine.items||[]).length?`<div class="ilist">${itemsTxt(mine.items)}</div>`:''}`:`<b>Kein Schaden.</b><span class="sm mut"> ${RV.threat?'Deine Reaktion: '+RT+'.':'Diese Akte war harmlos.'} Basis: ${hpAfter} / ${HM()}</span>`;
@@ -604,7 +609,7 @@ async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[
  G.res.push({i:G.i,id:c.id,ty:RV.ty,p:wasOut?0:(mine.p||0)+(mine.rp||0),et:RV.t,me:voted?mine.t:-1,ms:voted?mine.s:-1,es:RV.s,cls,scls,core:mine.dmg||0});hud();
  G.doom=Math.min(.97,G.doom+DOOM[RV.t]);setDoom(G.doom);explain(RV,RV.s);G.rev=RV.idx}
  catch(e){G.rev=RV.idx;console.error(e);try{toast('Das Aufdecken konnte nicht angezeigt werden.','#ff3b3b')}catch(_){}}
- finally{G.revealing=false;if(G.pending){G.pending=false;mApply(MR)}else if(MR)mApply(MR)}}
+ finally{G.revealing=false;G.hpHold=null;if(G.pending){G.pending=false;mApply(MR)}else if(MR)mApply(MR)}}
 /* Notfunk: Wer auf 0 HP fällt, scheidet nicht aus, sondern ordnet weiter ein und sammelt Punkte */
 async function notfunk(){if(G.nf)return;G.nf=true;SFX.alarm();await wait(300);
  SFX.boom(1.2);shake();flash(.6);$('outOv').classList.remove('hide');$('outT').textContent='Deine Basis ist am Boden. Du bist jetzt im Notfunk: Du ordnest weiter ein und sammelst Punkte. Am Ende gewinnt, wer die meisten Punkte hat.';topbar()}

@@ -5,7 +5,11 @@
 ## Versionen
 
 - **Live (`main`):** 1.3 „Bunkerwelt“, seit 18.12.2026 (Version `e7a7531`, GitHub-Lauf #101: Tests, Sicherung `backup-e7a7531` (90 Tage), Veröffentlichen alles grün). `main` wurde nur auf `dev` vorgespult, keine Datenbank-Änderungen.
-- **Testversion (`dev`):** gleich wie live, plus nur diese Stand-Notiz.
+- **Testversion (`dev`):** 1.3 plus kleine Mehrspieler-Korrekturen (Zweig `v1-3-1-mehrspieler`, nicht live, wartet auf „passt“):
+  - Beim Aufdecken zeigen die Spielerleisten die HP von vorher, bis die Kampf-Animation den Schaden zeigt (vorher sprangen sie sofort, „Basis im Match“ erst danach). Merker `G.hpHold` in `app.js`.
+  - Spielerleiste oben auf dem Spielbildschirm ausgeblendet (steht dort schon unter dem Funkband), sonst überall wie vorher.
+  - Riss-Tafel als Stahl mit Messing und leichtem lila Schimmer (wie Erwachen) statt lila Rahmen.
+  - Geprüft im Nachbau mit Bot „Lena“ (PC + Handy, Akten 1–3 mit Riss): HP oben und in der Leiste immer gleich, keine Fehler. Astra-Review: 3 Randfälle gefunden und behoben.
 - Geprüft auf der Live-Seite: neue Bilder da (`img/ein_atom1_bg.webp`, `img/sh_musik.webp`, `img/akte_mappe.webp`), `iso.js`/`art.js` weg, Intro zeigt die gemalte Einschlag-Szene, keine Fehler in der Konsole.
 
 ## Was 1.3 ist (nur Aussehen, keine Spielregeln, Preise oder Server)
@@ -19,7 +23,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** entscheidet der Nutzer. Kleine Kandidaten aus dem Mehrspieler-Test (18.12., Code seit 1.2 unverändert): Leiste oben „Basis im Match“ hinkt eine Akte hinter den HP her; Spielerleiste doppelt (oben und unter dem Funkband); Riss-Tafel noch mit lila Rahmen (alter Stil). Im Mehrspieler nie gesehen: Endbildschirm und Notfunk.
+- **Nächster Schritt:** Nutzer schaut die Mehrspieler-Korrekturen in der Testversion an; bei „passt“ `main` auf `dev` vorspulen (keine Datenbank-Änderungen). Im Mehrspieler nie gesehen: Endbildschirm und Notfunk. Aufgefallen: Im Warteraum zeigt die Spielerleiste „100 HP“, die Partie startet aber mit 200.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
 - Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) sind live, aber nie ausdrücklich freigegeben.
@@ -43,4 +47,5 @@ Seit 18.12. nach `docs/ki_zusammenarbeit_entwurf.md`: Prüfstufen in `CLAUDE.md`
 ## Hinweise für Claude
 
 - GitHub-Läufe ohne `gh`: Seite `https://github.com/maxhaerle1512-create/endzeit/actions` lesen (per `curl` oder Browser). Die einfache GitHub-Schnittstelle (`api.github.com`) sperrt nach 60 Abfragen pro Stunde.
+- Astra-Review für `app.js` mit `KONTEXT=2` aufrufen: Die Zeilen sind sehr lang, mit dem Standard (15) wurde der Auftrag am 18.12. 39 Tsd. Tokens groß.
 - Vor einem Push auf `main` warten, bis kein Lauf mehr läuft: Ein Push auf `dev` stößt danach einen Seitenbau auf `main` an, und ein wartender Lauf bricht einen anderen wartenden ab.
