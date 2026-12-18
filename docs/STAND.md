@@ -41,6 +41,7 @@ Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–4 und 
 - Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) sind live, aber nie ausdrücklich freigegeben.
 - Erstattung alter Käufe (bewusst nicht gebaut), Lagergrenzen (`g_caps`) nicht gesenkt.
 - Oberflächen-Tests (Playwright) nie gelaufen.
+- Datenbank-Tests in der Cloud sind am 18.12. einmal ohne erkennbaren Grund fehlgeschlagen (lokal alle 19 grün, neuer Lauf grün). Wahrscheinlich ein Test mit Zufall; die Fehlermeldung sieht man nur angemeldet bei GitHub.
 - „Ein Shop“ vereint nur Vorräte-Artikel; Archiv und Funkraum springen in eigene Läden.
 - Später laut Konzept: Koop-Crew, Akten-Werkstatt, weitere Krisenverläufe.
 
