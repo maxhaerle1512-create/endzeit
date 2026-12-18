@@ -19,10 +19,11 @@ Fertig auf `dev`:
 - Bildpaket (Schritt 2): Intro mit Bunker im Schneesturm (`#ibg`), Endbildschirm Überlebt/Zerstört, Hintergründe für Auge, Erwachen und Warteraum Nachtschicht (`#scrbg`, gesteuert über `body[data-scr]` aus `show()`), gemalte Symbole in der Leiste, Lichterkette im Shop
 - Spielbildschirm Endzeit (Schritt 3): gemalte Aktenmappe (`akte_mappe`) mit Foto und Klammer. Vor der Auswertung zeigt das Foto „unbekannt“ (Radar), danach das Bild der Art (`k_<art>.webp`, 8 Stück); auch die Kärtchen in Tierliste und Zeitstrahl. Die Art bleibt bis zur Auswertung geheim (Mythos ist immer „Quatsch“). Dahinter der Endzeit-Raum (`#scrbg`), Laufschrift als Funkband, Tierliste in Stahl mit leuchtenden Buchstaben, Fenster „Lage“ und „Notfunk“ als Metalltafeln
 - Modus-Seiten und Menüs (Punkt 9): untere Hälfte von Endzeit, Erwachen und Auge sowie die Menüs als Stahltafeln mit Messingrand und Nieten (nur CSS am Ende von `web/index.html`, Abschnitt „1.3 Punkt 9“). Erwachen und Auge behalten einen leichten Farbschimmer (vom Nutzer so gewollt, 18.12.)
+- Intro (Schritt 4): Einschlag-Szene gemalt statt gezeichnet. Stadt im Tal unter dem Bunkerberg; je Katastrophe (Atom, Sonnensturm, Meteor, zufällig) ein Bild davor und eins nach dem Blitz (`ein_<art>1_bg`, `ein_<art>2_bg`), der Meteor fliegt als eigenes Bild ein (`ein_feuerball`). Darüber Zoom, Funken, Blitz, Druckwelle; Ablauf, Töne und Zeiten wie vorher. Nur die Bilder der gewählten Art werden geladen. Testen: Adresse mit `?einschlag=atom|sonne|meteor`
 - Aufgeräumt: `iso.js` und `art.js` (53 gezeichnete Aktenbilder) gelöscht, `bunker.js` nur noch `kindOf`
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
-Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–3 und Punkt 9 erledigt. Übrig: die gezeichnete Einschlag-Szene im Intro (Stadt-Silhouette) und Shop-Kleinigkeiten (Musik, Effekte nicht geprüft). Im Mehrspieler ist der neue Spielbildschirm nur im Code geprüft, nicht im Nachbau gespielt.
+Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–4 und Punkt 9 erledigt. Übrig: Shop Musik und Effekte (geprüft 18.12., noch ganz alter Stil; Vorschlag dort unter Punkt 11, Entscheidung des Nutzers offen). Im Mehrspieler ist der neue Spielbildschirm nur im Code geprüft, nicht im Nachbau gespielt.
 
 ## Entscheidungen des Nutzers
 
@@ -32,6 +33,7 @@ Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–3 und 
 - Hauptansicht 1.3 gefällt („das passt, sehr gut“). Bildpaket Schritt 2 freigegeben („passt“).
 - Aktenbilder (1.3 Schritt 3): Aktenmappe mit Kategorie-Bildern, nicht 53 einzelne Bilder. Bilder und Ablauf mit Foto „unbekannt“ freigegeben („passt“, 18.12.).
 - Modus-Seiten (Punkt 9): Erwachen und Das Auge behalten den leichten Farbschimmer im Stahl, kein reiner Stahl wie bei Endzeit (18.12.).
+- Einschlag-Szene im Intro: Bilder freigegeben („passt, einbauen“, 18.12.).
 
 ## Noch offen (älter)
 
@@ -44,4 +46,4 @@ Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–3 und 
 
 ## Zusammenarbeit Claude + Astra
 
-Seit 18.12. nach `docs/ki_zusammenarbeit_entwurf.md`: Prüfstufen in `CLAUDE.md`, Astra-Hinweise in `AGENTS.md`, Werkzeuge in `../endzeit-werkzeuge`. Bilder im Bündel funktionieren (18.12.: zweimal 11 Bilder in 3 Aufträgen, etwa 5–6 Tsd. Tokens pro Bild statt 10 Tsd.; Aufträge in `bilder/r5` und `r6`). Verbrauch messen: `py -I tools/astra_tokens.py`. Nach etwa zwei Wochen (Anfang Januar 2027) vorher/nachher vergleichen.
+Seit 18.12. nach `docs/ki_zusammenarbeit_entwurf.md`: Prüfstufen in `CLAUDE.md`, Astra-Hinweise in `AGENTS.md`, Werkzeuge in `../endzeit-werkzeuge`. Bilder im Bündel funktionieren (18.12.: zweimal 11 Bilder in 3 Aufträgen und einmal 7 Bilder in 2 Aufträgen, etwa 5–6 Tsd. Tokens pro Bild statt 10 Tsd.; Aufträge in `bilder/r5` bis `r7`). Verbrauch messen: `py -I tools/astra_tokens.py`. Nach etwa zwei Wochen (Anfang Januar 2027) vorher/nachher vergleichen.
