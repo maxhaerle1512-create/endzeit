@@ -24,7 +24,9 @@ Fertig auf `dev`:
 - Aufgeräumt: `iso.js` und `art.js` (53 gezeichnete Aktenbilder) gelöscht, `bunker.js` nur noch `kindOf`
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
-Offen: Die Liste `docs/1_3_alter_stil.md` ist abgearbeitet (alle 11 Punkte erledigt). Bewusst nicht geändert: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern. Danach fehlt für 1.3 nur das „passt“ des Nutzers für live. Im Mehrspieler ist der neue Spielbildschirm nur im Code geprüft, nicht im Nachbau gespielt.
+Offen: Die Liste `docs/1_3_alter_stil.md` ist abgearbeitet (alle 11 Punkte erledigt). Bewusst nicht geändert: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern. Danach fehlt für 1.3 nur das „passt“ des Nutzers für live. Mehrspieler am 18.12. im Nachbau mit Bot „Lena“ bis Akte 9 von 12 gespielt (dann vom Nutzer gestoppt): Warteraum, Akte mit Foto erst nach der Auswertung, Tierliste, Zeitstrahl, Bunker-Bilder bei den Krisen und Riss mit Faktencheck laufen. Nicht gesehen: Endbildschirm und Notfunk im Mehrspieler. Aufgefallen, aber Code seit 1.2 unverändert: Leiste oben „Basis im Match“ hinkt eine Akte hinter den HP der Spielerleiste her; Spielerleiste doppelt (oben und unter dem Funkband); Riss-Tafel noch mit lila Rahmen (alter Stil).
+
+**Nächster Schritt (neuer Chat):** 1.3 live schalten. Nutzer hat „passt, live“ gesagt. `main` kann direkt auf `dev` vorgespult werden (20 Teile, keine Datenbank-Änderungen). Danach Live-Seite prüfen.
 
 ## Entscheidungen des Nutzers
 
