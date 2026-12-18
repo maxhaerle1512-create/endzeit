@@ -376,7 +376,7 @@ function renderTiers(rv){const tl=$('tiers');tl.classList.toggle('lock',G.locked
  tl.innerHTML=T.map((t,k)=>{const tags=rv&&rv.tags[k]||'',pct=rv&&rv.pct?rv.pct[k]:null;
   const chips=past.filter(r=>r.me===k).map(r=>chipHTML(r.id,r.i,r.cls,false,exTag(r.cls,r.et))).join('')+(G.sel===k?chipHTML(G.deck[G.i],G.i,'cur '+(G.curCls||''),!G.locked,exTag(G.curCls,G.curEt)):'');
   return`<div class="tier ${G.sel===k?'sel':''} ${!rv&&G.sel>=0&&G.sel!==k&&near(G.sel,k)?'nb':''} ${rv&&rv.ex===k?'exp':''}" style="--c:${t.c}" data-t="${k}" role="button" tabindex="0" aria-label="${t.k}: ${t.n}. ${t.d}">
-  <div class="tlab" style="background:${t.c}"><span>${t.k}</span><small>${t.n}</small></div>
+  <div class="tlab"><span>${t.k}</span><small>${t.n}</small></div>
   <div class="tz">${pct!=null?`<span class="bar" style="width:${pct}%;background:${t.c}"></span><span class="pct">${pct}%</span>`:''}${chips?`<div class="chips">${chips}</div>`:`<span class="d">${t.d}</span>`}${tags?`<span class="tags">${tags}</span>`:''}</div></div>`}).join('')}
 function renderTray(){const ak=$('akte');ak.classList.toggle('canDrag',!G.locked);$('grab').textContent=G.locked?'':G.sel<0?(matchMedia('(pointer:coarse)').matches?'Akte gedrückt halten und in die Tierliste ziehen':'Akte packen und in die Tierliste ziehen'):'Eingeordnet. Zum Ändern nochmal ziehen.'}
 function renderTL(rv){$('tl').classList.toggle('active',G.sel>=0&&!G.locked&&G.stop<0);$('tl').classList.toggle('lock',G.locked);const past=G.res.filter(r=>r.i!==G.i);
