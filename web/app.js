@@ -423,7 +423,7 @@ function hud(){$('pips').innerHTML=G.mode==='multi'?`<span class="sm" style="col
 function loadCard(){if(G.i===0||!$('tick').textContent)ticker();const c=byId[G.deck[G.i]];Object.assign(G,{sel:-1,stop:-1,react:0,locked:!!G.out,curCls:null,curEt:null,curS:null,curTy:null});$('camBox').classList.remove('al1','al2');G.doom=Math.min(.97,Math.min(1,G.i/(G.mode==='multi'?10:G.deck.length||N))*.5+G.res.reduce((a,r)=>a+DOOM[r.et],0));setDoom(G.doom);
  $('art').innerHTML=foto();$('art').classList.remove('dev');$('stampBox').innerHTML='';$('akteNr').textContent=`AKTE ${String(G.i+1).padStart(2,'0')} / ${G.mode==='multi'?(MR&&MR.len)||12:G.deck.length||N}`;$('ty').textContent='verdeckt';$('ty').classList.add('hid');
  $('def').textContent=G.mode==='multi'&&G.nf?'NOTFUNK · weiter einordnen, jeder Punkt zählt':'';$('def').classList.toggle('hide',!(G.mode==='multi'&&G.nf));$('ttl').textContent=c.t;$('txt').textContent=c.txt;
- ['res','cam','expl'].forEach(i=>$(i).classList.add('hide'));if(G.mode!=='multi')$('arena').classList.add('hide');else{$('arHit').innerHTML='';renderArena()}$('bLock').classList.toggle('hide',!!G.out);$('bReveal').classList.add('hide');renderTiers();renderTray();renderTL();checkReady();renderPrep();hud();show('sPlay');
+ ['res','cam','expl'].forEach(i=>$(i).classList.add('hide'));if(G.mode!=='multi'){$('arena').classList.add('hide');$('chat').classList.add('hide')}else{$('arHit').innerHTML='';renderArena()}$('bLock').classList.toggle('hide',!!G.out);$('bReveal').classList.add('hide');renderTiers();renderTray();renderTL();checkReady();renderPrep();hud();show('sPlay');
  if(G.out){$('bLock').classList.add('hide');$('wait').textContent='Zuschauer-Modus: Deine Basis ist zerstört. Du siehst die Einordnungen der anderen.'}const ak=$('akte');ak.classList.remove('flip');void ak.offsetWidth;ak.classList.add('flip');SFX.whoosh(.5);scrollTo({top:0,behavior:'auto'})}
 /* Schaden & Aufdecken: alle Zahlen kommen vom Server */
 let camIso=null,endIso=null;
@@ -518,7 +518,8 @@ $('eHome').onclick=()=>{mLeave(true);renderEndzeit()};$('bQuit').onclick=()=>{mL
 /* ---------- Mehrspieler: Zustand liegt auf dem Server ---------- */
 let MR=null,mCode='',mPoll=null,mHb=null,mUn=null,mFetching=false,mQueued=false,mRtTimer=null;
 const host=()=>!!(MR&&MR.host);
-function players(){const H=G.hpHold;return(MR&&MR.players||[]).map((p,k)=>({id:p.id,n:p.name,sc:p.score,hp:H&&H[p.id]!=null?H[p.id]:p.hp,out:p.out,me:p.me,c:COLS[k%6],online:p.online,host:p.host,voted:p.voted,bonus:p.bonus,wins:p.wins||0,bk:p.bk,en:p.en,helped:p.helped,nf:!!p.notfunk}))}
+// Im Warteraum starten alle mit voller Basis (der Server schickt dort noch den alten Grundwert 100)
+function players(){const H=G.hpHold,lob=MR&&MR.status==='lobby';return(MR&&MR.players||[]).map((p,k)=>({id:p.id,n:p.name,sc:p.score,hp:lob?HM():H&&H[p.id]!=null?H[p.id]:p.hp,out:p.out,me:p.me,c:COLS[k%6],online:p.online,host:p.host,voted:p.voted,bonus:p.bonus,wins:p.wins||0,bk:p.bk,en:p.en,helped:p.helped,nf:!!p.notfunk}))}
 /* ---------- Arena: beide Basen nebeneinander, Zustand immer vom Server ---------- */
 let arL=null,arR=null,arOpp=null;
 const bStage=hp=>hp<=0?['Notfunk','#ff2b2b']:hp<25?['Kritisch','#ff3b3b']:hp<50?['Stark beschädigt','#ff8a2a']:hp<75?['Leicht beschädigt','#ffd23f']:['Intakt','#5fe08a'];
@@ -588,7 +589,7 @@ function mApply(s){if(!s||!s.code||s.code!==mCode)return;
  const act=s.players.filter(p=>!p.out),done=act.filter(p=>p.voted).length;
  if(s.phase==='vote'){if(!G.out&&G.locked)$('wait').textContent=`Eingeloggt. ${done} von ${act.length} sind fertig …`;else if(G.out)$('wait').textContent=`Zuschauer-Modus · ${done} von ${act.length} haben eingeordnet …`;
   $('bReveal').textContent='Jetzt aufdecken';$('bReveal').classList.toggle('hide',!(s.canLead&&done>0&&(G.locked||G.out)));$('bNext2').classList.add('hide')}
- else if(s.phase==='funk'){if(!G.locked){G.locked=true;$('bLock').classList.add('hide');renderTiers();renderTL();renderTray()}$('wait').textContent='📡 Funkphase: Beschreibt eure Akte im Funk, ohne sie vorzulesen.';$('bReveal').textContent='Funk beenden';$('bReveal').classList.toggle('hide',!s.canLead);$('bNext2').classList.add('hide')}
+ else if(s.phase==='funk'){$('bLock').classList.add('hide');if(!G.locked){G.locked=true;renderTiers();renderTL();renderTray()}$('wait').textContent='📡 Funkphase: Beschreibt eure Akte im Funk, ohne sie vorzulesen.';$('bReveal').textContent='Funk beenden';$('bReveal').classList.toggle('hide',!s.canLead);$('bNext2').classList.add('hide')}
  else if(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx)revealMulti(s.reveal);
  else if(s.phase==='reveal'){$('bNext2').classList.toggle('hide',!s.canLead);$('bNext2').textContent=s.reveal&&s.reveal.decided?'Zum Ergebnis':'Nächste Akte';if(!s.canLead)$('wait').textContent=G.out?'Du bist ausgeschieden und schaust zu.':'Der Spielleiter öffnet die nächste Akte, wenn ihr fertig diskutiert habt.'}}
 async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[G.deck[G.i]],pl=players(),meId=MR.me,mine=RV.results.find(r=>r.id===meId)||{},col=id=>(pl.find(p=>p.id===id)||{c:'#888'}).c;
