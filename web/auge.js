@@ -10,6 +10,10 @@ const fmt=n=>Number(n||0).toLocaleString('de-DE');
 const sh=()=>prof&&prof.shop||{gad:{},mus:{},fx:{}};
 const L=k=>+((prof&&prof.lvl)||{})[k]||0;
 const LUX=new Set(['allsehend','c_lux']);
+// 1.3: gemalte Bilder im Shop. Gadgets zeigen ihr Bild, Musik und Effekte einen Ausschnitt der Kammer.
+const ART={monitor:'au_monitor',faden:'au_pinnwand',akten:'au_akten',pinnwand:'au_pinnwand',kamera:'au_kamera',enthuellung:'au_enthuellung',allsehend:'au_allsehend'};
+function art(sec,id,k){if(sec==='gad'&&ART[id])return`<div class="aart${id==='faden'?' fad':''}"><img src="img/${ART[id]}.webp" alt="" loading="lazy"></div>`;
+ return`<div class="aart bg" style="background-position:${(k*37)%100}% ${(k*61)%100}%"><span>${sec==='mus'?'♫':'✹'}</span></div>`}
 const DESC={monitor:'Mehr Überwachungs-Bildschirme an der Wand. Jede Stufe +2.',faden:'Rote Fäden verbinden deine Beweise – ab Stufe 2 auch mit den Bildschirmen.',akten:'Ein weiterer Aktenschrank. Manchmal klemmt eine Schublade auf.',pinnwand:'Größere Pinnwand, mehr Zeitungsausschnitte und Fotos.',kamera:'Deckenkameras, die den Raum abtasten.',enthuellung:'Endziel: Projektorstrahl und die gestempelte Akte „ENTHÜLLT“.',allsehend:'Luxus: Ein riesiges Auge öffnet sich über der Kammer und verfolgt alles.',
  c_paranoia:'Tiefes Brummen, unruhiger Puls.',c_akten:'Tropfen, Lüftung, ein langsamer Loop aus dem Keller.',c_neon:'Kühle Synth-Melodie unter Neonröhren.',c_funk:'Rauschen und Morsezeichen aus dem Funkgerät.',c_lux:'Luxus: Düstere Orchester-Flächen mit Pauken.',
  leucht:'Die roten Fäden glühen und Lichtpunkte wandern daran entlang.',flackern:'Die Bildschirme flackern unruhig.',rauschen:'Bildrauschen auf allen Monitoren.',zoom:'Die Kamera zoomt langsam in die Kammer und wieder heraus.',lupe:'Ein pulsierendes Vergrößerungsglas wandert über die Beweise.'};
@@ -48,10 +52,10 @@ async function home(){const s=await api('api_c_me');if(!s)return;prof=s;stopRoom
  if(s.active)$('auRes').onclick=()=>join(s.active)}
 function renderShop(){const S=sh();document.querySelectorAll('#auTabs .btn,.aunode').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));let h='';
  if(tab==='gad')h=Object.entries(S.gad).map(([id,g])=>{const lv=L(id),max=g.p.length,nx=g.p[lv],need=Object.entries(g.need||{}).filter(([k,v])=>L(k)<v);
-  return`<div class="ai ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)} <span class="sm amut">Stufe ${lv}/${max}</span></b><p>${DESC[id]||''}</p>${need.length?`<p style="color:#ff6a7a">Braucht: ${need.map(([k,v])=>esc(S.gad[k].n)+' '+v).join(', ')}</p>`:''}
+  return`<div class="ai ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}${art('gad',id)}<b>${esc(g.n)} <span class="sm amut">Stufe ${lv}/${max}</span></b><p>${DESC[id]||''}</p>${need.length?`<p style="color:#ff6a7a">Braucht: ${need.map(([k,v])=>esc(S.gad[k].n)+' '+v).join(', ')}</p>`:''}
    ${lv>=max?'<p style="color:#3dff8a">Vollständig ausgebaut</p>':`<div class="row"><button class="btn" data-pv="gad" data-id="${id}">Vorschau</button>${id==='allsehend'?'<span class="sm" style="color:#ffd23f;align-self:center">◬ Nur für die Elite (Belohnung des Ordens)</span>':`<button class="btn ${prof.indizien>=nx&&!need.length?'aug':''}" data-buy="${id}" data-exp="${lv}" ${prof.indizien<nx||need.length?'disabled':''}>${fmt(nx)} ✦</button>`}</div>`}</div>`}).join('');
- else h=Object.entries(S[tab]).map(([id,g])=>{const own=(prof.own||[]).includes(id),onx=tab==='mus'?prof.eq.mus===id:!!(prof.eq.fx||{})[id];
-  return`<div class="ai ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)}</b><p>${DESC[id]||''}</p>${own?`<button class="btn ${onx?'aug':''}" data-${tab==='mus'?'mus':'fx'}="${id}">${tab==='mus'?(onx?'Läuft · ausschalten':'Abspielen'):(onx?'An · ausschalten':'Einschalten')}</button>`:
+ else h=Object.entries(S[tab]).map(([id,g],k)=>{const own=(prof.own||[]).includes(id),onx=tab==='mus'?prof.eq.mus===id:!!(prof.eq.fx||{})[id];
+  return`<div class="ai ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}${art(tab,id,k)}<b>${esc(g.n)}</b><p>${DESC[id]||''}</p>${own?`<button class="btn ${onx?'aug':''}" data-${tab==='mus'?'mus':'fx'}="${id}">${tab==='mus'?(onx?'Läuft · ausschalten':'Abspielen'):(onx?'An · ausschalten':'Einschalten')}</button>`:
    `<div class="row"><button class="btn" data-pv="${tab}" data-id="${id}">${tab==='mus'?'Anhören':'Vorschau'}</button><button class="btn ${prof.indizien>=g.p?'aug':''}" data-buy="${id}" ${prof.indizien<g.p?'disabled':''}>${fmt(g.p)} ✦</button></div>`}</div>`}).join('');
  $('auItems').innerHTML=`<div class="agrid">${h}</div>`}
 /* Vorschau: 12 s ansehen bzw. anhören, ohne zu kaufen */

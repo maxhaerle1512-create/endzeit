@@ -15,9 +15,11 @@ Fertig auf `dev`:
 - `web/welt.js` Hauptansicht (Bild + Effekte, Aufzugsfahrt, Zoom in Räume), `web/paint.js` Bildhilfe
 - `web/werk.js` Werkstatt und Anprobe, `spirit-base.js` / `auge-base.js` gemalte Innenansichten
 - `web/orseq.js` Orden-Sequenz, `orden-base.js` gemalte Halle (Tür öffnet nur für Elite, Säulen zeigen echten Fortschritt)
+- Läden von Erwachen und Das Auge und die Geräte-Auswahl zeigen die gemalten Bilder (`spirit.js`, `auge.js`, `app.js`)
+- Aufgeräumt: `iso.js` gelöscht, `bunker.js` nur noch `kindOf`
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
-Offen: was noch im alten Stil ist, mit Vorschlag für die Reihenfolge: `docs/1_3_alter_stil.md`. Reihenfolge bestätigt. Nächster Schritt: vorhandene Bilder in die Läden von Erwachen und Auge und in die Geräte-Auswahl einsetzen.
+Offen: was noch im alten Stil ist, mit Reihenfolge: `docs/1_3_alter_stil.md`. Schritt 1 erledigt. Nächster Schritt: 2, ein Bildpaket bei Astra (Endbildschirm, Intro, Spielhintergründe Auge/Erwachen/Warteraum, Symbole für die Leiste, Lichterketten).
 
 ## Entscheidungen des Nutzers
 

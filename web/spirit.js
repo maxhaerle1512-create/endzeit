@@ -14,6 +14,10 @@ const DESC={ring:'Ein weiterer Ring um den Kern. Dreht sich gegenläufig.',insel
  sp_medi:'Ruhige Flächen, langsamer Atem.',sp_drone:'Tiefer Drone mit funkelnden Tönen.',sp_erw:'Eine sanfte, aufsteigende Melodie.',sp_elfen:'Vielstimmiger, schwebender Chor.',
  aura:'Alle 5 Sekunden eine türkise Welle aus dem Kern.',mandala:'Kleine Mandalas schweben herab.',sporen:'Viele bunte Lichtsporen steigen auf.',puls:'Der Himmel wechselt langsam die Farbe.',herz:'Der Kern schlägt wie ein Herz.'};
 const LUX=new Set(['kosmos','sp_om']);
+// 1.3: gemalte Bilder im Shop. Gadgets zeigen ihr Bild, Musik und Effekte einen Ausschnitt des Hintergrunds.
+const ART={ring:'erw_ring',insel:'erw_insel',waechter:'erw_waechter',knoten:'erw_knoten',kugel:'erw_kugel',portal:'erw_portal',kosmos:'erw_kugel'};
+function art(sec,id,k){if(sec==='gad'&&ART[id])return`<div class="spart${id==='kosmos'?' kos':''}"><img src="img/${ART[id]}.webp" alt="" loading="lazy"></div>`;
+ return`<div class="spart bg" style="background-position:${(k*37)%100}% ${(k*61)%100}%"><span>${sec==='mus'?'♫':'✹'}</span></div>`}
 function baseState(){return{lvl:{...(prof.lvl||{})},fx:{...((prof.eq||{}).fx||{})},focus:null}}
 /* ---------- Vorschau im Shop: 12 s lang zeigen bzw. anhören, ohne zu kaufen ---------- */
 let pvT=null,pvEnd=0;
@@ -40,10 +44,10 @@ async function home(){const s=await api('api_sp_me');if(!s)return;prof=s;stopRoo
  if(s.active)$('spRes').onclick=()=>join(s.active)}
 function renderShop(){const S=sh();document.querySelectorAll('#spTabs .btn,.spnode').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));let h='';
  if(tab==='gad')h=Object.entries(S.gad).map(([id,g])=>{const lv=L(id),max=g.p.length,nx=g.p[lv],need=Object.entries(g.need||{}).filter(([k,v])=>L(k)<v);
-  return`<div class="spi ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)} <span class="sm" style="color:#cbbcff">Stufe ${lv}/${max}</span></b><p>${DESC[id]||''}</p>${need.length?`<p style="color:#ff9ad8">Braucht: ${need.map(([k,v])=>esc(S.gad[k].n)+' '+v).join(', ')}</p>`:''}
+  return`<div class="spi ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}${art('gad',id)}<b>${esc(g.n)} <span class="sm" style="color:#cbbcff">Stufe ${lv}/${max}</span></b><p>${DESC[id]||''}</p>${need.length?`<p style="color:#ff9ad8">Braucht: ${need.map(([k,v])=>esc(S.gad[k].n)+' '+v).join(', ')}</p>`:''}
    ${lv>=max?'<p style="color:#3ff2e0">Vollständig erwacht</p>':`<div class="row"><button class="btn" data-pv="gad" data-id="${id}">Vorschau</button>${id==='kosmos'?'<span class="sm" style="color:#ffd23f;align-self:center">◬ Nur für die Elite (Belohnung des Ordens)</span>':`<button class="btn ${prof.licht>=nx&&!need.length?'spg':''}" data-buy="${id}" data-exp="${lv}" ${prof.licht<nx||need.length?'disabled':''}>${fmt(nx)} ✦</button>`}</div>`}</div>`}).join('');
- else{const sec=S[tab];h=Object.entries(sec).map(([id,g])=>{const own=(prof.own||[]).includes(id),onx=tab==='mus'?prof.eq.mus===id:!!(prof.eq.fx||{})[id];
-  return`<div class="spi ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}<b>${esc(g.n)}</b><p>${DESC[id]||''}</p>${own?`<button class="btn ${onx?'spg':''}" data-${tab==='mus'?'mus':'fx'}="${id}">${tab==='mus'?(onx?'Läuft · ausschalten':'Abspielen'):(onx?'An · ausschalten':'Einschalten')}</button>`:
+ else{const sec=S[tab];h=Object.entries(sec).map(([id,g],k)=>{const own=(prof.own||[]).includes(id),onx=tab==='mus'?prof.eq.mus===id:!!(prof.eq.fx||{})[id];
+  return`<div class="spi ${LUX.has(id)?'lux':''}">${LUX.has(id)?'<span class="luxb">LUXUS</span>':''}${art(tab,id,k)}<b>${esc(g.n)}</b><p>${DESC[id]||''}</p>${own?`<button class="btn ${onx?'spg':''}" data-${tab==='mus'?'mus':'fx'}="${id}">${tab==='mus'?(onx?'Läuft · ausschalten':'Abspielen'):(onx?'An · ausschalten':'Einschalten')}</button>`:
    `<div class="row"><button class="btn" data-pv="${tab}" data-id="${id}">${tab==='mus'?'Anhören':'Vorschau'}</button><button class="btn ${prof.licht>=g.p?'spg':''}" data-buy="${id}" ${prof.licht<g.p?'disabled':''}>${fmt(g.p)} ✦</button></div>`}</div>`}).join('')}
  $('spItems').innerHTML=`<div class="spgrid">${h}</div>`}
 async function shop(a){if(busy)return;busy=true;try{const s=await api('api_sp_shop',a);if(s){prof={...prof,...s};setLicht();base&&base.set(baseState());renderShop();
