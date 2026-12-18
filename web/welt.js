@@ -12,7 +12,7 @@ const RAEUME=[
  {id:'mSp',name:'Erwachen',r:[28,994,424,272],p:[255,1240],lv:1218},
  {id:'mZu',name:'',r:[572,994,428,272],p:null,lv:1218,zu:true}];
 const SHAFT={x:511,w:94,top:380};
-let root,cv,cx,cab,raf=0,t0=0,cabY=618,anim=null,vis=true,parts=[];
+let fxw='snow',root,cv,cx,cab,raf=0,t0=0,cabY=618,anim=null,vis=true,parts=[];
 
 function html(){return `<div class="welt" id="welt"><div class="wcam" id="wcam">
  <img class="wbg" src="img/bunker.webp" alt="Dein Bunker im Querschnitt" width="${W}" height="${H}" decoding="async">
@@ -58,11 +58,12 @@ function frame(t){const s=cv.width/W,T=t/1000;cx.setTransform(1,0,0,1,0,0);cx.cl
  const on=Math.floor(T*1.2)%2;glow(630,1120,26,'rgba(255,150,40,A)',on?.5:.12);glow(932,1120,26,'rgba(255,150,40,A)',on?.12:.5);
  // Aufzug: vorbeiziehende Lichter
  for(let k=0;k<3;k++){const y=SHAFT.top+((T*140+k*380)%1150);glow(SHAFT.x,y,30,'rgba(255,210,120,A)',.22)}
+ if(root.classList.contains('lichter'))for(let k=0;k<26;k++){const u=k/25;glow(140+u*740,282-Math.sin(u*Math.PI)*14,9,`hsla(${(k*47)%360},100%,65%,A)`,.6+.35*Math.sin(T*3+k))}
  // Goldenes Dreieck
  glow(412,505,22,'rgba(255,200,80,A)',.25+.2*Math.max(0,Math.sin(T*.8)));
  cx.globalCompositeOperation='source-over';
  // Schnee
- cx.fillStyle='rgba(255,255,255,.85)';parts.forEach(p=>{const y=(p.y+T*p.v)%400,x=p.x+Math.sin(T*.6+p.p)*10;cx.globalAlpha=.35+.4*(1-y/400);cx.beginPath();cx.arc(x,y,p.s,0,7);cx.fill()});cx.globalAlpha=1;
+ cx.fillStyle={snow:'rgba(255,255,255,.85)',ash:'rgba(255,150,90,.75)',dust:'rgba(235,195,130,.6)',spore:'rgba(150,255,90,.7)'}[fxw]||'rgba(0,0,0,0)';if(fxw)parts.forEach(p=>{const y=(p.y+T*p.v)%400,x=p.x+Math.sin(T*.6+p.p)*10;cx.globalAlpha=.35+.4*(1-y/400);cx.beginPath();cx.arc(x,y,p.s,0,7);cx.fill()});cx.globalAlpha=1;
  // Nebel unten
  for(let k=0;k<3;k++){const x=((T*14+k*420)%1400)-200;const g=cx.createRadialGradient(x,1460-k*25,0,x,1460-k*25,260);g.addColorStop(0,'rgba(170,180,200,.16)');g.addColorStop(1,'rgba(170,180,200,0)');cx.fillStyle=g;cx.fillRect(x-260,1180,520,356)}
 }
@@ -99,6 +100,11 @@ function endRoom(cv){if(cv.__on)return;cv.__on=1;const c=cv.getContext('2d');let
   for(let k=0;k<3;k++){const a=T*.6+k*2.1;c.strokeStyle=`rgba(255,200,100,${.15})`;c.lineWidth=Math.max(1,gr*.01);c.beginPath();c.ellipse(gx,gy,gr*1.25,gr*.22,Math.sin(a)*.15,0,7);c.stroke()}
   c.globalCompositeOperation='source-over';raf=requestAnimationFrame(f)}
  go();document.addEventListener('visibilitychange',go);cv.__go=go}
-window.WELT={mount,enter,reset,RAEUME,endRoom};
+const WB={wald:'bunker',stadt:'w_stadt',wueste:'w_wueste',eis:'w_eis',gift:'w_gift',mond:'w_mond'};
+function world(k){fxw={wald:'snow',eis:'snow',stadt:'ash',wueste:'dust',gift:'spore',mond:null}[k||'wald'];if(fxw===undefined)fxw='snow';const i=root&&root.querySelector('.wbg'),s='img/'+(WB[k]||'bunker')+'.webp';if(i&&!i.src.endsWith(s))i.src=s}
+const DK={flagge:['d_flagge',356,150,120],satellit:['d_satellit',160,175,95],statue:['d_statue',400,300,88],crew:['d_crew',640,330,70],hund:['d_hund',300,338,44]};
+function deko(d){if(!root)return;const cam=$('wcam');cam.querySelectorAll('.wdk').forEach(e=>e.remove());for(const k in DK){if(!d||!d[k])continue;const[n,x,y,h]=DK[k],im=document.createElement('img');im.className='wdk';im.src='img/'+n+'.webp';im.alt='';im.style.cssText=`position:absolute;left:${x/W*100}%;top:${y/H*100}%;height:${h/H*100}%;transform:translate(-50%,-50%);pointer-events:none`;cam.insertBefore(im,cv)}
+ root.classList.toggle('lichter',!!(d&&d.lichter))}
+window.WELT={mount,enter,reset,RAEUME,endRoom,world,deko};
 if($('weltBox'))mount($('weltBox'));
 })();
