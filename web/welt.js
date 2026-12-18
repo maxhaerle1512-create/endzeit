@@ -82,6 +82,23 @@ function enter(id,done){const R=RAEUME.find(r=>r.id===id);if(!R||RED.matches||!r
 function reset(){const cam=$('wcam');if(!cam)return;cam.style.transition='none';cam.style.transform='';delete cam.dataset.z;root.classList.remove('busy');root.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'))}
 document.addEventListener('pointerdown',()=>{if(skip)skip()},true);
 
-window.WELT={mount,enter,reset,RAEUME};
+
+// Endzeit-Raum (Innenansicht): gemalter Raum, Erde dreht sich, Monitore flackern
+function endRoom(cv){if(cv.__on)return;cv.__on=1;const c=cv.getContext('2d');let vis=true,raf=0;
+ new ResizeObserver(()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d}).observe(cv);
+ if('IntersectionObserver'in window)new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(cv);
+ const go=()=>{if(!raf&&vis)raf=requestAnimationFrame(f)};
+ function f(now){raf=0;if(!vis||document.hidden||!cv.offsetParent)return;const W=cv.width,H=cv.height,T=RED.matches?0:now/1000;c.setTransform(1,0,0,1,0,0);
+  const r=window.PAINT&&PAINT.cover(c,'end_bg',W,H,.5,.4);if(!r){raf=requestAnimationFrame(f);return}
+  const X=v=>r.x+v*r.w,Y=v=>r.y+v*r.h,gx=X(.5),gy=Y(.36),gr=r.h*.235;c.globalCompositeOperation='lighter';
+  c.save();c.beginPath();c.arc(gx,gy,gr,0,7);c.clip();c.strokeStyle='rgba(255,210,110,.32)';c.lineWidth=Math.max(1,gr*.012);
+  for(let k=0;k<10;k++){const ph=((T*.18+k/10)%1)*Math.PI,rx=Math.abs(Math.cos(ph))*gr;c.beginPath();c.ellipse(gx,gy,Math.max(1,rx),gr,0,0,7);c.stroke()}c.restore();
+  let g=c.createRadialGradient(gx,gy,gr*.6,gx,gy,gr*1.5);g.addColorStop(0,`rgba(255,150,40,${.12+.06*Math.sin(T*1.3)})`);g.addColorStop(1,'rgba(255,150,40,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  g=c.createRadialGradient(gx,Y(.6),0,gx,Y(.6),r.h*.25);g.addColorStop(0,`rgba(255,220,150,${.18+.1*Math.sin(T*2.2)})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+  [[.16,.27],[.84,.27],[.08,.42],[.92,.42]].forEach((p,i)=>{const a=Math.random()<.03?.25:.06+.04*Math.sin(T*3+i*2);c.fillStyle=`rgba(255,170,60,${a})`;c.fillRect(X(p[0]-.07),Y(p[1]-.06),r.w*.14,r.h*.12)});
+  for(let k=0;k<3;k++){const a=T*.6+k*2.1;c.strokeStyle=`rgba(255,200,100,${.15})`;c.lineWidth=Math.max(1,gr*.01);c.beginPath();c.ellipse(gx,gy,gr*1.25,gr*.22,Math.sin(a)*.15,0,7);c.stroke()}
+  c.globalCompositeOperation='source-over';raf=requestAnimationFrame(f)}
+ go();document.addEventListener('visibilitychange',go);cv.__go=go}
+window.WELT={mount,enter,reset,RAEUME,endRoom};
 if($('weltBox'))mount($('weltBox'));
 })();

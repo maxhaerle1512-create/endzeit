@@ -548,7 +548,7 @@ body.orden[data-zone="1"] #sOEcho{--zbg:radial-gradient(ellipse at 50% 0%,rgba(2
 .hubh{margin:18px 0 8px;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;color:var(--haz);letter-spacing:.05em}
 .ezgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:stretch}
 .ezbunker{position:relative;padding:0;border:2px solid var(--haz);border-radius:18px;overflow:hidden;background:#05080e;cursor:pointer;min-height:220px;box-shadow:0 0 30px rgba(255,176,0,.15)}
-.ezbunker img{display:block;width:100%;height:100%;object-fit:cover}
+.ezbunker img,.ezbunker canvas{display:block;width:100%;height:100%;object-fit:cover}.ezbunker canvas{position:absolute;inset:0}.ezbunker{aspect-ratio:16/10}
 .ezlbl{position:absolute;left:12px;bottom:12px;padding:8px 10px;border-radius:10px;background:repeating-linear-gradient(45deg,#ffd23f 0 10px,#1a1208 10px 20px)}.ezlbl .hz{background:#120c06;padding:4px 10px;border-radius:6px;color:#ffd23f;font-family:'Black Ops One',Impact,sans-serif;font-size:16px}
 .ezbunker:hover{box-shadow:0 0 40px rgba(255,176,0,.4)}
 .ezplay{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -733,7 +733,7 @@ body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav 
  <div class="hubhead"><div><span class="mkick" style="color:var(--haz)">☢ Modus 1</span><h2 id="hello" style="margin:0"></h2></div>
   <div class="row" style="gap:10px;align-items:center"><span class="vorr">Vorräte <b id="sVor"></b></span><button class="btn" id="ezBack">← Modi</button></div></div>
  <div class="ezgrid">
-  <button class="ezbunker" id="bBunker" aria-label="Mein Bunker öffnen"><img id="ezImg" alt=""><span class="ezlbl"><span class="hz">Mein Bunker öffnen →</span></span></button>
+  <button class="ezbunker" id="bBunker" aria-label="Zur Werkstatt: Bunker ausbauen"><canvas id="ezCv" aria-hidden="true"></canvas><span class="ezlbl"><span class="hz">Werkstatt: Bunker ausbauen →</span></span></button>
   <div class="panel ezstats">
    <div class="stat"><span>Rang</span><b id="sRank"></b></div><div class="rank" style="margin:4px 0 8px"><i id="sRankBar"></i></div>
    <div class="stat"><span>Bunker-HP</span><b id="sCore"></b></div><div class="stat"><span>Ausbau</span><b id="sUp"></b></div>
@@ -927,7 +927,7 @@ body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav 
 <script src="sound.js"></script>
 <script src="art.js"></script>
 <script src="cards.js"></script>
-<script src="bunker.js"></script><script src="iso.js"></script><script src="arena.js"></script><script src="spirit-base.js"></script><script src="auge-base.js"></script><script src="orden-base.js"></script>
+<script src="paint.js"></script><script src="bunker.js"></script><script src="iso.js"></script><script src="arena.js"></script><script src="spirit-base.js"></script><script src="auge-base.js"></script><script src="orden-base.js"></script>
 <script src="welt.js"></script><script src="app.js"></script><script src="spirit.js"></script><script src="auge.js"></script><script src="orden.js"></script><script src="daily.js"></script>
 </body>
 </html>

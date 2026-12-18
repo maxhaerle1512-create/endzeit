@@ -10,6 +10,7 @@ window.SPBASE=(()=>{
 const TAU=Math.PI*2,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hsl=(h,s,l,a=1)=>`hsla(${h},${s}%,${l}%,${a})`;
 const ISLES={gad:[.2,.64],mus:[.8,.6],fx:[.5,.86]};
+const SPP=['erw_bg','erw_ring','erw_insel','erw_kugel','erw_knoten','erw_portal','erw_waechter'];if(window.PAINT)SPP.forEach(n=>PAINT.img(n));
 // fester Zufall, damit der Baum bei jedem Bild gleich wächst
 function rng(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function mount(cv,opt={}){
@@ -31,6 +32,8 @@ function mount(cv,opt={}){
   const breath=.5+.5*Math.sin(t*TAU/5.2),cx=W/2,cy=H*.44,R=Math.min(W,H*1.25),glow=Math.min(1,st.glow||0);
   flare*=.965;grow+=((flare>.05?1:0)-grow)*.04;const sc=1+.025*breath+.06*grow;
   const hue=(t*6+(F('puls')?Math.sin(t*.5)*50:0))%360;
+  let beat=0;if(F('herz')){const ph=(t%1.6)/1.6;beat=Math.exp(-ph*14)+(ph>.22?.6*Math.exp(-(ph-.22)*14):0);if(t-lastBeat>1.6){lastBeat=t;waves.push({t,h:320,s:.6})}}
+  if(window.PAINT&&PAINT.ready(SPP))painted(c,t,breath,hue,glow,beat);else{
   // 1 Aurora-Himmel: Indigo/Violett, Farbbänder wandern langsam
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,hsl(255+Math.sin(t*.1)*10,65,9));g.addColorStop(.55,hsl(275,60,15));g.addColorStop(1,hsl(250,70,7));c.fillStyle=g;c.fillRect(0,0,W,H);
   c.save();c.globalCompositeOperation='lighter';
@@ -80,7 +83,6 @@ function mount(cv,opt={}){
    const n=8+i*3;for(let k=0;k<n;k++){c.save();c.rotate(k*TAU/n);c.translate(rr,0);c.rotate(t*dir);if(k%2){c.beginPath();c.arc(0,0,2.6,0,TAU);c.fill()}else{c.beginPath();c.moveTo(0,-5);c.lineTo(3,0);c.lineTo(0,5);c.lineTo(-3,0);c.closePath();c.fill()}c.restore()}
    c.setLineDash([3,7]);c.globalAlpha=.45;c.beginPath();c.arc(0,0,rr*.9,0,TAU);c.stroke();c.restore()}c.restore();
   // 5 Kern: Herz aus Licht (Herzschlag-Effekt = doppelter Schlag)
-  let beat=0;if(F('herz')){const ph=(t%1.6)/1.6;beat=Math.exp(-ph*14)+(ph>.22?.6*Math.exp(-(ph-.22)*14):0);if(t-lastBeat>1.6){lastBeat=t;waves.push({t,h:320,s:.6})}}
   const kr=R*(.055+.014*breath+.02*beat+.03*glow+.05*flare)*sc;c.save();c.globalCompositeOperation='lighter';
   for(let k=5;k>0;k--){const gg=c.createRadialGradient(cx,cy,0,cx,cy,kr*k*1.7);gg.addColorStop(0,hsl((hue+40)%360,100,78,.32/k+.12*beat+.2*flare));gg.addColorStop(.45,hsl((hue+310)%360,100,62,.14/k));gg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gg;c.beginPath();c.arc(cx,cy,kr*k*1.7,0,TAU);c.fill()}
   // Strahlen
@@ -93,6 +95,7 @@ function mount(cv,opt={}){
   // 6 Maschinenelfen-Wächter
   const nw=Math.min(4,L('waechter'));for(let i=0;i<nw;i++){const a=[-.95,.95,-1.75,1.75][i],x=cx+Math.sin(a)*R*.32,y=cy+R*.14+Math.sin(t*.5+i)*5;elf(c,x,y,R*.15,t+i*1.3,i%2?-1:1,hue)}
   // 7 Wellen (Aura, Herzschlag, Erleuchtung)
+  }
   if(F('aura')&&t-lastWave>5){lastWave=t;waves.push({t,h:175,s:1})}
   c.save();c.globalCompositeOperation='lighter';
   for(let i=waves.length-1;i>=0;i--){const w=waves[i],u=(t-w.t)/(w.d||4);if(u>1){waves.splice(i,1);continue}if(u<0)continue;c.strokeStyle=hsl(w.h,100,65,(1-u)*.6);c.lineWidth=3*(1-u)+1;
@@ -138,6 +141,34 @@ function mount(cv,opt={}){
   c.translate(0,-h*.66);c.fillStyle='rgba(210,245,255,.9)';c.beginPath();c.moveTo(0,-h*.12);c.lineTo(h*.07,-h*.01);c.lineTo(0,h*.1);c.lineTo(-h*.07,-h*.01);c.fill();
   c.strokeStyle=hsl((hue+300)%360,100,70,.95);c.lineWidth=1.4;c.beginPath();c.moveTo(-h*.06,-h*.02);c.lineTo(-h*.18,-h*.12);c.moveTo(h*.06,-h*.02);c.lineTo(h*.18,-h*.12);c.stroke();
   c.fillStyle=hsl((hue+45)%360,100,70,.95);c.fillRect(-h*.04,-h*.012,h*.025,h*.02);c.fillRect(h*.015,-h*.012,h*.025,h*.02);c.restore();c.restore()}
+ // 1.3 Gemalte Höhle (Astra): Hintergrund + freigestellte Gadgets, Ausbaustufe = Anzahl/Größe
+ function painted(c,t,breath,hue,glow,beat){const P=PAINT,r=P.cover(c,'erw_bg',W,H,.5,.45);const X=f=>r.x+f*r.w,Y=f=>r.y+f*r.h,S=f=>f*r.h;
+  const bob=(k,a=1)=>Math.sin(t*.8+k*1.9)*S(.012)*a;const cx=X(.5),cy=Y(.47);
+  c.save();c.globalCompositeOperation='lighter';
+  // Höhle atmet: Farbschleier wandern
+  for(let k=0;k<3;k++){const gx=X(.5+.35*Math.sin(t*.07+k*2.1)),gy=Y(.35+.15*Math.cos(t*.09+k)),gr=c.createRadialGradient(gx,gy,0,gx,gy,S(.55));gr.addColorStop(0,hsl((hue+k*120)%360,100,60,.07+.03*breath));gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.fillRect(0,0,W,H)}
+  if(L('kosmos')){c.save();c.translate(cx,cy);for(let k=0;k<(mini?160:420);k++){const a=k*.38+t*.04,rr=S(.02)+k*(mini?.0045:.0019)*S(1),arm=k%3;const x=Math.cos(a+arm*TAU/3)*rr,y=Math.sin(a+arm*TAU/3)*rr*.55;c.fillStyle=hsl((hue+k*2)%360,100,70,.5);c.fillRect(x,y,1.6,1.6)}c.restore()}
+  if(F('kaleido')){c.save();c.translate(cx,cy);const seg=16,rr=Math.max(W,H)*.75;for(let k=0;k<seg;k++){c.save();c.rotate(k*TAU/seg+t*.03);if(k%2)c.scale(1,-1);for(let j=1;j<6;j++){c.strokeStyle=hsl((hue+j*50+k*8)%360,100,62,.06+.03*breath);c.lineWidth=2;c.beginPath();c.moveTo(rr*.08*j,0);c.quadraticCurveTo(rr*.12*j,rr*.04*j*Math.sin(t*.4+j),rr*.17*j,0);c.stroke()}c.restore()}c.restore()}
+  // Lotus-Kern pulsiert
+  const kr=S(.09)*(1+.12*breath+.25*beat+.2*glow+.4*flare);for(let k=3;k>0;k--){const g=c.createRadialGradient(cx,cy,0,cx,cy,kr*k*1.6);g.addColorStop(0,hsl((hue+40)%360,100,80,.22/k+.15*beat+.2*flare));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(cx,cy,kr*k*1.6,0,TAU);c.fill()}
+  // Spiegelung im See
+  for(let k=0;k<5;k++){const y=Y(.76+k*.035),o=Math.sin(t*1.3+k)*S(.03);c.strokeStyle=hsl((hue+180+k*20)%360,100,70,.08+.05*Math.sin(t*2+k));c.lineWidth=S(.004);c.beginPath();c.moveTo(X(.38)+o,y);c.lineTo(X(.62)+o,y);c.stroke()}
+  c.restore();
+  // Lichtringe um den Lotus (Stufe 1–5)
+  const nR=Math.min(5,L('ring'));for(let k=0;k<nR;k++){c.save();c.translate(cx,cy);c.rotate(Math.sin(t*.2+k)*.08);c.scale(1,.3);c.globalCompositeOperation='lighter';c.globalAlpha=.55+.3*Math.sin(t*1.2+k);P.sprite(c,'erw_ring',0,0,S(.62+k*.09),{});c.restore()}
+  // Glasfaser-Knoten an den Höhlenwänden
+  [[.09,.34],[.91,.32],[.2,.6]].slice(0,L('knoten')).forEach((p,k)=>P.sprite(c,'erw_knoten',X(p[0]),Y(p[1])+bob(k,.5),S(.2),{glow:'rgba(80,255,230,.7)',a:.85+.15*Math.sin(t*2+k)}));
+  // Schwebende Inseln oben
+  [[.16,.18],[.34,.09],[.66,.09]].slice(0,L('insel')).forEach((p,k)=>P.sprite(c,'erw_insel',X(p[0]),Y(p[1])+bob(k+3),S(.17)));
+  // Sternenportal
+  if(L('portal')){const l=L('portal');c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(X(.84),Y(.27),0,X(.84),Y(.27),S(.2+.04*l));g.addColorStop(0,hsl((hue+260)%360,100,65,.25));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();P.sprite(c,'erw_portal',X(.84),Y(.27)+bob(7,.4),S(.2+.05*l),{rot:Math.sin(t*.3)*.04})}
+  // Erwachens-Kugel über dem Lotus
+  if(L('kugel'))P.sprite(c,'erw_kugel',X(.5),Y(.13)+bob(9),S(.2),{glow:'rgba(200,140,255,.9)',rot:t*.05});
+  // Shop-Inseln (antippbar)
+  for(const k in ISLES){const ix=ISLES[k][0]*W,iy=ISLES[k][1]*H+Math.sin(t*.5+ISLES[k][0]*9)*5;P.sprite(c,'erw_insel',ix,iy,Math.min(W,H)*.2,{glow:hsl((hue+180)%360,100,65,.6)})}
+  // Maschinenelfen-Wächter
+  [[.37,.6],[.63,.6],[.27,.38],[.73,.38]].slice(0,Math.min(4,L('waechter'))).forEach((p,k)=>P.sprite(c,'erw_waechter',X(p[0]),Y(p[1])+bob(k+5,1.4),S(.15),{flip:p[0]>.5}));
+ }
  raf=requestAnimationFrame(frame);
  return{set(s){const ol=JSON.stringify((st||{}).lvl);st={...st,...s};if(JSON.stringify(st.lvl)!==ol)tree=null},
   // Erleuchtung: Kern flammt auf, Basis wächst kurz, goldene Wellen, Lichtfontäne aus dem Kern

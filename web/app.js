@@ -169,7 +169,7 @@ $('nFr').onclick=()=>{SFX.init();const rs=(P.activeRooms||[]).map(x=>[`Partie ${
  pick('Mit Freunden spielen',[...rs,['Nachtschicht','Endzeit · bis 6 Spieler, Basis gegen Basis',toMulti],['Spirituelles Erwachen','Funkraum · ab 3 Spielern',()=>$('mSp').click()],['DAS AUGE in der Gruppe','Archiv · ab 3 Spielern',()=>$('mAu').click()]])};
 $('mWs').onclick=()=>{SFX.init();goRoom('mWs',renderBunker)};
 function renderEndzeit(){show('sEndzeit');loadWeek();try{renderStart2()}catch(e){console.error(e)}}
-function ezPic(){$('ezImg').src=bunkerPic(900,560)}
+function ezPic(){if(window.WELT){WELT.endRoom($('ezCv'));$('ezCv').__go&&$('ezCv').__go()}}
 function renderStart2(){setDoom(.35);$('hello').textContent='Willkommen im Bunker, '+name()+'.';const k=rankOf(P.pts);$('sRank').textContent=RANKS[k][1];
  const nx=RANKS[k+1];$('sRankBar').style.width=(nx?Math.round((P.pts-RANKS[k][0])/(nx[0]-RANKS[k][0])*100):100)+'%';$('sVor').textContent=P.vor.toLocaleString('de-DE');
  const[sn,sc]=stateOf(hpf());$('sCore').textContent=Math.round(hpNow())+' / '+maxHP();$('sCore').style.color=sc;$('sUp').textContent='Level '+bkLv()+' · '+usedSlots()+' Gadgets';$('hpTop').classList.remove('hide');topbar();
