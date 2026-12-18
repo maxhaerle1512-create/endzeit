@@ -4,13 +4,9 @@
 
 ## Versionen
 
-- **Live (`main`):** 1.3 „Bunkerwelt“, seit 18.12.2026 (Version `e7a7531`, GitHub-Lauf #101: Tests, Sicherung `backup-e7a7531` (90 Tage), Veröffentlichen alles grün). `main` wurde nur auf `dev` vorgespult, keine Datenbank-Änderungen.
-- **Testversion (`dev`):** 1.3 plus kleine Mehrspieler-Korrekturen (Zweig `v1-3-1-mehrspieler`, nicht live, wartet auf „passt“):
-  - Beim Aufdecken zeigen die Spielerleisten die HP von vorher, bis die Kampf-Animation den Schaden zeigt (vorher sprangen sie sofort, „Basis im Match“ erst danach). Merker `G.hpHold` in `app.js`.
-  - Spielerleiste oben auf dem Spielbildschirm ausgeblendet (steht dort schon unter dem Funkband), sonst überall wie vorher.
-  - Riss-Tafel als Stahl mit Messing und leichtem lila Schimmer (wie Erwachen) statt lila Rahmen.
-  - Geprüft im Nachbau mit Bot „Lena“ (PC + Handy, Akten 1–3 mit Riss): HP oben und in der Leiste immer gleich, keine Fehler. Astra-Review: 3 Randfälle gefunden und behoben.
-- Geprüft auf der Live-Seite: neue Bilder da (`img/ein_atom1_bg.webp`, `img/sh_musik.webp`, `img/akte_mappe.webp`), `iso.js`/`art.js` weg, Intro zeigt die gemalte Einschlag-Szene, keine Fehler in der Konsole.
+- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen, Version `da4b463` (GitHub-Lauf #106 grün: Tests, Sicherung `backup-da4b463` (90 Tage), Veröffentlichen). 1.3 selbst ging am 18.12. mit `e7a7531` (Lauf #101) live. Beide Male nur vorgespult, keine Datenbank-Änderungen.
+- Mehrspieler-Korrekturen (18.12., Zweig `v1-3-1-mehrspieler`): Beim Aufdecken zeigen die Spielerleisten die HP von vorher, bis die Kampf-Animation den Schaden zeigt (Merker `G.hpHold` in `app.js`); Spielerleiste oben auf dem Spielbildschirm ausgeblendet (steht dort unter dem Funkband); Riss-Tafel als Stahl mit Messing und leichtem lila Schimmer. Im Nachbau mit Bot „Lena“ geprüft (PC + Handy), Astra-Review mit 3 behobenen Randfällen.
+- Live geprüft: neue Bilder und Dateien da, Version stimmt, keine Fehler beim Laden.
 
 ## Was 1.3 ist (nur Aussehen, keine Spielregeln, Preise oder Server)
 
@@ -23,7 +19,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** Nutzer schaut die Mehrspieler-Korrekturen in der Testversion an; bei „passt“ `main` auf `dev` vorspulen (keine Datenbank-Änderungen). Im Mehrspieler nie gesehen: Endbildschirm und Notfunk. Aufgefallen: Im Warteraum zeigt die Spielerleiste „100 HP“, die Partie startet aber mit 200.
+- **Nächster Schritt (neuer Chat):** kleine Mehrspieler-Reste: Im Warteraum zeigt die Spielerleiste „100 HP“, die Partie startet aber mit 200. Endbildschirm und Notfunk im Mehrspieler nie gesehen: im Nachbau mit Bot „Lena“ durchspielen und Fehler beheben.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
 - Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) sind live, aber nie ausdrücklich freigegeben.
