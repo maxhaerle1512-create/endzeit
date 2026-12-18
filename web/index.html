@@ -657,6 +657,33 @@ body.lowhp #bg{box-shadow:inset 0 0 160px rgba(255,0,0,.45)}
 .r-ws{--rc:#c8ccd4;--rg:rgba(200,204,212,.18);--rb:#1a1c20}.r-or{--rc:#ffd23f;--rg:rgba(255,210,63,.22);--rb:#100c2a}
 .room.hurt{animation:rflick 2.4s infinite}@keyframes rflick{0%,92%,100%{filter:none}94%{filter:brightness(.55)}96%{filter:brightness(1.2)}}
 .homeweek{margin:0;padding:8px 12px;border-radius:10px;background:rgba(255,176,0,.08);border:1px solid rgba(255,176,0,.25)}.homeweek:empty{display:none}
+/* 1.3 Bunkerwelt */
+#sStart .whome{display:grid;gap:10px;margin-top:12px}#sStart .whome .acct{justify-content:flex-start}
+.wtop{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;margin:0 auto 0;max-width:720px;padding:8px 14px;background:linear-gradient(180deg,#1b1d22,#0c0d10);border:1px solid #6b5422;border-radius:12px 12px 0 0;box-shadow:inset 0 1px 0 rgba(255,220,140,.18),0 4px 14px rgba(0,0,0,.5);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%,0 10px)}
+.wlogo{display:flex;align-items:center;gap:8px;font:400 clamp(20px,5.6vw,30px)/1 'Black Ops One',Impact,sans-serif;letter-spacing:.06em;color:#eef3f7;text-shadow:0 1px 0 #000,0 0 12px rgba(150,200,255,.25)}.wlogo svg{width:1.05em;height:1.05em;color:#dfe8f0}
+.whp{display:flex;flex:1;justify-content:flex-end;flex-wrap:wrap;gap:4px 14px;font:700 clamp(13px,3.6vw,16px) Barlow,Arial;color:#e8e2cf}
+.wst{display:inline-flex;align-items:center;gap:5px;padding-left:12px;border-left:1px solid rgba(255,190,80,.35)}.wst svg{width:18px;height:18px}.wst b{font-weight:800}.wlv{color:#cdbb8a}
+.welt{position:relative;max-width:720px;margin:0 auto;overflow:hidden;border:1px solid #3a2f18;border-top:0;border-radius:0 0 14px 14px;background:#07080b;aspect-ratio:1024/1536;contain:layout paint}
+.wcam{position:absolute;inset:0;will-change:transform}
+.wbg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.wcab{position:absolute;filter:drop-shadow(0 0 6px rgba(255,200,110,.9)) drop-shadow(0 0 18px rgba(255,170,60,.55)) brightness(1.15);pointer-events:none}
+.wfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wband{position:absolute;left:30%;right:30%;top:44.05%;height:3.4%;display:grid;place-items:center;font:400 clamp(15px,4.2vw,30px)/1 'Black Ops One',Impact,sans-serif;letter-spacing:.14em;color:#c9ccd0;text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.25);pointer-events:none}
+.wroom{position:absolute;padding:0;border:0;border-radius:6% / 9%;background:transparent;cursor:pointer;transition:box-shadow .25s,background .25s}
+.wroom:hover,.wroom:focus-visible,.wroom.sel{outline:none;background:rgba(255,200,110,.07);box-shadow:inset 0 0 0 2px rgba(255,205,120,.75),inset 0 0 40px rgba(255,190,90,.25)}
+.wroom.zu{cursor:not-allowed}.wroom.zu:hover{background:rgba(0,0,0,.12);box-shadow:inset 0 0 0 2px rgba(150,150,150,.4)}
+.wroom.hurt{animation:rflick 2.4s infinite}
+.wplate{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;pointer-events:none;z-index:2}
+.wplate b{display:block;padding:clamp(3px,1vw,7px) clamp(12px,3.6vw,26px);font:600 clamp(12.5px,3.3vw,21px)/1.15 Barlow,Arial;color:#f4efe2;white-space:nowrap;background:linear-gradient(180deg,#26282d,#121317);border:1.5px solid #b8913c;box-shadow:inset 0 1px 0 rgba(255,230,170,.25),0 3px 8px rgba(0,0,0,.6);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);
+ background-image:radial-gradient(circle at 12px 50%,#c9a24e 0 1.6px,transparent 2.2px),radial-gradient(circle at calc(100% - 12px) 50%,#c9a24e 0 1.6px,transparent 2.2px),linear-gradient(180deg,#26282d,#121317)}
+.wplate small{margin-top:3px;padding:1px 7px;border-radius:6px;background:rgba(0,0,0,.6);font:700 clamp(10px,2.6vw,13px) Barlow,Arial;color:#ffcf6e;white-space:nowrap}.wplate small:empty{display:none}
+.wtri{position:absolute;width:3%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;background:transparent;cursor:pointer;z-index:3}
+.wtri::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#ffe08a,#c98a1a);clip-path:polygon(50% 6%,96% 90%,4% 90%);opacity:.9;filter:drop-shadow(0 0 4px #ffb000)}
+.wtri::after{content:"";position:absolute;inset:22%;background:#1a160f;clip-path:polygon(50% 18%,86% 84%,14% 84%)}
+.wtri:hover::before,.wtri:focus-visible::before{opacity:1;filter:drop-shadow(0 0 8px #ffd04d)}.wtri:focus-visible{outline:none}
+.welt.busy .wplate{opacity:0;transition:opacity .2s}.welt.busy .wroom{pointer-events:none}
+@media(max-width:620px){#sStart{margin:0 calc(-1 * max(3vw,12px))}.wtop,.welt{border-radius:0;border-left:0;border-right:0}}
+@media(prefers-reduced-motion:reduce){.wcam{transition:none!important}}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(10,8,6,.96);border-top:1px solid rgba(255,176,0,.35);backdrop-filter:blur(6px)}
 #nav button{display:grid;justify-items:center;gap:1px;padding:6px 2px;border:0;border-radius:10px;background:transparent;color:#cfc6a8;font:700 12.5px Barlow,Arial;cursor:pointer}#nav button span{font-size:19px;line-height:1}
 #nav button.on{color:#ffb000;background:rgba(255,176,0,.1)}#nav .npri{color:#100c06;background:#ffb000}#nav .npri.on{color:#100c06;background:#ffd23f}
@@ -693,20 +720,12 @@ body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav 
 <div id="gearOv" class="hide" role="dialog" aria-labelledby="gearH"><div class="outc" style="max-width:520px"><h2 id="gearH" style="font-size:clamp(28px,7vw,44px);color:var(--haz);text-shadow:0 0 24px rgba(255,210,63,.6)">GERÄTE</h2><p>Wähle bis zu 3 Geräte für dieses Krisenjahr. Jedes wirkt einmal, auf Stufe 3 zweimal. <span class="sm mut" id="gearCnt" style="display:block"></span></p><div class="preps" id="gearList" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"></div><div class="row" style="justify-content:center;gap:10px;margin-top:14px"><button class="btn pri" id="gearGo">Krisenjahr starten</button><button class="btn" id="gearX">Zurück</button></div></div></div><div id="decOv" class="hide" role="dialog" aria-labelledby="decH"><div class="outc"><h2 id="decH" style="color:var(--haz);text-shadow:0 0 24px rgba(255,210,63,.6)">LAGE</h2><p id="decQ" style="font-size:20px"></p><div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="btn pri" id="decY"></button><button class="btn" id="decN">Nein · nichts ändert sich</button></div></div></div><div id="outOv" class="hide" role="alertdialog" aria-labelledby="outH"><div class="outc"><h2 id="outH">NOTFUNK</h2><p id="outT"></p><button class="btn pri" id="outOk">Weiter einordnen</button></div></div>
 <div class="wrap">
 <section id="sStart" class="hide">
- <div class="mhead"><div><h1 class="mtitle">ENDZEIT</h1><p class="mut" style="margin:2px 0 0">Dein Bunker. Tippe einen Raum an oder starte unten eine Partie.</p></div>
-  <div class="acct"><span class="sm mut">Angemeldet als <b id="accName"></b></span><button class="btn sm2" id="bName">Name ändern</button><button class="btn sm2" id="bLogout">Abmelden</button></div></div>
- <form id="nameF" class="row hide" style="gap:6px;margin:0 0 10px"><input type="text" id="nmNew" maxlength="20" style="flex:1 1 140px" aria-label="Neuer Spielername"><button class="btn sm2">Speichern</button></form><span id="nameRow" class="hide"></span>
- <div class="bkhome">
-  <div class="bkpic"><img id="mEndImg" alt="Dein Bunker von außen"><div class="bkst" id="homeStat"></div></div>
-  <div class="schnitt" aria-label="Dein Bunker im Schnitt. Tippe einen Raum an.">
-   <span class="erde">Oberfläche · Luke</span>
-   <button class="room r-kz" id="mEnd"><span class="rkick">☢ Kommandozentrale</span><b>Krisen bestehen</b><small>Krisenjahr · Krise der Woche · Nachtschicht</small><span class="mstat" id="mEndSt"></span></button>
-   <button class="room r-ar" id="mAu"><canvas id="mAuCv"></canvas><span class="rkick">◉ Archiv</span><b>DAS AUGE</b><small>Theorien prüfen</small><span class="mstat" id="mAuSt"></span></button>
-   <button class="room r-fu" id="mSp"><canvas id="mSpCv"></canvas><span class="rkick">✦ Funkraum</span><b>Erwachen</b><small>Mit Freunden · Tagesfrage</small><span class="mstat" id="mSpSt"></span></button>
-   <button class="room r-ws" id="mWs"><span class="rkick">⚙ Werkstatt</span><b>Ausbau</b><small>Räume · Geräte · Reparatur</small><span class="mstat" id="mWsSt"></span></button>
-   <button class="room r-or" id="mOr"><canvas id="mOrCv"></canvas><span class="rkick">◬ Verschlossene Kammer</span><b>Der Orden</b><small>18 Prüfungen · Elite</small><span class="mstat" id="mOrSt"></span></button>
-  </div>
+ <div class="wtop" role="status"><span class="wlogo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 24 16 38 20 24 24 20 38 16 24 2 20 16 16z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>ENDZEIT</span><span class="whp" id="homeStat"></span></div>
+ <div id="weltBox"></div>
+ <div class="whome">
   <p class="sm homeweek" id="homeWeek"></p>
+  <div class="acct"><span class="sm mut">Angemeldet als <b id="accName"></b></span><button class="btn sm2" id="bName">Name ändern</button><button class="btn sm2" id="bLogout">Abmelden</button></div>
+  <form id="nameF" class="row hide" style="gap:6px;margin:0 0 10px"><input type="text" id="nmNew" maxlength="20" style="flex:1 1 140px" aria-label="Neuer Spielername"><button class="btn sm2">Speichern</button></form><span id="nameRow" class="hide"></span>
  </div>
 </section>
 
@@ -909,6 +928,6 @@ body.hasnav{padding-bottom:calc(78px + env(safe-area-inset-bottom))}body.hasnav 
 <script src="art.js"></script>
 <script src="cards.js"></script>
 <script src="bunker.js"></script><script src="iso.js"></script><script src="arena.js"></script><script src="spirit-base.js"></script><script src="auge-base.js"></script><script src="orden-base.js"></script>
-<script src="app.js"></script><script src="spirit.js"></script><script src="auge.js"></script><script src="orden.js"></script><script src="daily.js"></script>
+<script src="welt.js"></script><script src="app.js"></script><script src="spirit.js"></script><script src="auge.js"></script><script src="orden.js"></script><script src="daily.js"></script>
 </body>
 </html>
