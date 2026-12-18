@@ -777,6 +777,22 @@ body[data-scr=sPlay] #scrbg{opacity:1;background-image:radial-gradient(130% 70% 
 #pickOv .panel.pickbox{border:1.5px solid #b8913c;padding:18px 16px 14px;box-shadow:0 24px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,225,160,.1)}
 #pickH{padding:0 8px 8px;font-family:'Black Ops One',Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.05em;color:#f4efe2;border-bottom:1px solid rgba(184,145,60,.35)}
 #pickOv .picklist button{justify-content:start;border-radius:10px}#pickOv .picklist button b{font-size:16px}#pickOv .picklist button.pri b{font-size:18px}#pickOv .picklist button.pri small{font:600 13px Barlow,Arial;opacity:.85}
+/* 1.3 Punkt 11: Shop als Stahltafeln mit Messing (wie Punkt 9). Musik und Effekte zeigen gemalte Bilder (img/sh_*.webp) mit Schein in der Farbe des Artikels, dahinter die Werkstatt */
+body[data-scr=sShop]{background:transparent}body[data-scr=sShop] #scrbg{opacity:1;background-image:linear-gradient(rgba(11,7,6,.86),rgba(11,7,6,.92) 40%,rgba(11,7,6,.95)),url(img/werk_bg.webp)}
+#sShop .shi{border:1px solid #6b5422;border-radius:12px;background:var(--niet),var(--stahl);box-shadow:inset 0 1px 0 rgba(255,225,160,.09),inset 0 0 0 1px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.45)}
+#sShop .shi.on{border-color:#c9a24e;box-shadow:inset 0 1px 0 rgba(255,225,160,.14),0 0 0 1px rgba(201,162,78,.45),0 0 20px rgba(201,162,78,.25)}
+#sShop .shi b{color:#f4efe2}#sShop .shi p{color:#cfc6b0}
+#sShop .shart{border:1px solid #3e3218;background:#0a0b0d;box-shadow:inset 0 2px 8px rgba(0,0,0,.85)}
+#sShop .shsub{width:fit-content;padding:5px 26px;font-size:17px;letter-spacing:.08em;color:#f4efe2;text-shadow:0 1px 0 #000;border:1.5px solid #b8913c;box-shadow:inset 0 1px 0 rgba(255,230,170,.25),0 3px 8px rgba(0,0,0,.6);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
+ background:radial-gradient(circle at 13px 50%,#c9a24e 0 1.8px,transparent 2.4px),radial-gradient(circle at calc(100% - 13px) 50%,#c9a24e 0 1.8px,transparent 2.4px),linear-gradient(180deg,#26282d,#121317)}
+#sShop .btn:not(.pri,.on){border-color:#8a6d2e;background:linear-gradient(180deg,#2c2e33,#15161a);color:#f1e9d6;box-shadow:inset 0 1px 0 rgba(255,230,170,.16),0 2px 6px rgba(0,0,0,.5)}
+#sShop .btn:not(.pri,.on):hover:not(:disabled){border-color:#c9a24e;box-shadow:inset 0 1px 0 rgba(255,230,170,.22),0 0 14px rgba(201,162,78,.25)}
+#sShop :is(#shArea,.shfilter) .btn.on{border-color:#f0d08a;background:linear-gradient(180deg,#e6bd62,#a9802f);color:#1a1208;box-shadow:inset 0 1px 0 rgba(255,245,210,.5),0 0 14px rgba(201,162,78,.35)}
+#shArea .btn img{width:24px;height:24px;object-fit:contain;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.shsym{position:relative;display:grid;place-items:center;width:100%;height:100px}
+.shsym::before{content:"";position:absolute;left:50%;top:50%;width:96px;height:80px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,var(--ic),transparent);opacity:.5;filter:blur(8px)}
+.shsym img{position:relative;height:90px;width:auto;max-width:92%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.75))}
+@media(max-width:520px){.shsym{height:66px}.shsym::before{width:66px;height:54px}.shsym img{height:60px}#shArea .btn img{width:20px;height:20px}}
 </style>
 </head>
 <body>
@@ -991,7 +1007,7 @@ body[data-scr=sPlay] #scrbg{opacity:1;background-image:radial-gradient(130% 70% 
 <section id="sShop" class="hide">
  <div class="hud"><h2>Shop</h2><div class="row" style="gap:10px"><span class="vorr">Vorräte <b id="shVor">0</b></span><button class="btn" id="shBack">Zurück</button></div></div>
  <p class="sm mut" style="margin:-4px 0 6px">Bunker, Musik und Effekte kosten Vorräte. Archiv und Funkraum kosten ✦ Relikte. Alles lässt sich vorher anhören oder anprobieren.</p>
- <div class="row" id="shArea" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn tab" data-a="bunker">🛡 Bunker</button><button class="btn tab" data-a="archiv">◉ Archiv</button><button class="btn tab" data-a="funk">✦ Funkraum</button><button class="btn tab" data-a="sound">🎵 Musik</button><button class="btn tab" data-a="vis">✨ Effekte</button></div>
+ <div class="row" id="shArea" style="gap:6px;margin-bottom:10px;flex-wrap:wrap"><button class="btn tab" data-a="bunker"><img src="img/nav_home.webp" alt="">Bunker</button><button class="btn tab" data-a="archiv"><img src="img/au_akten.webp" alt="">Archiv</button><button class="btn tab" data-a="funk"><img src="img/g_funk.webp" alt="">Funkraum</button><button class="btn tab" data-a="sound"><img src="img/sh_musik.webp" alt="">Musik</button><button class="btn tab" data-a="vis"><img src="img/sh_effekt.webp" alt="">Effekte</button></div>
  <p class="sm mut hide" id="shHint" style="margin:-2px 0 10px">Musik und Effekte für Funkraum und Archiv findest du in deren Bereichen.</p>
  <div class="row hide" id="shTabs" style="gap:8px;margin-bottom:12px"><button class="btn tab" data-cat="sound" data-lbl="🎵 Sound">🎵 Sound</button><button class="btn tab" data-cat="vis" data-lbl="✨ Visuals">✨ Visuals</button><button class="btn tab" data-cat="bunker" data-lbl="🛡 Bunker">🛡 Bunker</button></div>
  <div class="shfilter" id="shFilter"><button class="btn on" data-f="alle">Alle</button><button class="btn" data-f="kauf">Kann ich kaufen</button><button class="btn" data-f="meins">Gekauft</button></div>

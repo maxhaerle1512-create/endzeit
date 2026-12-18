@@ -322,7 +322,7 @@ const owns=it=>it.pr===0||P.own.includes(it.id);
 function applyEq(){SFX.style(P.eq.sfx);if(SFX.track!==P.eq.music)SFX.music(P.eq.music);document.body.className=document.body.className.replace(/\b(th|fx)-\S+/g,'').trim();document.body.classList.add('th-'+P.eq.theme);
  Object.keys(P.eq.tog).forEach(k=>{if(P.eq.tog[k])document.body.classList.add('fx-'+k)});parts=[]}
 let shopCat='bunker',shF='alle';
-function renderShop(){$('shVor').textContent=P.vor.toLocaleString('de-DE');document.querySelectorAll('#shArea [data-a]').forEach(b=>{b.classList.toggle('on',b.dataset.a===shopCat);if(!b.dataset.lbl)b.dataset.lbl=b.textContent;const n=['bunker','sound','vis'].includes(b.dataset.a)?SHOP.filter(i=>i.cat===b.dataset.a&&!owns(i)&&i.pr&&P.vor>=i.pr).length:0;b.innerHTML=esc(b.dataset.lbl)+(n?` <span class="shcnt">· ${n}</span>`:'')});$('shHint').classList.toggle('hide',shopCat==='bunker');document.querySelectorAll('#shTabs [data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
+function renderShop(){$('shVor').textContent=P.vor.toLocaleString('de-DE');document.querySelectorAll('#shArea [data-a]').forEach(b=>{b.classList.toggle('on',b.dataset.a===shopCat);if(!b.dataset.lbl)b.dataset.lbl=b.innerHTML;const n=['bunker','sound','vis'].includes(b.dataset.a)?SHOP.filter(i=>i.cat===b.dataset.a&&!owns(i)&&i.pr&&P.vor>=i.pr).length:0;b.innerHTML=b.dataset.lbl+(n?` <span class="shcnt">· ${n}</span>`:'')});$('shHint').classList.toggle('hide',shopCat==='bunker');document.querySelectorAll('#shTabs [data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
  document.querySelectorAll('#shTabs [data-cat]').forEach(b=>{const n=SHOP.filter(i=>i.cat===b.dataset.cat&&!owns(i)&&i.pr&&P.vor>=i.pr).length;b.innerHTML=b.dataset.lbl+(n?` <span class="shcnt">· ${n} kaufbar</span>`:'')});
  document.querySelectorAll('#shFilter [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===shF));
  const items=SHOP.filter(i=>i.cat===shopCat&&(shF==='alle'||shF==='meins'&&owns(i)||shF==='kauf'&&!owns(i)&&P.vor>=(i.pr||0)&&!(i.need&&!P.own.includes(i.need)))),subs=[...new Set(items.map(i=>i.sub))];
@@ -336,8 +336,12 @@ const openShop=()=>{SFX.tap();renderShop();show('sShop');refreshMe().then(()=>{i
 function shopArt(i){const k=i.eq?i.eq[1]:i.tog||i.id;
  if(i.cat==='bunker'&&i.sub==='Welt'){const key='w_'+k;if(!thumbs[key])thumbs[key]=WERK.thumb({lv:{gen:2,cmd:2,lager:2,werk:2},hpf:1,gad:{abc:1},world:k,deko:{},rfr:{}},'out',300,190);return`<img alt="" src="${thumbs[key]}" style="width:100%;display:block">`}
  if(i.cat==='bunker'&&i.sub==='Deko')return`<img alt="" src="img/d_${k}.webp" style="height:100%;max-height:110px;width:auto;max-width:100%;display:block;margin:0 auto;object-fit:contain">`;
- const ic={Musik:'♫','Effekt-Paket':'✹',Partikel:'✦',Farbthema:'◐',Effekt:'⚡',Deko:'⌂',Ausrüstung:'⛨'}[i.sub]||'•';
- const col={th:{std:'#ff6a1a',toxic:'#7dff3a',eis:'#3fd0ff',neon:'#ff3fd0',gold:'#ffb800'}}.th[k]||{glut:'#ff8a2a',asche:'#9a8a80',schnee:'#e8f0ff',radio:'#7dff3a',funken:'#5fd0ff',matrix:'#3aff6a'}[k]||'#ffd23f';
+ // 1.3: Musik und Effekte mit gemaltem Bild je Gruppe, dahinter ein Schein in der Farbe des Artikels
+ const col=(i.sub==='Farbthema'?{std:'#ff6a1a',toxic:'#7dff3a',eis:'#3fd0ff',neon:'#ff3fd0',gold:'#ffb800',blut:'#ff1a3a',void:'#8a5cff',diamant:'#7fe8ff'}[k]:{glut:'#ff8a2a',asche:'#9a8a80',schnee:'#e8f0ff',radio:'#7dff3a',funken:'#5fd0ff',matrix:'#3aff6a',gluehw:'#d8ff6a',gold:'#ffd24a',
+  blitz:'#a8d8ff',glitch:'#ff3fd0',beben:'#c8905a',nebel:'#7dff3a',aurora:'#5fffb0',retro:'#7dff3a',scifi:'#5fd0ff',kristall:'#bff6ff',heavy:'#c8905a',symph:'#ffd24a'}[k])||'#ffb000';
+ const sym={Musik:'musik','Effekt-Paket':'sfx',Partikel:'partikel',Farbthema:'thema',Effekt:'effekt'}[i.sub];
+ if(sym)return`<span class="shsym" style="--ic:${col}"><img alt="" src="img/sh_${sym}.webp"></span>`;
+ const ic={Deko:'⌂',Ausrüstung:'⛨'}[i.sub]||'•';
  return`<span class="shic" style="--ic:${col}">${ic}</span>`}
 $('shFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;shF=b.dataset.f;SFX.tap();renderShop()});
 $('shArea').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;SFX.tap();

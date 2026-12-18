@@ -16,7 +16,7 @@ Sortiert danach, wie oft man es im Spiel sieht. „Bilder vorhanden“ heißt: A
 | 8 | ~~Intro und Anmeldung~~ | **erledigt 18.12.:** nach der Einschlag-Szene erscheint der Bunker im Schneesturm, Anmelde-Kasten in Bernstein statt Grün. Die Einschlag-Szene ist jetzt auch gemalt: Stadt im Tal unter dem Bunkerberg, je Katastrophe (Atom, Sonnensturm, Meteor) ein Bild davor und eins nach dem Blitz, der Meteor fliegt einzeln ein (Bilder `ein_*`, Aufträge in `r7`) | – |
 | 9 | ~~Untere Hälfte der Modus-Seiten und Menüs~~ | **erledigt 18.12.:** Stahltafeln mit Messingrand und Nieten wie im Spielbildschirm (Endzeit: Rang, Vitrine, Spielen, Mehrspieler, Tagesfrage; Erwachen und Auge mit leichtem Farbschimmer ihrer Welt). Überschrift „Spielen“ als Messingschild, Knöpfe und Code-Felder in Stahl. Menüs „Partie starten“, „Mit Freunden spielen“, „Kommandozentrale“ als Messingtafel | – |
 | 10 | ~~Leiste unten~~ | **erledigt 18.12.:** 4 gemalte Symbole | – |
-| 11 | **Shop: Musik und Effekte** | Geprüft 18.12. (Nachbau PC und Code): noch ganz alter Stil. Alle 12 Musik- und 19 Effekte-Karten sind schwarze Kästen mit einem einfachen Zeichen (Note, Stern, Halbkreis, Blitz); Reiter oben mit einfachen Zeichen; Hintergrund schlicht schwarz. Farbthemen färben nur alte Teile (Knöpfe, Überschriften, Glühen), in den gemalten Räumen sieht man sie kaum. Partikel liegen laut Code hinter den gemalten Bildern (im Spiel nicht geprüft). Vorschlag: Karten als Stahl mit Messing wie Punkt 9 (ohne Bilder) plus 5 gemalte Symbole (Musik, Effekt-Paket, Partikel, Farbthema, Effekt). Entscheidung des Nutzers offen | 5 neue (Vorschlag) |
+| 11 | ~~Shop: Musik und Effekte~~ | **erledigt 18.12.:** Karten als Stahl mit Messing und Nieten wie Punkt 9, Bildfeld als dunkle Stahlmulde. Musik und Effekte mit 5 gemalten Bildern (Plattenspieler, Sirene, Glaskugel mit Funken, Scheinwerfer mit Farbfiltern, Röhrenmonitor; `sh_*.webp`), dahinter ein Schein in der Farbe des Artikels. Reiter mit kleinen gemalten Bildern statt Zeichen, Überschriften als Messingschild, dahinter die Werkstatt stark abgedunkelt. Nicht geändert: Farbthemen färben weiter nur alte Teile, Partikel liegen hinter den gemalten Bildern | – |
 
 ## Aufräumen (unsichtbar)
 
@@ -28,4 +28,5 @@ Erledigt 18.12.: `web/iso.js` und `web/art.js` (53 gezeichnete Aktenbilder) gel�
 2. ~~Ein Bildpaket bei Astra als Bündel: Punkte 2–5, 8, 10, 11.~~ **Erledigt 18.12.** (11 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r5`)
 3. ~~Großer Block: Spielbildschirm Endzeit (Punkt 1).~~ **Erledigt 18.12.** (11 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r6`)
 4. ~~Punkt 9 (nur Rahmen und Farben).~~ **Erledigt 18.12.**
-5. ~~Einschlag-Szene im Intro.~~ **Erledigt 18.12.** (7 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r7`). Offen: nur noch Punkt 11 (Shop: Musik und Effekte).
+5. ~~Einschlag-Szene im Intro.~~ **Erledigt 18.12.** (7 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r7`).
+6. ~~Punkt 11 (Shop: Musik und Effekte).~~ **Erledigt 18.12.** (5 Bilder, Auftrag in `../endzeit-werkzeuge/bilder/r8`). Damit ist die Liste abgearbeitet.
