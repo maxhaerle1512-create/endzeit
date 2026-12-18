@@ -23,7 +23,7 @@ Sortiert danach, wie oft man es im Spiel sieht. „Bilder vorhanden“ heißt: A
 - `web/iso.js` (alter Bunker) wird nirgends mehr benutzt, wird aber bei jedem Start geladen. Kann weg.
 - `web/bunker.js` wird nur noch für die Art der Treffer im Spiel gebraucht (`kindOf`), der Rest ist alt.
 
-## Vorschlag für die Reihenfolge
+## Reihenfolge (vom Nutzer am 18.12. bestätigt)
 
 1. **Schnell und ohne Astra:** Punkte 6 und 7 (vorhandene Bilder einsetzen), dazu Aufräumen.
 2. **Ein Bildpaket bei Astra** als Bündel (erster echter Bündeltest): Endbildschirm, Intro, Spielhintergründe für Das Auge, Erwachen und den Warteraum, Symbole für die Leiste (Punkte 2–5, 8, 10, 11).

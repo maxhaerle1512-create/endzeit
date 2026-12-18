@@ -17,7 +17,7 @@ Fertig auf `dev`:
 - `web/orseq.js` Orden-Sequenz, `orden-base.js` gemalte Halle (Tür öffnet nur für Elite, Säulen zeigen echten Fortschritt)
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
-Offen: was noch im alten Stil ist, mit Vorschlag für die Reihenfolge: `docs/1_3_alter_stil.md`. Nächster Schritt: vorhandene Bilder in die Läden von Erwachen und Auge und in die Geräte-Auswahl einsetzen.
+Offen: was noch im alten Stil ist, mit Vorschlag für die Reihenfolge: `docs/1_3_alter_stil.md`. Reihenfolge bestätigt. Nächster Schritt: vorhandene Bilder in die Läden von Erwachen und Auge und in die Geräte-Auswahl einsetzen.
 
 ## Entscheidungen des Nutzers
 
