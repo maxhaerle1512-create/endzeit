@@ -20,14 +20,15 @@ Fertig auf `dev`:
 - Aufgeräumt: `iso.js` gelöscht, `bunker.js` nur noch `kindOf`
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
-Offen: was noch im alten Stil ist, mit Reihenfolge: `docs/1_3_alter_stil.md`. Schritte 1 und 2 erledigt. Nächster Schritt: 3, Spielbildschirm Endzeit mit den Aktenbildern. Vorher mit dem Nutzer klären: jede der 53 Akten ein eigenes Bild oder eine gemalte Aktenmappe mit Kategorie-Bild (etwa 8–10 Bilder). Danach noch Punkt 9 (untere Hälfte der Modus-Seiten, nur Rahmen und Farben) und die gezeichnete Einschlag-Szene im Intro.
+Offen: was noch im alten Stil ist, mit Reihenfolge: `docs/1_3_alter_stil.md`. Schritte 1 und 2 erledigt. Nächster Schritt: 3, Spielbildschirm Endzeit: eine gemalte Aktenmappe plus je ein Bild pro Krisen-Art (8 Arten aus `DK_TYPES` in `web/cards.js`: Atom & Krieg, Klima & Natur, KI, Biologie & Seuchen, Technik & Netze, Weltall, Gesellschaft, Internet-Mythos). Danach noch Punkt 9 (untere Hälfte der Modus-Seiten, nur Rahmen und Farben) und die gezeichnete Einschlag-Szene im Intro.
 
 ## Entscheidungen des Nutzers
 
 - Einordnen (Punkte) und Schützen (Energie) bleiben getrennt.
 - Licht + Indizien → Relikte 1:1. Alter Orden-Fortschritt: 400 Punkte = 1 Prüfung.
 - Riss-Texte und „Die letzte Nacht“ freigegeben. Kosmisches Bewusstsein / Allsehendes Auge nur als Elite-Belohnung.
-- Hauptansicht 1.3 gefällt („das passt, sehr gut“).
+- Hauptansicht 1.3 gefällt („das passt, sehr gut“). Bildpaket Schritt 2 freigegeben („passt“).
+- Aktenbilder (1.3 Schritt 3): Aktenmappe mit Kategorie-Bildern, nicht 53 einzelne Bilder (18.12.).
 
 ## Noch offen (älter)
 

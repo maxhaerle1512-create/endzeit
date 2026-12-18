@@ -26,4 +26,4 @@ Erledigt 18.12.: `web/iso.js` gelöscht, `web/bunker.js` enthält nur noch `kind
 
 1. ~~Schnell und ohne Astra: Punkte 6 und 7, dazu Aufräumen.~~ **Erledigt 18.12.**
 2. ~~Ein Bildpaket bei Astra als Bündel: Punkte 2–5, 8, 10, 11.~~ **Erledigt 18.12.** (11 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r5`)
-3. **Großer Block:** Spielbildschirm Endzeit mit 53 Aktenbildern (Punkt 1). Vorher mit dir klären, ob jede Akte ein eigenes Bild braucht oder eine gemalte Aktenmappe mit Kategorie-Bild reicht. Die zweite Variante braucht nur etwa 8–10 Bilder.
+3. **Großer Block:** Spielbildschirm Endzeit (Punkt 1). **Entschieden 18.12.:** gemalte Aktenmappe mit Kategorie-Bild, also eine Mappe plus 8 Bilder (eins pro Krisen-Art), nicht 53 einzelne.
