@@ -14,7 +14,7 @@ Sortiert danach, wie oft man es im Spiel sieht. „Bilder vorhanden“ heißt: A
 | 6 | ~~Läden „Shop der Basis“ (Erwachen) und „Shop der Kammer“ (Das Auge)~~ | **erledigt 18.12.:** Gadgets mit Bild, Musik und Effekte mit Ausschnitt des Hintergrunds | – |
 | 7 | ~~Geräte-Auswahl vor dem Krisenjahr~~ | **erledigt 18.12.:** jedes Gerät mit Bild | – |
 | 8 | ~~Intro und Anmeldung~~ | **erledigt 18.12.:** nach der Einschlag-Szene erscheint der Bunker im Schneesturm, Anmelde-Kasten in Bernstein statt Grün. Die Einschlag-Szene selbst (Stadt-Silhouette) ist noch gezeichnet | – |
-| 9 | **Untere Hälfte der Modus-Seiten** (Spielen, Mehrspieler, Tagesfrage, Vitrine, Rang) und die Menüs „Partie starten“ / „Mit Freunden spielen“ | einfache dunkle Kästen | keine; nur Rahmen und Farben angleichen |
+| 9 | ~~Untere Hälfte der Modus-Seiten und Menüs~~ | **erledigt 18.12.:** Stahltafeln mit Messingrand und Nieten wie im Spielbildschirm (Endzeit: Rang, Vitrine, Spielen, Mehrspieler, Tagesfrage; Erwachen und Auge mit leichtem Farbschimmer ihrer Welt). Überschrift „Spielen“ als Messingschild, Knöpfe und Code-Felder in Stahl. Menüs „Partie starten“, „Mit Freunden spielen“, „Kommandozentrale“ als Messingtafel | – |
 | 10 | ~~Leiste unten~~ | **erledigt 18.12.:** 4 gemalte Symbole | – |
 | 11 | **Shop-Kleinigkeiten** | Lichterketten haben seit 18.12. ein Bild. Musik und Effekte nicht geprüft | – |
 
@@ -27,4 +27,4 @@ Erledigt 18.12.: `web/iso.js` und `web/art.js` (53 gezeichnete Aktenbilder) gel�
 1. ~~Schnell und ohne Astra: Punkte 6 und 7, dazu Aufräumen.~~ **Erledigt 18.12.**
 2. ~~Ein Bildpaket bei Astra als Bündel: Punkte 2–5, 8, 10, 11.~~ **Erledigt 18.12.** (11 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r5`)
 3. ~~Großer Block: Spielbildschirm Endzeit (Punkt 1).~~ **Erledigt 18.12.** (11 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r6`)
-4. Offen: Punkt 9 und die Einschlag-Szene im Intro.
+4. ~~Punkt 9 (nur Rahmen und Farben).~~ **Erledigt 18.12.** Offen: die Einschlag-Szene im Intro.

@@ -18,10 +18,11 @@ Fertig auf `dev`:
 - Läden von Erwachen und Das Auge und die Geräte-Auswahl zeigen die gemalten Bilder (`spirit.js`, `auge.js`, `app.js`)
 - Bildpaket (Schritt 2): Intro mit Bunker im Schneesturm (`#ibg`), Endbildschirm Überlebt/Zerstört, Hintergründe für Auge, Erwachen und Warteraum Nachtschicht (`#scrbg`, gesteuert über `body[data-scr]` aus `show()`), gemalte Symbole in der Leiste, Lichterkette im Shop
 - Spielbildschirm Endzeit (Schritt 3): gemalte Aktenmappe (`akte_mappe`) mit Foto und Klammer. Vor der Auswertung zeigt das Foto „unbekannt“ (Radar), danach das Bild der Art (`k_<art>.webp`, 8 Stück); auch die Kärtchen in Tierliste und Zeitstrahl. Die Art bleibt bis zur Auswertung geheim (Mythos ist immer „Quatsch“). Dahinter der Endzeit-Raum (`#scrbg`), Laufschrift als Funkband, Tierliste in Stahl mit leuchtenden Buchstaben, Fenster „Lage“ und „Notfunk“ als Metalltafeln
+- Modus-Seiten und Menüs (Punkt 9): untere Hälfte von Endzeit, Erwachen und Auge sowie die Menüs als Stahltafeln mit Messingrand und Nieten (nur CSS am Ende von `web/index.html`, Abschnitt „1.3 Punkt 9“). Erwachen und Auge behalten einen leichten Farbschimmer
 - Aufgeräumt: `iso.js` und `art.js` (53 gezeichnete Aktenbilder) gelöscht, `bunker.js` nur noch `kindOf`
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
-Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–3 erledigt. Übrig: Punkt 9 (untere Hälfte der Modus-Seiten und Menüs, nur Rahmen und Farben, ohne Bilder) und die gezeichnete Einschlag-Szene im Intro. Im Mehrspieler ist der neue Spielbildschirm nur im Code geprüft, nicht im Nachbau gespielt.
+Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–3 und Punkt 9 erledigt. Übrig: die gezeichnete Einschlag-Szene im Intro (Stadt-Silhouette) und Shop-Kleinigkeiten (Musik, Effekte nicht geprüft). Im Mehrspieler ist der neue Spielbildschirm nur im Code geprüft, nicht im Nachbau gespielt.
 
 ## Entscheidungen des Nutzers
 
