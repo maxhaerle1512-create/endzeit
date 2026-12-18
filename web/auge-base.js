@@ -112,7 +112,7 @@ function mount(cv,opt={}){
   const v=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.65)');c.fillStyle=v;c.fillRect(0,0,W,H);
   if(vis)raf=requestAnimationFrame(frame)}
  // 1.3 Gemaltes Archiv (Astra): Hintergrund + freigestellte Gadgets nach Ausbaustufe
- function painted(c,t,glow,en,all,neon){const P=PAINT,r=P.cover(c,'auge_bg',W,H,.5,.42);const X=f=>r.x+f*r.w,Y=f=>r.y+f*r.h,S=f=>f*r.h;
+ function painted(c,t,glow,en,all,neon){const P=PAINT,r=P.cover(c,'auge_bg',W,H,.5,.42);const X=f=>r.x+f*r.w,Y=f=>r.y+f*r.h,S=f=>f*r.h,sp={},M=(k,x,y,h)=>{sp[k]=[x,y,h]};
   let fl=1;if(F('flackern'))fl=.6+.4*Math.abs(Math.sin(t*23))*(Math.sin(t*1.3)>.6?.3:1);
   // Neon-Auge an der Rückwand leuchtet und färbt den Raum rot
   c.save();c.globalCompositeOperation='lighter';let g=c.createRadialGradient(X(.5),Y(.35),0,X(.5),Y(.35),S(.75));g.addColorStop(0,`rgba(255,30,45,${(.12+.1*Math.sin(t*1.1)+.15*glow+.3*aha)*fl})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -120,26 +120,27 @@ function mount(cv,opt={}){
   // Lampe auf dem Schreibtisch
   g=c.createRadialGradient(X(.44),Y(.52),0,X(.44),Y(.52),S(.22));g.addColorStop(0,`rgba(255,190,110,${.16+.04*Math.sin(t*3)})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();
   // Beweis-Pinnwand links, wächst mit der Stufe
-  const pl=L('pinnwand');let pin=null;if(pl){const h=S(.26+.04*pl);pin={x:X(.12),y:Y(.42),h};P.sprite(c,'au_pinnwand',pin.x,pin.y,h)}
+  const pl=L('pinnwand');let pin=null;if(pl){const h=S(.26+.04*pl);pin={x:X(.12),y:Y(.42),h};P.sprite(c,'au_pinnwand',pin.x,pin.y,h);M('pinnwand',pin.x,pin.y,h)}
   // Überwachungs-Bildschirme rechts
   const MP=[[.88,.3],[.88,.5],[.79,.2],[.79,.4],[.79,.6]],mons=MP.slice(0,L('monitor')).map(p=>({x:X(p[0]),y:Y(p[1]),h:S(.17)}));
-  mons.forEach((m,k)=>{P.sprite(c,'au_monitor',m.x,m.y,m.h,{flip:true,a:(.85+.15*Math.sin(t*3+k))*(F('flackern')?fl:1)});
+  mons.forEach((m,k)=>{M('monitor',m.x,m.y,m.h);P.sprite(c,'au_monitor',m.x,m.y,m.h,{flip:true,a:(.85+.15*Math.sin(t*3+k))*(F('flackern')?fl:1)});
    if(F('rauschen')&&!mini)for(let i=0;i<40;i++){c.fillStyle=`rgba(255,220,220,${Math.random()*.3})`;c.fillRect(m.x-m.h*.38+Math.random()*m.h*.6,m.y-m.h*.3+Math.random()*m.h*.45,1.5,1.5)}});
   // Rote Fäden: Pinnwand ↔ Bildschirme/Akten
   const fdl=L('faden');if(fdl&&pin){c.save();c.strokeStyle=`rgba(255,40,50,${.55+.25*Math.sin(t*2)})`;c.lineWidth=Math.max(1,S(.003));c.shadowColor='#ff2a3d';c.shadowBlur=F('leucht')?10:4;
    const ends=[...mons.map(m=>[m.x-m.h*.4,m.y]),[X(.47),Y(.6)],[X(.5),Y(.3)]];for(let k=0;k<fdl*3;k++){const a=[pin.x-pin.h*.4+((k*53)%100)/100*pin.h*.8,pin.y-pin.h*.3+((k*37)%100)/100*pin.h*.6],e=ends[k%ends.length];
-    c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo((a[0]+e[0])/2,Math.max(a[1],e[1])+S(.06),e[0],e[1]);c.stroke()}c.restore()}
+    c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo((a[0]+e[0])/2,Math.max(a[1],e[1])+S(.06),e[0],e[1]);c.stroke();M('faden',(a[0]+e[0])/2,(a[1]+e[1])/2+S(.03),S(.16))}c.restore()}
   // Aktenschränke am Boden
-  [[.07,.74],[.93,.75],[.2,.8]].slice(0,L('akten')).forEach((p,k)=>P.sprite(c,'au_akten',X(p[0]),Y(p[1]),S(.34),{flip:p[0]>.5}));
+  [[.11,.76],[.89,.77],[.25,.84]].slice(0,L('akten')).forEach((p,k)=>{P.sprite(c,'au_akten',X(p[0]),Y(p[1]),S(.34),{flip:p[0]>.5});M('akten',X(p[0]),Y(p[1]),S(.34))});
   // Kamera-Augen an der Decke
-  [[.13,.1],[.87,.1]].slice(0,L('kamera')).forEach((p,k)=>{const a=Math.sin(t*.6+k*2)*.12;P.sprite(c,'au_kamera',X(p[0]),Y(p[1]),S(.13),{flip:p[0]>.5,rot:a});
+  [[.13,.1],[.87,.1]].slice(0,L('kamera')).forEach((p,k)=>{const a=Math.sin(t*.6+k*2)*.12;P.sprite(c,'au_kamera',X(p[0]),Y(p[1]),S(.13),{flip:p[0]>.5,rot:a});M('kamera',X(p[0]),Y(p[1]),S(.13));
    c.save();c.globalCompositeOperation='lighter';const gg=c.createRadialGradient(X(p[0]+(p[0]>.5?-.03:.03)),Y(p[1]+.01),0,X(p[0]),Y(p[1]),S(.05));gg.addColorStop(0,'rgba(255,40,50,.5)');gg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gg;c.fillRect(0,0,W,H);c.restore()});
   // Allsehendes Auge schwebt über dem Neon-Auge
   if(all){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i/14*TAU+t*.1;c.strokeStyle=`rgba(255,200,80,${.06+.05*Math.sin(t*2+i)})`;c.lineWidth=2;c.beginPath();c.moveTo(X(.5),Y(.13));c.lineTo(X(.5)+Math.cos(a)*S(.5),Y(.13)+Math.sin(a)*S(.5));c.stroke()}c.restore();
-   P.sprite(c,'au_allsehend',X(.5),Y(.12)+Math.sin(t*.7)*S(.01),S(.2),{glow:'rgba(255,170,60,.8)'})}
+   P.sprite(c,'au_allsehend',X(.5),Y(.12)+Math.sin(t*.7)*S(.01),S(.2),{glow:'rgba(255,170,60,.8)'});M('allsehend',X(.5),Y(.12),S(.2))}
   // Große Enthüllung: Lichtstrahl und leuchtendes Dossier auf dem Tisch
   if(en){c.save();c.globalCompositeOperation='lighter';const pg=c.createLinearGradient(0,0,0,Y(.62));pg.addColorStop(0,`rgba(255,240,200,${.04+aha*.2})`);pg.addColorStop(1,`rgba(255,220,150,${.18+aha*.3})`);c.fillStyle=pg;c.beginPath();c.moveTo(X(.48),0);c.lineTo(X(.52),0);c.lineTo(X(.56),Y(.62));c.lineTo(X(.42),Y(.62));c.fill();c.restore();
-   P.sprite(c,'au_enthuellung',X(.49),Y(.55),S(.17),{glow:'rgba(255,230,160,.9)'})}
+   P.sprite(c,'au_enthuellung',X(.49),Y(.55),S(.17),{glow:'rgba(255,230,160,.9)'});M('enthuellung',X(.49),Y(.55),S(.17))}
+  if(st.focus&&sp[st.focus]&&!mini)P.mark(c,...sp[st.focus],t)
  }
  raf=requestAnimationFrame(frame);
  return{set(s){const k=JSON.stringify(s.lvl||{});if(k!==JSON.stringify(st.lvl||{}))lay=null;st={...st,...s}},aha(){aha=1;if(!raf&&alive&&vis)raf=requestAnimationFrame(frame)},

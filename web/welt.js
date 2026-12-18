@@ -21,7 +21,7 @@ function html(){return `<div class="welt" id="welt"><div class="wcam" id="wcam">
  <div class="wband" aria-hidden="true">SPIELMODI</div>
  ${RAEUME.map(R=>`<button class="wroom${R.zu?' zu':''}" id="${R.id}" style="${box(R.r)}" aria-label="${R.zu?'Verschlossener Bereich, bald ein neuer Spielmodus':R.name}"></button>${R.p?`<div class="wplate" style="left:${R.p[0]/W*100}%;top:${R.p[1]/H*100}%"><b>${R.name}</b><small id="${R.id}St"></small></div>`:''}`).join('')}
  <button class="wtri" id="mOr" style="left:${412/W*100}%;top:${505/H*100}%" aria-label="Ein goldenes Dreieck in der Wand"></button>
-</div></div>`}
+</div><div class="wfade" id="wfade" aria-hidden="true"></div></div>`}
 function box(r){return `left:${r[0]/W*100}%;top:${r[1]/H*100}%;width:${r[2]/W*100}%;height:${r[3]/H*100}%`}
 
 function mount(el){el.innerHTML=html();root=$('welt');cv=$('wfx');cx=cv.getContext('2d');cab=$('wcab');
@@ -29,7 +29,7 @@ function mount(el){el.innerHTML=html();root=$('welt');cv=$('wfx');cx=cv.getConte
  new ResizeObserver(size).observe(root);size();place();
  if('IntersectionObserver'in window)new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)loop()}).observe(root);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});loop()}
-function size(){const w=root.clientWidth,d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d)}
+function size(){const w=root.clientWidth;if(!w)return;const d=Math.min(1.25,devicePixelRatio||1);cv.width=Math.round(w*d);cv.height=Math.round(w*H/W*d)}
 function place(){const w=SHAFT.w,h=w*332/200;cab.style.cssText=`left:${(SHAFT.x-w/2)/W*100}%;width:${w/W*100}%;top:${(cabY-h)/H*100}%`}
 
 // Bewegung
@@ -69,18 +69,26 @@ function frame(t){const s=cv.width/W,T=t/1000;cx.setTransform(1,0,0,1,0,0);cx.cl
 }
 function loop(){if(raf||!root)return;const step=t=>{raf=0;if(!vis||document.hidden||!root.offsetParent)return;if(anim)anim(t);frame(RED.matches?0:t);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 
-// Fahrt und Kamera
+// Fahrt und Kamera: Kabine fährt zur Etage, die Kamera fliegt in den Raum (Raum füllt den Bildschirm), kurze Abblende.
+// Zurück: Kamera startet im Raum und zoomt wieder heraus. Jeder Tipp währenddessen springt sofort ans Ende.
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-let skip=null;
-function enter(id,done){const R=RAEUME.find(r=>r.id===id);if(!R||RED.matches||!root.offsetParent){done();return}
- const cam=$('wcam'),y0=cabY,y1=R.lv,dur=Math.min(900,250+Math.abs(y1-y0)*1.1),zd=520;let start=0,fin=false;
- root.classList.add('busy');$(id).classList.add('sel');
- const end=()=>{if(fin)return;fin=true;anim=null;skip=null;cabY=y1;place();done();setTimeout(reset,60)};
+let skip=null,last=null,gen=0;
+function camFor(R){const rb=root.getBoundingClientRect(),k=rb.width/W,[x,y,w,h]=R.r,vw=innerWidth,vh=innerHeight,
+ s=Math.min(2.8,Math.min(vw/(w*k),vh*.78/(h*k))*.98),cx=(x+w/2)*k,cy=(y+h/2)*k;
+ return`translate(${(vw/2-rb.left-s*cx).toFixed(1)}px,${(vh/2-rb.top-s*cy).toFixed(1)}px) scale(${s.toFixed(3)})`}
+function enter(id,done){const R=RAEUME.find(r=>r.id===id);if(skip)skip();if(!R||RED.matches||!root||!root.offsetParent){last=null;done();return}
+ const cam=$('wcam'),fd=$('wfade'),y0=cabY,y1=R.lv,dur=Math.min(650,180+Math.abs(y1-y0)*.75),zd=520;let start=0,fin=false,zoom=false;
+ root.classList.add('busy');$(id).classList.add('sel');last=R;
+ const g=++gen,end=()=>{if(fin)return;fin=true;anim=null;skip=null;cabY=y1;place();done();setTimeout(()=>{if(gen===g)reset()},80)};
  skip=end;anim=t=>{if(!start)start=t;const k=Math.min(1,(t-start)/dur);cabY=y0+(y1-y0)*ease(k);place();
-  if(k>=1&&!cam.dataset.z){cam.dataset.z=1;const[x,y,w,h]=R.r,sc=Math.min(W/w,H/h)*.92,cxp=(x+w/2)/W*100,cyp=(y+h/2)/H*100;
-   cam.style.transformOrigin=`${cxp}% ${cyp}%`;cam.style.transition=`transform ${zd}ms cubic-bezier(.5,0,.2,1),filter ${zd}ms`;cam.style.transform=`scale(${Math.min(2.4,sc)})`;setTimeout(end,zd)}};
+  if(k>=.55&&!zoom){zoom=true;cam.style.transformOrigin='0 0';cam.style.transition=`transform ${zd}ms cubic-bezier(.5,0,.2,1)`;cam.style.transform=camFor(R);
+   fd.style.transition=`opacity ${zd*.45|0}ms ease-in ${zd*.55|0}ms`;fd.style.opacity='1';setTimeout(end,zd+30)}};
  loop()}
-function reset(){const cam=$('wcam');if(!cam)return;cam.style.transition='none';cam.style.transform='';delete cam.dataset.z;root.classList.remove('busy');root.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'))}
+function reset(){const cam=$('wcam'),fd=$('wfade');if(!cam)return;cam.style.transition='none';cam.style.transform='';fd.style.transition='none';fd.style.opacity='0';root.classList.remove('busy');root.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'))}
+function back(){const R=last;last=null;if(!R||RED.matches||!root||!root.offsetParent)return;const cam=$('wcam'),fd=$('wfade');if(skip)skip();
+ cam.style.transition='none';cam.style.transformOrigin='0 0';cam.style.transform=camFor(R);fd.style.transition='none';fd.style.opacity='.85';root.classList.add('busy');void cam.offsetWidth;
+ let fin=false;const g=++gen,end=()=>{if(fin)return;fin=true;skip=null;if(gen===g)reset()};skip=end;
+ requestAnimationFrame(()=>{if(fin||gen!==g)return;cam.style.transition='transform 560ms cubic-bezier(.3,0,.2,1)';cam.style.transform='';fd.style.transition='opacity 420ms ease-out';fd.style.opacity='0';setTimeout(end,600)})}
 document.addEventListener('pointerdown',()=>{if(skip)skip()},true);
 
 
@@ -102,9 +110,9 @@ function endRoom(cv){if(cv.__on)return;cv.__on=1;const c=cv.getContext('2d');let
  go();document.addEventListener('visibilitychange',go);cv.__go=go}
 const WB={wald:'bunker',stadt:'w_stadt',wueste:'w_wueste',eis:'w_eis',gift:'w_gift',mond:'w_mond'};
 function world(k){fxw={wald:'snow',eis:'snow',stadt:'ash',wueste:'dust',gift:'spore',mond:null}[k||'wald'];if(fxw===undefined)fxw='snow';const i=root&&root.querySelector('.wbg'),s='img/'+(WB[k]||'bunker')+'.webp';if(i&&!i.src.endsWith(s))i.src=s}
-const DK={flagge:['d_flagge',356,150,120],satellit:['d_satellit',160,175,95],statue:['d_statue',400,300,88],crew:['d_crew',640,330,70],hund:['d_hund',300,338,44]};
+const DK={flagge:['d_flagge',356,150,120],satellit:['d_satellit',160,175,95],statue:['d_statue',400,300,88],crew:['d_crew',640,330,70],hund:['d_hund',300,334,58]};
 function deko(d){if(!root)return;const cam=$('wcam');cam.querySelectorAll('.wdk').forEach(e=>e.remove());for(const k in DK){if(!d||!d[k])continue;const[n,x,y,h]=DK[k],im=document.createElement('img');im.className='wdk';im.src='img/'+n+'.webp';im.alt='';im.style.cssText=`position:absolute;left:${x/W*100}%;top:${y/H*100}%;height:${h/H*100}%;transform:translate(-50%,-50%);pointer-events:none`;cam.insertBefore(im,cv)}
  root.classList.toggle('lichter',!!(d&&d.lichter))}
-window.WELT={mount,enter,reset,RAEUME,endRoom,world,deko};
+window.WELT={mount,enter,back,reset,RAEUME,endRoom,world,deko};
 if($('weltBox'))mount($('weltBox'));
 })();

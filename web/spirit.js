@@ -14,11 +14,11 @@ const DESC={ring:'Ein weiterer Ring um den Kern. Dreht sich gegenläufig.',insel
  sp_medi:'Ruhige Flächen, langsamer Atem.',sp_drone:'Tiefer Drone mit funkelnden Tönen.',sp_erw:'Eine sanfte, aufsteigende Melodie.',sp_elfen:'Vielstimmiger, schwebender Chor.',
  aura:'Alle 5 Sekunden eine türkise Welle aus dem Kern.',mandala:'Kleine Mandalas schweben herab.',sporen:'Viele bunte Lichtsporen steigen auf.',puls:'Der Himmel wechselt langsam die Farbe.',herz:'Der Kern schlägt wie ein Herz.'};
 const LUX=new Set(['kosmos','sp_om']);
-function baseState(){return{lvl:{...(prof.lvl||{})},fx:{...((prof.eq||{}).fx||{})}}}
+function baseState(){return{lvl:{...(prof.lvl||{})},fx:{...((prof.eq||{}).fx||{})},focus:null}}
 /* ---------- Vorschau im Shop: 12 s lang zeigen bzw. anhören, ohne zu kaufen ---------- */
 let pvT=null,pvEnd=0;
 function preview(sec,id){stopPreview(true);const st=baseState();let name='';
- if(sec==='gad'){const g=sh().gad[id];st.lvl[id]=Math.min(g.p.length,L(id)+1);if(id==='kosmos'){st.lvl.kugel=1;st.lvl.portal=Math.max(1,L('portal'))}name=g.n+' (Stufe '+st.lvl[id]+')'}
+ if(sec==='gad'){const g=sh().gad[id];st.lvl[id]=Math.min(g.p.length,L(id)+1);st.focus=id;if(id==='kosmos'){st.lvl.kugel=1;st.lvl.portal=Math.max(1,L('portal'))}name=g.n+' (Stufe '+st.lvl[id]+')'}
  else if(sec==='fx'){st.fx[id]=true;name=sh().fx[id].n}else{music(id);name=sh().mus[id].n}
  base.set(st);if(sec!=='mus')base.enlighten();$('spStage').scrollIntoView({behavior:'smooth',block:'nearest'});
  $('spTry').classList.remove('hide');$('spTryN').textContent=name;$('spTryBuy').dataset.id=id;$('spTryBuy').dataset.sec=sec;

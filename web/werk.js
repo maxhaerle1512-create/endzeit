@@ -5,37 +5,42 @@ window.WERK=(()=>{
 const TAU=Math.PI*2,RMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WORLD={wald:'bunker',stadt:'w_stadt',wueste:'w_wueste',eis:'w_eis',gift:'w_gift',mond:'w_mond'};
 const OUT=[0,0,1024,640];                 // Ausschnitt des Hauptbilds (16:10)
-const DEKO={flagge:['d_flagge',356,150,120],satellit:['d_satellit',160,175,95],statue:['d_statue',400,300,88],crew:['d_crew',640,330,70],hund:['d_hund',300,338,44]};
+const DEKO={flagge:['d_flagge',356,150,120],satellit:['d_satellit',160,175,95],statue:['d_statue',400,300,88],crew:['d_crew',640,330,70],hund:['d_hund',300,334,58]};
 const OUTA={roof:[511,160],door:[511,290],kern:[511,230],gen:[300,520],cmd:[760,520],lager:[200,560],werk:[840,560]};
 // Innen: Stationen und Gadget-Plätze in Bruchteilen des Werkstattbildes (1536x1024)
 const ST={gen:{img:'st_gen',x:.18,y:.56,h:.3,n:'Generatorraum'},cmd:{img:'st_cmd',x:.5,y:.47,h:.24,n:'Kommandozentrale'},lager:{img:'st_lager',x:.83,y:.49,h:.38,n:'Vorratslager'},werk:{img:'st_werk',x:.49,y:.72,h:.28,n:'Werkstatt'}};
 const GAD=['sensor','funk','wasser','akku','repbot','schild','abc','tesla','faraday','notstrom'];
-const GSLOT=[[.31,.335],[.39,.335],[.47,.335],[.55,.335],[.63,.335],[.7,.335],[.31,.425],[.43,.425],[.59,.425],[.7,.425]];
+const GSLOT=[[.295,.33],[.355,.33],[.415,.33],[.6,.33],[.66,.33],[.72,.33],[.31,.415],[.38,.415],[.62,.415],[.69,.415]];
+// Anprobe draußen: Kamera fährt zum neuen Teil [x, y, Zoom] im Hauptbild
+const FOC={flagge:[356,160,2],satellit:[160,185,2],statue:[400,300,2],crew:[640,330,1.8],hund:[300,338,2.2],lichter:[511,282,1.25]};
 const SKYFX={wald:'snow',eis:'snow',stadt:'ash',wueste:'dust',gift:'spore',mond:null};
-const need=st=>[WORLD[(st&&st.world)||'wald']||'bunker','werk_bg',...Object.values(ST).map(s=>s.img)];
+const need=st=>[WORLD[(st&&st.world)||'wald']||'bunker','werk_bg',...Object.values(ST).map(s=>s.img),...Object.keys((st&&st.gad)||{}).filter(g=>st.gad[g]).map(g=>'g_'+g),...Object.keys((st&&st.deko)||{}).filter(k=>st.deko[k]&&DEKO[k]).map(k=>DEKO[k][0])];
 function preload(st){if(window.PAINT)need(st).forEach(n=>PAINT.img(n))}
 
 function draw(c,W,H,st,view,t,o={}){const P=PAINT,w=(st&&st.world)||'wald',img=WORLD[w]||'bunker';
- if(view==='in'){const r=P.cover(c,'werk_bg',W,H,.5,.55);if(!r)return null;const X=f=>r.x+f*r.w,Y=f=>r.y+f*r.h,S=f=>f*r.h,lv=(st&&st.lv)||{};
+ if(view==='in'||view==='gad'){const r=P.cover(c,'werk_bg',W,H,.5,.55);if(!r)return null;const X=f=>r.x+f*r.w,Y=f=>r.y+f*r.h,S=f=>f*r.h,lv=(st&&st.lv)||{};
   const hits={},labels=[];
   // blaues Arbeitslicht
   c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(X(.5),Y(.2),0,X(.5),Y(.2),S(.8));g.addColorStop(0,`rgba(80,170,255,${.07+.03*Math.sin(t*1.3)})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();
   // Gadgets im Regal und am Boden
   const gad=(st&&st.gad)||{};let k=0;for(const id of GAD){const l=+gad[id]||0;if(!l)continue;const s=GSLOT[k++];if(!s)break;const hurt=st.ihp&&st.ihp[id]!=null&&st.ihp[id]<50;
    const foc=st.focus===id;if(foc){c.save();c.globalCompositeOperation='lighter';const fg=c.createRadialGradient(X(s[0]),Y(s[1]),0,X(s[0]),Y(s[1]),S(.12));fg.addColorStop(0,`rgba(255,210,80,${.35+.25*Math.sin(t*4)})`);fg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=fg;c.fillRect(0,0,W,H);c.restore()}
-   P.sprite(c,'g_'+id,X(s[0]),Y(s[1])+Math.sin(t*1.2+k)*S(.003),S(.09)*(1+.08*(l-1))*(foc?1.25:1),{a:hurt?.55:1,glow:foc?'rgba(255,210,80,.95)':l>1?'rgba(120,200,255,.6)':null});if(foc&&!o.mini)plate(c,X(s[0]),Y(s[1])-S(.09),'NEU',S(.03),true);
+   P.sprite(c,'g_'+id,X(s[0]),Y(s[1])+Math.sin(t*1.2+k)*S(.003),S(.085)*(1+.08*(l-1))*(foc?1.25:1),{a:hurt?.55:1,glow:foc?'rgba(255,210,80,.95)':l>1?'rgba(120,200,255,.6)':null});if(foc&&!o.mini&&view!=='gad')plate(c,X(s[0]),Y(s[1])-S(.075),'NEU',S(.03),true);
    if(hurt&&Math.random()<.2)spark(c,X(s[0]),Y(s[1]),S(.03))}
   // Stationen (Stufe = Größe + Anzahl der Leuchten)
   for(const id of['cmd','gen','lager','werk']){const s=ST[id],l=+lv[id]||0,sc=.85+.05*Math.min(5,l),h=S(s.h)*sc,x=X(s.x),y=Y(s.y),fr=st.rfr?st.rfr[id]:1;
    if(!l){c.save();c.globalAlpha=.25;P.sprite(c,s.img,x,y,h);c.restore()}else P.sprite(c,s.img,x,y,h,{glow:o.sel===id?'rgba(255,210,80,.95)':o.hover===id?'rgba(255,210,80,.6)':null,blur:S(.05)});
    if(fr!=null&&fr<.5){c.save();c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,40,30,${.12+.1*Math.sin(t*6)})`;c.beginPath();c.ellipse(x,y,h*.5,h*.5,0,0,TAU);c.fill();c.restore();if(Math.random()<.3)spark(c,x,y,h*.3)}
    hits[id]=[x,y,h*.5];labels.push({id,x,y:y+h*.5+S(.02),t:s.n,l})}
-  if(!o.mini)labels.forEach(lb=>plate(c,lb.x,lb.y,lb.t+(lb.l?' · '+lb.l:''),S(.032),o.sel===lb.id));
+  if(!o.mini&&view!=='gad')labels.forEach(lb=>plate(c,lb.x,lb.y,lb.t+(lb.l?' · '+lb.l:''),S(.032),o.sel===lb.id));
+  if(view==='gad'&&st.focus)showcase(c,W,H,st,t);
   const anch={roof:[X(.5),Y(.2)],door:[X(.5),Y(.5)]};for(const id in hits)anch[id]=[hits[id][0],hits[id][1]];return{hits,anch,S}}
  // Außen: Festung
- const i=P.img(img)||(o.mini?null:P.img('bunker'));if(!i)return null;if(o.mini&&!Object.keys((st&&st.deko)||{}).every(k=>!(st.deko[k])||!DEKO[k]||P.img(DEKO[k][0])))return null;const sx=i.naturalWidth/1024,sc=Math.max(W/OUT[2],H/OUT[3]),ox=(W-OUT[2]*sc)/2,oy=(H-OUT[3]*sc)/2;
- c.drawImage(i,OUT[0]*sx,OUT[1]*sx,OUT[2]*sx,OUT[3]*sx,ox,oy,OUT[2]*sc,OUT[3]*sc);const X=v=>ox+v*sc,Y=v=>oy+v*sc;
- const d=(st&&st.deko)||{};for(const k in DEKO){if(!d[k])continue;const[n,x,y,h]=DEKO[k];P.sprite(c,n,X(x),Y(y)+(k==='flagge'?0:0),h*sc,{rot:k==='flagge'?Math.sin(t*1.5)*.03:0})}
+ const i=P.img(img)||(o.mini?null:P.img('bunker'));if(!i)return null;if(o.mini&&!Object.keys((st&&st.deko)||{}).every(k=>!(st.deko[k])||!DEKO[k]||P.img(DEKO[k][0])))return null;let R0=OUT;const fo=!o.mini&&st&&st.focus&&FOC[st.focus];if(fo){const u=RMO?1:Math.min(1,Math.max(0,(t-(st.focusT0||0))/1.4)),z=1+(fo[2]-1)*(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2),w=OUT[2]/z,h=OUT[3]/z;R0=[Math.max(0,Math.min(1024-w,fo[0]-w/2)),Math.max(0,Math.min(1536-h,fo[1]-h/2)),w,h]}
+ const sx=i.naturalWidth/1024,sc=Math.max(W/R0[2],H/R0[3]),ox=(W-R0[2]*sc)/2,oy=(H-R0[3]*sc)/2;
+ c.drawImage(i,R0[0]*sx,R0[1]*sx,R0[2]*sx,R0[3]*sx,ox,oy,R0[2]*sc,R0[3]*sc);const X=v=>ox+(v-R0[0])*sc,Y=v=>oy+(v-R0[1])*sc;
+ const d=(st&&st.deko)||{};for(const k in DEKO){if(!d[k])continue;const[n,x,y,h]=DEKO[k],foc=fo&&st.focus===k;P.sprite(c,n,X(x),Y(y),h*sc,{rot:k==='flagge'?Math.sin(t*1.5)*.03:0,glow:foc?`rgba(255,210,80,${.7+.25*Math.sin(t*4)})`:null,blur:foc?h*sc*.25:0});if(foc)plate(c,X(x),Y(y)-h*sc*.62,'NEU',Math.max(12,14*sc*.8),true)}
+ if(fo&&st.focus==='lichter')plate(c,X(511),Y(250),'NEU',Math.max(12,14*sc*.8),true);
  c.save();c.globalCompositeOperation='lighter';
  if(d.lichter)for(let k=0;k<26;k++){const u=k/25,x=X(140+u*740),y=Y(282-Math.sin(u*Math.PI)*14);c.fillStyle=`hsla(${(k*47)%360},100%,65%,${.55+.4*Math.sin(t*3+k)})`;c.beginPath();c.arc(x,y,Math.max(1.5,3*sc),0,TAU);c.fill()}
  if((t%2.2)<.35){const g=c.createRadialGradient(X(593),Y(74),0,X(593),Y(74),16*sc);g.addColorStop(0,'rgba(255,40,40,.9)');g.addColorStop(1,'rgba(255,40,40,0)');c.fillStyle=g;c.fillRect(X(560),Y(40),40*sc,70*sc)}
@@ -48,6 +53,16 @@ function draw(c,W,H,st,view,t,o={}){const P=PAINT,w=(st&&st.world)||'wald',img=W
   if(hp<.3){c.globalCompositeOperation='lighter';c.fillStyle=`rgba(255,90,20,${.15+.1*Math.sin(t*9)})`;c.fillRect(X(440),Y(220),150*sc,60*sc)}c.restore()}
  if(st&&st.dead){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,W,H)}
  const anch={};for(const k in OUTA)anch[k]=[X(OUTA[k][0]),Y(OUTA[k][1])];return{hits:{bunker:[X(511),Y(230),200*sc]},anch,S:v=>v*H}}
+// Gadget-Anprobe: Werkstatt abgedunkelt, das neue Gerät groß im Lichtkegel auf einem Sockel
+function showcase(c,W,H,st,t){const P=PAINT,cx=W/2,s=Math.min(W,H),cy=H*.47,py=cy+s*.27;
+ c.fillStyle='rgba(4,6,10,.66)';c.fillRect(0,0,W,H);c.save();c.globalCompositeOperation='lighter';
+ let g=c.createLinearGradient(0,0,0,py);g.addColorStop(0,'rgba(255,215,120,0)');g.addColorStop(.2,'rgba(255,215,120,.13)');g.addColorStop(1,'rgba(255,215,120,.04)');
+ c.fillStyle=g;c.beginPath();c.moveTo(cx-s*.05,0);c.lineTo(cx+s*.05,0);c.lineTo(cx+s*.34,py);c.lineTo(cx-s*.34,py);c.closePath();c.fill();
+ g=c.createRadialGradient(cx,py,0,cx,py,s*.36);g.addColorStop(0,`rgba(255,205,90,${.32+.1*Math.sin(t*2)})`);g.addColorStop(1,'rgba(255,205,90,0)');c.fillStyle=g;c.beginPath();c.ellipse(cx,py,s*.36,s*.09,0,0,TAU);c.fill();
+ c.strokeStyle=`rgba(255,220,120,${.55+.25*Math.sin(t*2)})`;c.lineWidth=Math.max(1.5,s*.005);c.beginPath();c.ellipse(cx,py,s*.24,s*.05,0,0,TAU);c.stroke();
+ for(let k=0;k<16;k++){const a=t*.8+k/16*TAU;c.fillStyle=`rgba(255,225,150,${.25+.3*Math.sin(t*3+k)})`;c.beginPath();c.arc(cx+Math.cos(a)*s*.3,cy+s*.04+Math.sin(a)*s*.1,Math.max(1.2,s*.006),0,TAU);c.fill()}
+ c.restore();P.sprite(c,'g_'+st.focus,cx,cy+Math.sin(t*1.4)*s*.012,s*.5,{glow:'rgba(255,205,90,.85)',blur:s*.07});
+ if(st.focusName)plate(c,cx,s*.07,st.focusName,Math.max(13,s*.042),true);if(st.focusLv)plate(c,cx,py+s*.1,'Stufe '+st.focusLv,Math.max(11,s*.032),false)}
 function spark(c,x,y,r){c.save();c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,220,120,.95)';for(let i=0;i<5;i++)c.fillRect(x+(Math.random()-.5)*r,y+(Math.random()-.5)*r,2,2);c.restore()}
 function plate(c,x,y,t,fs,on){c.save();c.font=`700 ${Math.max(10,fs)}px Barlow,Arial`;const w=c.measureText(t).width+fs*1.6,h=fs*1.6,CW=c.canvas.width/(c.getTransform().a||1),CH=c.canvas.height/(c.getTransform().d||1);x=Math.max(w/2+4,Math.min(CW-w/2-4,x));y=Math.min(CH-h/2-4,y);c.translate(x,y);
  c.beginPath();c.moveTo(-w/2+h*.3,-h/2);c.lineTo(w/2-h*.3,-h/2);c.lineTo(w/2,0);c.lineTo(w/2-h*.3,h/2);c.lineTo(-w/2+h*.3,h/2);c.lineTo(-w/2,0);c.closePath();

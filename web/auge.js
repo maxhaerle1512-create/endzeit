@@ -17,7 +17,7 @@ const IC={mondlandung:'🌕',flacheerde:'🌍',chemtrails:'✈️',mkultra:'🧪
  '911':'🗂️',area51:'🌵',roswell:'🛸',shakespeare:'🪶',['5g']:'📶',impfchip:'🔬',fluorid:'🚰',elvis:'🎸',paulisdead:'🎵',avril:'🎤',birds:'🐦',bielefeld:'🗺️',phantomzeit:'⏳',hohleerde:'🕳️',titanic:'🚢',pyramiden:'🔺',haarp:'⚡',nibiru:'🪐',mandela:'🧠',dinos:'🦖',denver:'🛬',smarttv:'📺',duft:'🛒',bewertungen:'⭐',voynich:'📖',napoleon:'👑',wow:'📻',atlantis:'🌊'};
 function music(id){try{SFX.music(id||'')}catch(e){}}
 function setInd(){$('auInd').innerHTML=`${fmt(prof.indizien)} ✦ <small>Relikte</small>`}
-function baseState(){return{lvl:{...(prof.lvl||{})},fx:{...((prof.eq||{}).fx||{})}}}
+function baseState(){return{lvl:{...(prof.lvl||{})},fx:{...((prof.eq||{}).fx||{})},focus:null}}
 
 /* ---------- Akte: Bild (echtes Bild, sonst gezeichnete Akte) ---------- */
 function akte(th,big){const img=th.img?`<img src="${esc(th.img)}" alt="" loading="lazy" onerror="this.remove()">`:'';
@@ -57,7 +57,7 @@ function renderShop(){const S=sh();document.querySelectorAll('#auTabs .btn,.auno
 /* Vorschau: 12 s ansehen bzw. anhören, ohne zu kaufen */
 let pvT=null,pvEnd=0;
 function preview(sec,id){stopPreview(true);const st=baseState();let name='';
- if(sec==='gad'){const g=sh().gad[id];st.lvl[id]=Math.min(g.p.length,L(id)+1);for(const[k,v]of Object.entries(g.need||{}))st.lvl[k]=Math.max(st.lvl[k]||0,v);if(id==='allsehend')st.lvl.enthuellung=1;name=g.n+' (Stufe '+st.lvl[id]+')'}
+ if(sec==='gad'){const g=sh().gad[id];st.lvl[id]=Math.min(g.p.length,L(id)+1);st.focus=id;for(const[k,v]of Object.entries(g.need||{}))st.lvl[k]=Math.max(st.lvl[k]||0,v);if(id==='allsehend')st.lvl.enthuellung=1;name=g.n+' (Stufe '+st.lvl[id]+')'}
  else if(sec==='fx'){st.fx[id]=true;name=sh().fx[id].n}else{music(id);name=sh().mus[id].n}
  base.set(st);if(sec!=='mus')base.aha();$('auStage').scrollIntoView({behavior:'smooth',block:'nearest'});
  $('auTry').classList.remove('hide');$('auTryN').textContent=name;$('auTryBuy').dataset.id=id;$('auTryBuy').dataset.sec=sec;

@@ -136,12 +136,15 @@ async function introTitle(){if(introTitled)return;introTitled=true;$('ititle').c
 $('intro').addEventListener('pointerdown',async e=>{if($('intro').dataset.st)return;$('intro').dataset.st='1';await runIntro();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');introTitle()},{once:false});
 $('skip').onclick=e=>{e.stopPropagation();introDone=true;$('skip').classList.add('hide');$('ic').classList.add('dim');if($('ititle').classList.contains('hide'))introTitle()};
 /* ---------- Bildschirme ---------- */
-const show=id=>{if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));document.body.classList.toggle('orden',id==='sOrden');if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay','sEndzeit','sOrden'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0);navSync(id);if(window.DAILY)DAILY.onShow(id)};
+let curScr='',backNav=false;const fromScr={};
+// Zurück führt dorthin, woher man kam (Hauptansicht, Endzeit-Raum oder Werkstatt)
+const backFrom=id=>{const f=fromScr[id];backNav=true;try{if(f==='sEndzeit')renderEndzeit();else if(f==='sBunker'&&id!=='sBunker')renderBunker();else renderStart()}finally{backNav=false}};
+const show=id=>{if(id!==curScr){if(!backNav)fromScr[id]=curScr;curScr=id}if(window.__tryEnd&&id!=='sShop')window.__tryEnd(true);document.body.classList.toggle('spirit',/^sS(pirit|Lobby|Play)$/.test(id));document.body.classList.toggle('auge',/^sA(uge|Solo|Lobby|Play)$/.test(id));document.body.classList.toggle('orden',id==='sOrden');if(!/^sA/.test(id)&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}['sStart','sBunker','sLobby','sPlay','sEnd','sShop','sSpirit','sSLobby','sSPlay','sAuge','sASolo','sALobby','sAPlay','sEndzeit','sOrden'].forEach(s=>{const el=$(s);const on=s===id;el.classList.toggle('hide',!on);if(on){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}});scrollTo(0,0);navSync(id);if(window.DAILY)DAILY.onShow(id)};
 /* ---------- Startseite: drei Spielmodi ---------- */
 let welScroll=null;const pics={};
 function bunkerPic(w,h){const k=w+'x'+h+JSON.stringify([P.bk&&P.bk.lv,P.bk&&P.bk.gad,P.eq&&P.eq.sky,P.eq&&P.eq.tog]);if(!pics[k])try{pics[k]=WERK.thumb(isoSt(),'out',w,h)}catch(e){pics[k]=''}return pics[k]}
 function renderStart(){show('sStart');loadWeek();$('hpTop').classList.add('hide');setDoom(.2);try{
-  $('accName').textContent=P.name||'';homeRooms();window.WELT&&(WELT.world(P.eq&&P.eq.sky),WELT.deko(deko()));if(welScroll!=null){const y=welScroll;welScroll=null;requestAnimationFrame(()=>scrollTo(0,y))}
+  $('accName').textContent=P.name||'';homeRooms();window.WELT&&(WELT.world(P.eq&&P.eq.sky),WELT.deko(deko()));if(welScroll!=null){const y=welScroll;welScroll=null;scrollTo(0,y);window.WELT&&WELT.back()}
   const k=rankOf(P.pts);$('mEndSt').textContent=RANKS[k][1];
   api('api_sp_me',{},{quiet:true}).then(s=>{if(!s)return;$('mSpSt').textContent=s.active?`Raum ${s.active} läuft`:`${s.wins} Siege`}).catch(()=>{});
   api('api_o_me',{},{quiet:true}).then(s=>{if(!s)return;$('mOr').classList.toggle('elite',!!s.elite)}).catch(()=>{});
@@ -167,7 +170,7 @@ $('nHome').onclick=()=>{SFX.tap();mLeave(true);renderStart()};
 $('nShop').onclick=()=>{SFX.tap();openShop()};
 $('nFr').onclick=()=>{SFX.init();const rs=(P.activeRooms||[]).map(x=>[`Partie ${x.code} fortsetzen`,x.status==='playing'?'Läuft gerade':'Wartet in der Lobby',()=>{renderEndzeit();const b=[...document.querySelectorAll('[data-resume]')].find(e=>e.dataset.resume===x.code);if(b)b.click();else toast('Diese Partie ist schon vorbei.','#ffd23f')}]);
  pick('Mit Freunden spielen',[...rs,['Nachtschicht','Endzeit · bis 6 Spieler, Basis gegen Basis',toMulti],['Spirituelles Erwachen','Funkraum · ab 3 Spielern',()=>$('mSp').click()],['DAS AUGE in der Gruppe','Archiv · ab 3 Spielern',()=>$('mAu').click()]])};
-$('mWs').onclick=()=>{SFX.init();goRoom('mWs',renderBunker)};
+$('mWs').onclick=()=>{SFX.init();goRoom('mWs',()=>renderBunker('in'))};
 function renderEndzeit(){show('sEndzeit');loadWeek();try{renderStart2()}catch(e){console.error(e)}}
 function ezPic(){if(window.WELT){WELT.endRoom($('ezCv'));$('ezCv').__go&&$('ezCv').__go()}}
 function renderStart2(){setDoom(.35);$('hello').textContent='Willkommen im Bunker, '+name()+'.';const k=rankOf(P.pts);$('sRank').textContent=RANKS[k][1];
@@ -188,7 +191,7 @@ const GI={sensor:'<rect x="29" y="18" width="6" height="34" fill="#8a909a"/><cir
  repbot:'<rect x="16" y="26" width="32" height="18" rx="5" fill="#d0d4da"/><rect x="14" y="42" width="36" height="8" rx="3" fill="#2a2e34"/><circle cx="22" cy="52" r="4" fill="#2a2e34"/><circle cx="42" cy="52" r="4" fill="#2a2e34"/><path d="M40 26l6-12 6 4" stroke="#9aa0aa" stroke-width="3" fill="none"/><circle cx="28" cy="34" r="3" fill="#5fe08a"/><path d="M46 12l6-4 2 4-4 4z" fill="#ffd23f"/>',
  schild:'<ellipse cx="32" cy="50" rx="24" ry="6" fill="#2a2e34"/><path d="M8 50a24 30 0 0 1 48 0" fill="rgba(80,180,255,.35)" stroke="#9fdcff" stroke-width="2.5"/><rect x="26" y="38" width="12" height="12" fill="#4a5060"/><circle cx="32" cy="36" r="4" fill="#4fd0ff"/>',
  tesla:'<rect x="29" y="22" width="6" height="34" fill="#6a6e78"/><ellipse cx="32" cy="18" rx="12" ry="6" fill="#b8bec8"/><path d="M20 16l-8-6 4 8-8 2M44 16l8-6-4 8 8 2M32 10l-2-8 4 4 2-6" stroke="#bfe8ff" stroke-width="2.5" fill="none"/><rect x="22" y="54" width="20" height="5" fill="#4a4e58"/>'};
-const gIcon=id=>`<svg viewBox="0 0 64 64" aria-hidden="true">${GI[id]||''}</svg>`;
+const gIcon=id=>`<img src="img/g_${id}.webp" alt="" loading="lazy">`;
 function roomStats(id,l){if(id==='gen')return[['Generatoren',l,l+1],['Energie',Math.round(l*10*(1+.1*(l-1))),Math.round((l+1)*10*(1+.1*l))],['Effizienz','+'+10*(l-1)+' %','+'+10*l+' %']];
  if(id==='cmd')return[['Gadget-Plätze',1+2*l,3+2*l],['Bildschirme',1+l,2+l],['Funktionen',CMDF.filter(f=>f[0]<=l).length,CMDF.filter(f=>f[0]<=l+1).length]];
  if(id==='lager')return[['Kapazität',CAPS[l-1].toLocaleString('de-DE'),(CAPS[l]||0).toLocaleString('de-DE')],['Regale',l+1,l+2]];
@@ -234,10 +237,10 @@ function bkPanel(){bkHead();const sd=$('bkSide');let h='';
  $('badges').innerHTML=BADGES.map(b=>`<div class="badge ${P.badges.includes(b[0])?'on':''}"><b>${b[1]}</b>${b[2]}</div>`).join('');topbar()}
 const thumbs={};function roomThumb(id){const key=id+rl(id)+JSON.stringify(P.bk.gad);if(!thumbs[key])thumbs[key]=WERK.thumb(isoSt(),'in',220,140,id);return thumbs[key]}
 function goView(v){if(!bkIso)return;if(v==='in'||v==='out'){bkIso.view(v,true)}bkPanel()}
-function renderBunker(){show('sBunker');if(!bkIso){bkIso=WERK.mount($('bkCv'),{state:isoSt(),view:'out',onEnter:()=>{bkTab='in';goView('in')},onRoom:id=>{selRoom=id;bkTab='in';SFX.tap();bkPanel();if(innerWidth<900)$('bkSide').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}});window.__bkIso=bkIso}
- else bkIso.set(isoSt());bkIso.select(selRoom);bkPanel();checkRep();
+function renderBunker(v){show('sBunker');if(v)bkTab=v;if(!bkIso){bkIso=WERK.mount($('bkCv'),{state:isoSt(),view:v||'out',onEnter:()=>{bkTab='in';goView('in')},onRoom:id=>{selRoom=id;bkTab='in';SFX.tap();bkPanel();if(innerWidth<900)$('bkSide').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}});window.__bkIso=bkIso}
+ else{bkIso.set(isoSt());if(v&&bkIso.viewName!==v)bkIso.view(v)}bkIso.select(selRoom);bkPanel();checkRep();
  refreshMe().then(()=>{if(!$('sBunker').classList.contains('hide')){bkIso.set(isoSt());bkPanel()}}).catch(()=>{})}
-$('bkNav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;SFX.tap();bkTab=b.dataset.v;if(bkTab==='in'||bkTab==='out')goView(bkTab);else{if(bkTab==='gad'&&bkIso.viewName!=='out')bkIso.view('out',true);bkPanel()}});
+$('bkNav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;SFX.tap();bkTab=b.dataset.v;if(bkTab==='in'||bkTab==='out')goView(bkTab);else{if(bkTab==='gad'&&bkIso.viewName!=='in')bkIso.view('in',true);bkPanel()}});
 $('bkEnter').onclick=()=>{bkTab='in';goView('in')};$('bkOut').onclick=()=>{bkTab='out';selRoom=null;bkIso.select(null);goView('out')};
 let bkBusy=false;
 $('bkSide').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled||bkBusy)return;
@@ -328,6 +331,8 @@ function renderShop(){$('shVor').textContent=P.vor.toLocaleString('de-DE');docum
 const openShop=()=>{SFX.tap();renderShop();show('sShop');refreshMe().then(()=>{if(!$('sShop').classList.contains('hide'))renderShop()}).catch(()=>{})};
 function shopArt(i){const k=i.eq?i.eq[1]:i.tog||i.id;
  if(i.cat==='bunker'&&i.sub==='Welt'){const key='w_'+k;if(!thumbs[key])thumbs[key]=WERK.thumb({lv:{gen:2,cmd:2,lager:2,werk:2},hpf:1,gad:{abc:1},world:k,deko:{},rfr:{}},'out',300,190);return`<img alt="" src="${thumbs[key]}" style="width:100%;display:block">`}
+ if(k==='lichter')return`<span style="display:flex;gap:9px;padding:14px 0">${['#ff4a4a','#ffd23f','#5fe08a','#4fb8ff','#c86bff','#ff8a2a'].map((c,n)=>`<i style="width:12px;height:16px;border-radius:50% 50% 45% 45%;background:${c};box-shadow:0 0 10px ${c},0 0 22px ${c};transform:translateY(${Math.sin(n*1.1)*5}px)"></i>`).join('')}</span>`;
+ if(i.cat==='bunker'&&i.sub==='Deko'&&k!=='lichter')return`<img alt="" src="img/d_${k}.webp" style="height:100%;max-height:110px;width:auto;display:block;margin:0 auto;object-fit:contain">`;
  const ic={Musik:'♫','Effekt-Paket':'✹',Partikel:'✦',Farbthema:'◐',Effekt:'⚡',Deko:'⌂',Ausrüstung:'⛨'}[i.sub]||'•';
  const col={th:{std:'#ff6a1a',toxic:'#7dff3a',eis:'#3fd0ff',neon:'#ff3fd0',gold:'#ffb800'}}.th[k]||{glut:'#ff8a2a',asche:'#9a8a80',schnee:'#e8f0ff',radio:'#7dff3a',funken:'#5fd0ff',matrix:'#3aff6a'}[k]||'#ffd23f';
  return`<span class="shic" style="--ic:${col}">${ic}</span>`}
@@ -341,13 +346,13 @@ let tryT=null,tryEnd=0,tryIso=null,realEq=null;
 function tryOn(it){endTry(true);const k=it.eq?it.eq[0]:'tog';realEq=JSON.parse(JSON.stringify(P.eq));tryEnd=Date.now()+12000;
  const pv=JSON.parse(JSON.stringify(P.eq));if(it.eq)pv[it.eq[0]]=it.eq[1];else pv.tog[it.tog]=1;
  if(it.eq&&it.eq[0]==='sfx'){SFX.preview(it.eq[1])}
- else if(it.cat==='bunker'){const st=isoSt();if(it.eq)st.world=it.eq[1];else st.deko={...st.deko,[it.tog]:true};
-  $('tryBox').classList.remove('hide');if(!tryIso)tryIso=WERK.mount($('tryCv'),{state:st,view:'out'});else{tryIso.set(st);tryIso.view('out')}$('tryView').dataset.v='out'}
+ else if(it.cat==='bunker'){const st=isoSt();if(it.eq)st.world=it.eq[1];else{st.deko={...st.deko,[it.tog]:true};st.focus=it.tog;st.focusT0=performance.now()/1000+.35}
+  $('tryBox').classList.remove('hide');$('tryView').classList.remove('hide');if(!tryIso)tryIso=WERK.mount($('tryCv'),{state:st,view:'out'});else{tryIso.set(st);tryIso.view('out')}$('tryView').dataset.v='out'}
  else{P.eq=pv;applyEq()}
  window.__tryEnd=endTry;$('tryBar').classList.remove('hide');$('tryName').textContent=it.n;$('tryBuy').dataset.id=it.id;$('tryBuy').classList.toggle('hide',owns(it));$('tryBuy').textContent=`Kaufen · ${it.pr.toLocaleString('de-DE')}`;$('tryBuy').disabled=P.vor<it.pr;
  clearInterval(tryT);tryT=setInterval(()=>{const s=Math.ceil((tryEnd-Date.now())/1000);$('tryLeft').textContent=s+' s';if(s<=0)endTry()},250)}
-function gadgetView(id){endTry(true);const st=isoSt();st.gad={...st.gad,[id]:Math.min(3,gl(id)+1)};st.ihp={...(st.ihp||{}),[id]:100};st.focus=id;
- $('tryBox').classList.remove('hide');if(!tryIso)tryIso=WERK.mount($('tryCv'),{state:st,view:'in',still:true});else{tryIso.set(st);tryIso.view('in')}$('tryView').dataset.v='in';
+function gadgetView(id){endTry(true);const st=isoSt(),lv=Math.min(3,gl(id)+1);st.gad={...st.gad,[id]:lv};st.ihp={...(st.ihp||{}),[id]:100};st.focus=id;st.focusName=gById[id].n;st.focusLv=lv;
+ $('tryBox').classList.remove('hide');if(!tryIso)tryIso=WERK.mount($('tryCv'),{state:st,view:'gad',still:true});else{tryIso.set(st);tryIso.view('gad')}$('tryView').classList.add('hide');
  $('tryBar').classList.remove('hide');$('tryName').textContent=gById[id].n+' (Stufe '+Math.min(3,gl(id)+1)+', nur Ansicht)';$('tryBuy').classList.add('hide');tryEnd=Date.now()+15000;window.__tryEnd=endTry;
  clearInterval(tryT);tryT=setInterval(()=>{const s=Math.ceil((tryEnd-Date.now())/1000);$('tryLeft').textContent=s+' s';if(s<=0)endTry(true)},250)}
 function endTry(silent){window.__tryEnd=null;clearInterval(tryT);tryT=null;$('tryBar').classList.add('hide');$('tryBox').classList.add('hide');
@@ -496,11 +501,11 @@ let WK=null;async function loadWeek(){try{const r=await api('api_week');WK=r;{co
  $('weekBoard').innerHTML=r.board.length?`<p class="mut" style="margin:6px 0 4px">${r.mates?'Wochenliste (du und deine Mitspieler)':'Wochenliste (die besten 10)'}</p>`+r.board.map((b,k)=>`<div class="row" style="justify-content:space-between;${b.me?'color:var(--haz);font-weight:700':''}"><span>${k+1}. ${esc(b.name)}</span><span>${b.done?b.score.toLocaleString('de-DE')+(b.surv?'':' · zusammengebrochen'):'abgebrochen oder läuft'}</span></div>`).join(''):'<p class="mut" style="margin:6px 0 0">Noch hat diese Woche niemand gespielt.</p>'}catch(e){}}
 $('bWeek').onclick=()=>{SFX.tap();soloGo('woche')};
 $('bBunker').onclick=()=>{SFX.tap();renderBunker()};
-$('bVitrine').onclick=async()=>{SFX.tap();const el=$('vitrine');if(!el.classList.contains('hide')){el.classList.add('hide');return}el.classList.remove('hide');el.innerHTML='<p class="sm mut">Lade Vitrine …</p>';const tok=el.dataset.tok=String(Date.now());try{const ks=await api('api_keepsakes',{});if(el.dataset.tok!==tok||el.classList.contains('hide'))return;el.innerHTML=`<h3 class="hubh" style="margin-top:0">Vitrine</h3>`+(ks.length?keepHtml(ks):'<p class="sm mut">Noch leer. Besondere Momente im Mehrspieler landen hier von selbst: knapp überlebt, einen Riss als Erster erkannt, eine ganze Partie ohne unnötigen Alarm, einen Freund mit einer Hilfslieferung gerettet.</p>')}catch(_){el.innerHTML='<p class="sm mut">Die Vitrine konnte nicht geladen werden.</p>'}};$('mEnd').onclick=()=>{SFX.init();SFX.tap();goRoom('mEnd',renderEndzeit)};$('ezBack').onclick=()=>{SFX.tap();renderStart()};$('mSp').onclick=()=>{SFX.init();goRoom('mSp',()=>window.SP&&SP.home())};$('mAu').onclick=()=>{SFX.init();goRoom('mAu',()=>window.AUGE&&AUGE.home())};$('mOr').onclick=()=>{SFX.init();goRoom(null,()=>window.ORDEN&&ORDEN.home())};
+$('bVitrine').onclick=async()=>{SFX.tap();const el=$('vitrine');if(!el.classList.contains('hide')){el.classList.add('hide');return}el.classList.remove('hide');el.innerHTML='<p class="sm mut">Lade Vitrine …</p>';const tok=el.dataset.tok=String(Date.now());try{const ks=await api('api_keepsakes',{});if(el.dataset.tok!==tok||el.classList.contains('hide'))return;el.innerHTML=`<h3 class="hubh" style="margin-top:0">Vitrine</h3>`+(ks.length?keepHtml(ks):'<p class="sm mut">Noch leer. Besondere Momente im Mehrspieler landen hier von selbst: knapp überlebt, einen Riss als Erster erkannt, eine ganze Partie ohne unnötigen Alarm, einen Freund mit einer Hilfslieferung gerettet.</p>')}catch(_){el.innerHTML='<p class="sm mut">Die Vitrine konnte nicht geladen werden.</p>'}};$('mEnd').onclick=()=>{SFX.init();SFX.tap();goRoom('mEnd',renderEndzeit)};$('ezBack').onclick=()=>{SFX.tap();renderStart()};$('mSp').onclick=()=>{SFX.init();goRoom('mSp',()=>window.SP&&SP.home())};$('mAu').onclick=()=>{SFX.init();goRoom('mAu',()=>window.AUGE&&AUGE.home())};$('mOr').onclick=()=>{SFX.init();window.ORSEQ&&ORSEQ.preload();const go=()=>window.ORDEN&&ORDEN.home();goRoom('mKz',()=>window.ORSEQ?ORSEQ.play(go):go())};window.ORSEQ&&setTimeout(ORSEQ.preload,2500);
 $('mKz').onclick=()=>{SFX.init();SFX.tap();pick('Kommandozentrale',[['Freunde und Partien','Laufende Partien fortsetzen, mit Freunden spielen',()=>$('nFr').click()],['Vitrine','Deine Erinnerungsstücke',()=>{renderEndzeit();const v=$('vitrine');if(v.classList.contains('hide'))$('bVitrine').click();setTimeout(()=>v.scrollIntoView({block:'start',behavior:'smooth'}),120)}],['Shop','Bunker, Archiv, Funkraum, Musik, Effekte',openShop]])};
 $('mZu').onclick=()=>{SFX.tap();toast('Dieser Bereich ist noch verschlossen. Hier entsteht später ein neuer Spielmodus.')};
 window.PAINT&&PAINT.on(()=>{if(!$('sShop').classList.contains('hide'))renderShop();if(!$('sBunker').classList.contains('hide'))bkPanel()});
-function goRoom(id,fn){if($('sStart').classList.contains('hide')||!window.WELT){fn();return}welScroll=scrollY;if(id)WELT.enter(id,fn);else fn()}$('bShop').onclick=openShop;$('bShop2').onclick=openShop;$('eShop').onclick=()=>{mLeave(true);openShop()};$('shBack').onclick=()=>{SFX.tap();renderEndzeit()};$('eBunker').onclick=()=>{mLeave(true);renderBunker()};$('bBack').onclick=()=>{SFX.tap();renderEndzeit()};
+function goRoom(id,fn){if($('sStart').classList.contains('hide')||!window.WELT){fn();return}welScroll=scrollY;if(id)WELT.enter(id,fn);else fn()}$('bShop').onclick=openShop;$('bShop2').onclick=openShop;$('eShop').onclick=()=>{mLeave(true);openShop()};$('shBack').onclick=()=>{SFX.tap();backFrom('sShop')};$('eBunker').onclick=()=>{mLeave(true);renderBunker()};$('bBack').onclick=()=>{SFX.tap();backFrom('sBunker')};
 $('eHome').onclick=()=>{mLeave(true);renderEndzeit()};$('bQuit').onclick=()=>{mLeave(false);G.mode='';renderEndzeit()};
 
 /* ---------- Mehrspieler: Zustand liegt auf dem Server ---------- */

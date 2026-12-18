@@ -11,4 +11,11 @@ function cover(c,n,W,H,fx=.5,fy=.5,zoom=1){const i=img(n);if(!i)return null;cons
 function sprite(c,n,x,y,h,o={}){const i=img(n);if(!i)return;const w=h*i.naturalWidth/i.naturalHeight;c.save();if(o.a!=null)c.globalAlpha=o.a;
  if(o.rot)c.translate(x,y),c.rotate(o.rot),c.translate(-x,-y);if(o.flip){c.translate(x,0);c.scale(-1,1);c.translate(-x,0)}
  if(o.glow){c.shadowColor=o.glow;c.shadowBlur=o.blur||h*.18}c.drawImage(i,x-w/2,y-h/2,w,h);c.restore()}
-return{img,ready,cover,sprite,on}})();
+// Vorschau: neues Teil hervorheben (pulsierender Goldring + Schild „NEU“)
+function mark(c,x,y,h,t){const p=.5+.5*Math.sin(t*4),r=h*.62;c.save();c.globalCompositeOperation='lighter';
+ const g=c.createRadialGradient(x,y,r*.3,x,y,r*1.35);g.addColorStop(0,`rgba(255,210,80,${.16+.12*p})`);g.addColorStop(1,'rgba(255,210,80,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,r*1.35,0,7);c.fill();
+ c.strokeStyle=`rgba(255,220,120,${.55+.35*p})`;c.lineWidth=Math.max(2,h*.018);c.setLineDash([h*.09,h*.06]);c.lineDashOffset=-t*h*.25;c.beginPath();c.arc(x,y,r*(1+.04*p),0,7);c.stroke();c.restore();
+ const fs=Math.max(11,Math.min(22,h*.11));c.save();c.font=`800 ${fs}px Barlow,Arial`;const w=c.measureText('NEU').width+fs*1.3,hh=fs*1.55,ty=Math.max(hh/2+3,y-r*1.08);
+ c.fillStyle='rgba(18,19,23,.92)';c.strokeStyle='#ffd23f';c.lineWidth=1.6;c.beginPath();c.moveTo(x-w/2+hh*.3,ty-hh/2);c.lineTo(x+w/2-hh*.3,ty-hh/2);c.lineTo(x+w/2,ty);c.lineTo(x+w/2-hh*.3,ty+hh/2);c.lineTo(x-w/2+hh*.3,ty+hh/2);c.lineTo(x-w/2,ty);c.closePath();c.fill();c.stroke();
+ c.fillStyle='#ffd23f';c.textAlign='center';c.textBaseline='middle';c.fillText('NEU',x,ty+1);c.restore()}
+return{img,ready,cover,sprite,on,mark}})();

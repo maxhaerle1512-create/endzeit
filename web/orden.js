@@ -40,8 +40,12 @@ function render(){const s=prof;$('sOrden').classList.toggle('elite',s.elite);
   :'Hinter diesen Toren liegt die Halle der Elite. Nur wer alle drei Säulen erfüllt und die letzte Nacht übersteht, darf eintreten. Was dort wartet, erfahren nur die Auserwählten.';
  api('api_o_elite',{},{quiet:true}).then(l=>{if(!l)return;$('orList').innerHTML=l.length?l.map(x=>`<li class="${x.me?'me':''}"><b>Nr. ${x.nr}</b> ${esc(x.name)}<small>${new Date(x.at).toLocaleDateString('de-DE')}</small></li>`).join(''):'<li class="omut">Die Liste ist noch leer. Der erste Name wird hier für immer stehen.</li>'})}
 // Aufnahme in die Elite: Licht, Säulen, Schrift – einmalig und groß
-function ascend(){api('api_o_ack',{},{quiet:true});base.ascend();const o=$('eliteOv');o.querySelector('.eln').textContent='Auserwählter Nr. '+prof.eliteNr;o.classList.remove('hide');void o.offsetWidth;o.classList.add('go');
- try{SFX.coin();setTimeout(()=>SFX.coin(),500);setTimeout(()=>SFX.coin(),1100)}catch(e){}
+// 1.3: erst öffnet sich die Tresortür (3 s), dann kommt die große Aufnahme
+// Wer die Halle vorher verlässt, sieht die Aufnahme beim nächsten Besuch (erst dann wird sie bestätigt)
+function ascend(){const here=()=>!$('sOrden').classList.contains('hide'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ base.ascend();$('orCv').scrollIntoView({block:'center',behavior:rm?'auto':'smooth'});try{SFX.rumble(rm?.8:2.6)}catch(e){}setTimeout(()=>{if(here())try{SFX.stamp()}catch(e){}},rm?300:2500);
+ const o=$('eliteOv');setTimeout(()=>{if(!here())return;api('api_o_ack',{},{quiet:true});o.querySelector('.eln').textContent='Auserwählter Nr. '+prof.eliteNr;o.classList.remove('hide');void o.offsetWidth;o.classList.add('go');
+ try{SFX.coin();setTimeout(()=>SFX.coin(),500);setTimeout(()=>SFX.coin(),1100)}catch(e){}},rm?400:3000);
  $('eliteOk').onclick=()=>{o.classList.add('hide');o.classList.remove('go')}}
 $('orBack').onclick=()=>{try{SFX.tap()}catch(e){}renderStart()};
 return{home}})();

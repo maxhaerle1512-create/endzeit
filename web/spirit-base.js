@@ -142,7 +142,7 @@ function mount(cv,opt={}){
   c.strokeStyle=hsl((hue+300)%360,100,70,.95);c.lineWidth=1.4;c.beginPath();c.moveTo(-h*.06,-h*.02);c.lineTo(-h*.18,-h*.12);c.moveTo(h*.06,-h*.02);c.lineTo(h*.18,-h*.12);c.stroke();
   c.fillStyle=hsl((hue+45)%360,100,70,.95);c.fillRect(-h*.04,-h*.012,h*.025,h*.02);c.fillRect(h*.015,-h*.012,h*.025,h*.02);c.restore();c.restore()}
  // 1.3 Gemalte Höhle (Astra): Hintergrund + freigestellte Gadgets, Ausbaustufe = Anzahl/Größe
- function painted(c,t,breath,hue,glow,beat){const P=PAINT,r=P.cover(c,'erw_bg',W,H,.5,.45);const X=f=>r.x+f*r.w,Y=f=>r.y+f*r.h,S=f=>f*r.h;
+ function painted(c,t,breath,hue,glow,beat){const P=PAINT,r=P.cover(c,'erw_bg',W,H,.5,.45);const X=f=>r.x+f*r.w,Y=f=>r.y+f*r.h,S=f=>f*r.h,sp={},M=(k,x,y,h)=>{sp[k]=[x,y,h]};
   const bob=(k,a=1)=>Math.sin(t*.8+k*1.9)*S(.012)*a;const cx=X(.5),cy=Y(.47);
   c.save();c.globalCompositeOperation='lighter';
   // Höhle atmet: Farbschleier wandern
@@ -155,19 +155,20 @@ function mount(cv,opt={}){
   for(let k=0;k<5;k++){const y=Y(.76+k*.035),o=Math.sin(t*1.3+k)*S(.03);c.strokeStyle=hsl((hue+180+k*20)%360,100,70,.08+.05*Math.sin(t*2+k));c.lineWidth=S(.004);c.beginPath();c.moveTo(X(.38)+o,y);c.lineTo(X(.62)+o,y);c.stroke()}
   c.restore();
   // Lichtringe um den Lotus (Stufe 1–5)
-  const nR=Math.min(5,L('ring'));for(let k=0;k<nR;k++){c.save();c.translate(cx,cy);c.rotate(Math.sin(t*.2+k)*.08);c.scale(1,.3);c.globalCompositeOperation='lighter';c.globalAlpha=.55+.3*Math.sin(t*1.2+k);P.sprite(c,'erw_ring',0,0,S(.62+k*.09),{});c.restore()}
+  const nR=Math.min(5,L('ring'));if(nR)M('ring',cx,cy,S(.36));if(L('kosmos'))M('kosmos',cx,cy,S(.5));for(let k=0;k<nR;k++){c.save();c.translate(cx,cy);c.rotate(Math.sin(t*.2+k)*.08);c.scale(1,.3);c.globalCompositeOperation='lighter';c.globalAlpha=.55+.3*Math.sin(t*1.2+k);P.sprite(c,'erw_ring',0,0,S(.62+k*.09),{});c.restore()}
   // Glasfaser-Knoten an den Höhlenwänden
-  [[.09,.34],[.91,.32],[.2,.6]].slice(0,L('knoten')).forEach((p,k)=>P.sprite(c,'erw_knoten',X(p[0]),Y(p[1])+bob(k,.5),S(.2),{glow:'rgba(80,255,230,.7)',a:.85+.15*Math.sin(t*2+k)}));
+  [[.09,.34],[.91,.32],[.2,.6]].slice(0,L('knoten')).forEach((p,k)=>{P.sprite(c,'erw_knoten',X(p[0]),Y(p[1])+bob(k,.5),S(.2),{glow:'rgba(80,255,230,.7)',a:.85+.15*Math.sin(t*2+k)});M('knoten',X(p[0]),Y(p[1]),S(.2))});
   // Schwebende Inseln oben
-  [[.16,.18],[.34,.09],[.66,.09]].slice(0,L('insel')).forEach((p,k)=>P.sprite(c,'erw_insel',X(p[0]),Y(p[1])+bob(k+3),S(.17)));
+  [[.16,.18],[.34,.09],[.66,.09]].slice(0,L('insel')).forEach((p,k)=>{P.sprite(c,'erw_insel',X(p[0]),Y(p[1])+bob(k+3),S(.17));M('insel',X(p[0]),Y(p[1]),S(.17))});
   // Sternenportal
-  if(L('portal')){const l=L('portal');c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(X(.84),Y(.27),0,X(.84),Y(.27),S(.2+.04*l));g.addColorStop(0,hsl((hue+260)%360,100,65,.25));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();P.sprite(c,'erw_portal',X(.84),Y(.27)+bob(7,.4),S(.2+.05*l),{rot:Math.sin(t*.3)*.04})}
+  if(L('portal')){const l=L('portal');c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(X(.84),Y(.27),0,X(.84),Y(.27),S(.2+.04*l));g.addColorStop(0,hsl((hue+260)%360,100,65,.25));g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.restore();P.sprite(c,'erw_portal',X(.84),Y(.27)+bob(7,.4),S(.2+.05*l),{rot:Math.sin(t*.3)*.04});M('portal',X(.84),Y(.27),S(.2+.05*l))}
   // Erwachens-Kugel über dem Lotus
-  if(L('kugel'))P.sprite(c,'erw_kugel',X(.5),Y(.13)+bob(9),S(.2),{glow:'rgba(200,140,255,.9)',rot:t*.05});
+  if(L('kugel')){P.sprite(c,'erw_kugel',X(.5),Y(.13)+bob(9),S(.2),{glow:'rgba(200,140,255,.9)',rot:t*.05});M('kugel',X(.5),Y(.13),S(.2))}
   // Shop-Inseln (antippbar)
   for(const k in ISLES){const ix=ISLES[k][0]*W,iy=ISLES[k][1]*H+Math.sin(t*.5+ISLES[k][0]*9)*5;P.sprite(c,'erw_insel',ix,iy,Math.min(W,H)*.2,{glow:hsl((hue+180)%360,100,65,.6)})}
   // Maschinenelfen-Wächter
-  [[.37,.6],[.63,.6],[.27,.38],[.73,.38]].slice(0,Math.min(4,L('waechter'))).forEach((p,k)=>P.sprite(c,'erw_waechter',X(p[0]),Y(p[1])+bob(k+5,1.4),S(.15),{flip:p[0]>.5}));
+  [[.37,.6],[.63,.6],[.27,.38],[.73,.38]].slice(0,Math.min(4,L('waechter'))).forEach((p,k)=>{P.sprite(c,'erw_waechter',X(p[0]),Y(p[1])+bob(k+5,1.4),S(.2),{flip:p[0]>.5});M('waechter',X(p[0]),Y(p[1]),S(.2))});
+  if(st.focus&&sp[st.focus]&&!mini)P.mark(c,...sp[st.focus],t)
  }
  raf=requestAnimationFrame(frame);
  return{set(s){const ol=JSON.stringify((st||{}).lvl);st={...st,...s};if(JSON.stringify(st.lvl)!==ol)tree=null},
