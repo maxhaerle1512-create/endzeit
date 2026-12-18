@@ -18,7 +18,7 @@ Fertig auf `dev`:
 - Läden von Erwachen und Das Auge und die Geräte-Auswahl zeigen die gemalten Bilder (`spirit.js`, `auge.js`, `app.js`)
 - Bildpaket (Schritt 2): Intro mit Bunker im Schneesturm (`#ibg`), Endbildschirm Überlebt/Zerstört, Hintergründe für Auge, Erwachen und Warteraum Nachtschicht (`#scrbg`, gesteuert über `body[data-scr]` aus `show()`), gemalte Symbole in der Leiste, Lichterkette im Shop
 - Spielbildschirm Endzeit (Schritt 3): gemalte Aktenmappe (`akte_mappe`) mit Foto und Klammer. Vor der Auswertung zeigt das Foto „unbekannt“ (Radar), danach das Bild der Art (`k_<art>.webp`, 8 Stück); auch die Kärtchen in Tierliste und Zeitstrahl. Die Art bleibt bis zur Auswertung geheim (Mythos ist immer „Quatsch“). Dahinter der Endzeit-Raum (`#scrbg`), Laufschrift als Funkband, Tierliste in Stahl mit leuchtenden Buchstaben, Fenster „Lage“ und „Notfunk“ als Metalltafeln
-- Modus-Seiten und Menüs (Punkt 9): untere Hälfte von Endzeit, Erwachen und Auge sowie die Menüs als Stahltafeln mit Messingrand und Nieten (nur CSS am Ende von `web/index.html`, Abschnitt „1.3 Punkt 9“). Erwachen und Auge behalten einen leichten Farbschimmer
+- Modus-Seiten und Menüs (Punkt 9): untere Hälfte von Endzeit, Erwachen und Auge sowie die Menüs als Stahltafeln mit Messingrand und Nieten (nur CSS am Ende von `web/index.html`, Abschnitt „1.3 Punkt 9“). Erwachen und Auge behalten einen leichten Farbschimmer (vom Nutzer so gewollt, 18.12.)
 - Aufgeräumt: `iso.js` und `art.js` (53 gezeichnete Aktenbilder) gelöscht, `bunker.js` nur noch `kindOf`
 - Bilder: `web/img/*.webp`. Bildaufträge mit Stil-Brief: siehe Werkzeug-README.
 
@@ -31,6 +31,7 @@ Offen: was noch im alten Stil ist: `docs/1_3_alter_stil.md`. Schritte 1–3 und 
 - Riss-Texte und „Die letzte Nacht“ freigegeben. Kosmisches Bewusstsein / Allsehendes Auge nur als Elite-Belohnung.
 - Hauptansicht 1.3 gefällt („das passt, sehr gut“). Bildpaket Schritt 2 freigegeben („passt“).
 - Aktenbilder (1.3 Schritt 3): Aktenmappe mit Kategorie-Bildern, nicht 53 einzelne Bilder. Bilder und Ablauf mit Foto „unbekannt“ freigegeben („passt“, 18.12.).
+- Modus-Seiten (Punkt 9): Erwachen und Das Auge behalten den leichten Farbschimmer im Stahl, kein reiner Stahl wie bei Endzeit (18.12.).
 
 ## Noch offen (älter)
 
