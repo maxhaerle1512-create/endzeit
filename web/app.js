@@ -7,7 +7,7 @@ const TL=[['Jetzt','läuft schon'],['2030','in ~5 Jahren'],['2050','in ~25 Jahre
 const TLC=['#ff2b2b','#ff7a1a','#ffc21a','#e0d040','#b44dff','#3fa9ff','#8a8f98'];
 const DOOM=[.06,.045,.03,.025,.01,0];/* Stimmung je Stufe, passend zum Grundschaden */
 const zStop=z=>[0,1,1,2,3,3,4,5,5,6][Math.max(1,Math.min(10,z))-1];
-let uidc=0;const art=id=>window.DK_ART(id,++uidc);
+const foto=ty=>`<img src="img/${ty&&TY[ty]?'k_'+ty:'akte_unbekannt'}.webp" alt="" draggable="false">`,tyOf=i=>i===G.i?G.curTy:(G.res.find(r=>r.i===i)||{}).ty;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const RANKS=[[0,'Panikmacher'],[1500,'Prepper'],[5000,'Bunkerbauer'],[12000,'Analyst'],[25000,'Stratege'],[50000,'Orakel']];
 const BADGES=[['myth','Mythenjäger','Alle Mythen einer Runde als Quatsch entlarvt'],['prophet','Prophet','5 Stufen in Folge exakt'],['zeit','Zeitlord','5 Zeitpunkte einer Runde exakt'],['surv','Überlebender','Runde mit über 50 % Kern überstanden'],['iron','Eiserner Bunker','Runde ganz ohne Kernschaden'],['kass','Kassandra','Als Schwarzseher eingestuft'],['orakel','Orakel von Delphi','Über 1.000 Punkte in einer Runde'],['king','Bunkerkönig','Alle vier Räume auf Level 5'],['phoenix','Phönix','Nach einem Zusammenbruch wieder aufgebaut'],['funk','Funker','Im Mehrspieler-Funk diskutiert']];
@@ -369,8 +369,8 @@ let pid='';try{pid=localStorage.getItem('dk_pid')||''}catch(e){}if(!pid){pid='p'
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 const NEAR=new Set(['0-1','1-2','1-3','0-3','2-4','4-5','3-5']),near=(a,b)=>NEAR.has(Math.min(a,b)+'-'+Math.max(a,b));
 /* Tierliste + Zeitstrahl: alle Akten der Runde bleiben sichtbar */
-function chipHTML(id,i,cls,drag,extra=''){const c=byId[id];return`<span class="chp ${cls}" ${drag?'data-tok="1"':''} title="${esc(c.t)}"><span class="ci">${art(id)}</span><i class="no">${i+1}</i><b>${esc(c.t)}</b>${extra}</span>`}
-function pinHTML(big,drag,cls=''){const id=G.deck[G.i];return`<span class="pin big ${cls}" ${drag?'data-hg="1"':''}><span class="ci">${art(id)}</span><i class="no">${G.i+1}</i></span>`}
+function chipHTML(id,i,cls,drag,extra=''){const c=byId[id];return`<span class="chp ${cls}" ${drag?'data-tok="1"':''} title="${esc(c.t)}"><span class="ci">${foto(tyOf(i))}</span><i class="no">${i+1}</i><b>${esc(c.t)}</b>${extra}</span>`}
+function pinHTML(big,drag,cls=''){return`<span class="pin big ${cls}" ${drag?'data-hg="1"':''}><span class="ci">${foto(G.curTy)}</span><i class="no">${G.i+1}</i></span>`}
 const exTag=(cls,et)=>cls&&cls!=='ok'&&et!=null?`<em class="xp" style="background:${T[et].c}">${T[et].k}</em>`:'';
 function renderTiers(rv){const tl=$('tiers');tl.classList.toggle('lock',G.locked);const past=G.res.filter(r=>r.i!==G.i);
  tl.innerHTML=T.map((t,k)=>{const tags=rv&&rv.tags[k]||'',pct=rv&&rv.pct?rv.pct[k]:null;
@@ -412,8 +412,8 @@ function renderPrep(){const solo=G.mode==='solo'||G.mode==='multi'&&!G.nf&&!G.ou
 document.querySelectorAll('#prep .pbtn').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;if(G.locked||acost(r)>enNow())return;G.react=r;if(r===2)SFX.alarm();else SFX.tap();renderPrep()});
 function hud(){$('pips').innerHTML=G.mode==='multi'?`<span class="sm" style="color:var(--haz);font-weight:800">AKTE ${G.i+1} / ${(MR&&MR.len)||12}${MR&&MR.pressure?` · Endzeit-Druck +${MR.pressure}`:''}</span>`:G.deck.map((_,k)=>`<i class="${k<G.i?'done':k===G.i?'on':''}"></i>`).join('');const tot=G.res.reduce((a,r)=>a+r.p,0);$('score').textContent=tot.toLocaleString('de-DE');
  $('combo').textContent=G.streak>=3?'Combo ×1,5':G.streak?`Serie ${G.streak}`:'';const cv=G.mode==='multi'?pc(G.mhp):hpf()*100;$('hpBar').style.width=Math.max(0,cv)+'%';$('hpTxt').textContent=G.mode==='multi'?Math.round(G.mhp)+' HP':Math.round(hpNow())+' HP';topbar();$('cSec').textContent=Math.max(0,Math.round(300*(1-G.doom)));$('cSec').parentElement.classList.toggle('hide',G.mode==='multi')}
-function loadCard(){if(G.i===0||!$('tick').textContent)ticker();const c=byId[G.deck[G.i]];Object.assign(G,{sel:-1,stop:-1,react:0,locked:!!G.out,curCls:null,curEt:null,curS:null});$('camBox').classList.remove('al1','al2');G.doom=Math.min(.97,Math.min(1,G.i/(G.mode==='multi'?10:G.deck.length||N))*.5+G.res.reduce((a,r)=>a+DOOM[r.et],0));setDoom(G.doom);
- $('art').innerHTML=art(c.id);$('stampBox').innerHTML='';$('akteNr').textContent=`AKTE ${String(G.i+1).padStart(2,'0')} / ${G.mode==='multi'?(MR&&MR.len)||12:G.deck.length||N}`;$('ty').textContent='Kategorie verdeckt';$('ty').classList.add('hid');
+function loadCard(){if(G.i===0||!$('tick').textContent)ticker();const c=byId[G.deck[G.i]];Object.assign(G,{sel:-1,stop:-1,react:0,locked:!!G.out,curCls:null,curEt:null,curS:null,curTy:null});$('camBox').classList.remove('al1','al2');G.doom=Math.min(.97,Math.min(1,G.i/(G.mode==='multi'?10:G.deck.length||N))*.5+G.res.reduce((a,r)=>a+DOOM[r.et],0));setDoom(G.doom);
+ $('art').innerHTML=foto();$('art').classList.remove('dev');$('stampBox').innerHTML='';$('akteNr').textContent=`AKTE ${String(G.i+1).padStart(2,'0')} / ${G.mode==='multi'?(MR&&MR.len)||12:G.deck.length||N}`;$('ty').textContent='verdeckt';$('ty').classList.add('hid');
  $('def').textContent=G.mode==='multi'&&G.nf?'NOTFUNK · weiter einordnen, jeder Punkt zählt':'';$('def').classList.toggle('hide',!(G.mode==='multi'&&G.nf));$('ttl').textContent=c.t;$('txt').textContent=c.txt;
  ['res','cam','expl'].forEach(i=>$(i).classList.add('hide'));if(G.mode!=='multi')$('arena').classList.add('hide');else{$('arHit').innerHTML='';renderArena()}$('bLock').classList.toggle('hide',!!G.out);$('bReveal').classList.add('hide');renderTiers();renderTray();renderTL();checkReady();renderPrep();hud();show('sPlay');
  if(G.out){$('bLock').classList.add('hide');$('wait').textContent='Zuschauer-Modus: Deine Basis ist zerstört. Du siehst die Einordnungen der anderen.'}const ak=$('akte');ak.classList.remove('flip');void ak.offsetWidth;ak.classList.add('flip');SFX.whoosh(.5);scrollTo({top:0,behavior:'auto'})}
@@ -432,7 +432,7 @@ function revealBoard(c,o){G.curCls=o.cls;G.curEt=o.et;G.curS=o.scls;
  $('cm').textContent=n?`Community: ${n} Einordnung${n>1?'en':''}${n<20?' · ab 20 zählt sie mit':''}${o.flip?' · Die Community hat die Wertung gekippt!':''}.`:'Noch keine Community-Einordnungen. Du bist unter den Ersten.'}
 function explain(o,es){$('why').textContent=o.why||'';$('zex').innerHTML=`<b>Zeitpunkt laut Wertung:</b> ${esc(TL[es][0])} · ${esc(TL[es][1])}`;$('help').textContent=o.help||'';$('src').textContent=o.src?'Quellen: '+o.src:'';$('expl').classList.remove('hide')}
 /* Kategorie erst nach der Auswertung zeigen (kommt vom Server) */
-function showCat(ty,sp){if(!ty)return;$('ty').textContent=TY[ty]||ty;$('ty').classList.remove('hid');if(G.mode==='multi')return;const ms=GADS.filter(g=>g.ty&&g.ty.includes(ty)&&gl(g.id));
+function showCat(ty,sp){if(!ty)return;$('ty').textContent=TY[ty]||ty;$('ty').classList.remove('hid');if(G.curTy!==ty){G.curTy=ty;const a=$('art');a.innerHTML=foto(ty);a.classList.remove('dev');void a.offsetWidth;a.classList.add('dev');document.querySelectorAll('#sPlay .chp.cur .ci,#sPlay .pin.big .ci').forEach(e=>e.innerHTML=foto(ty))}if(G.mode==='multi')return;const ms=GADS.filter(g=>g.ty&&g.ty.includes(ty)&&gl(g.id));
  $('def').textContent=rl('cmd')>=2?`Bedrohungsanalyse: ${Math.round((sp>0?+sp:protFor(ty))*100)} % Schutz${gl('schild')?' + Schild':''}`:ms.length?'Schutz: '+ms.map(g=>g.n).join(', '):'Kein passendes Gadget';$('def').classList.remove('hide')}
 function lockUI(){G.rev=G.i;G.locked=true;$('bLock').classList.add('hide');$('bReveal').classList.add('hide');$('wait').textContent=''}
 
@@ -446,7 +446,7 @@ async function revealSolo(R,before){const c=byId[G.deck[G.i]];lockUI();if(R.ener
   $('hit').innerHTML=R.blocked?`<b>Tesla-Turm fängt den Treffer ab!</b>`:R.base===0?`<b>Kein Schaden.</b>`:
    `<b>Bunker −${R.dmg} HP</b><span class="sm mut"> · ${R.rooms.map(h=>`${ROOMS[h.id].n} ${h.dead?'AUSGEFALLEN':'−'+h.d}`).join(' · ')}${R.prot?` · Gadgets fingen ${Math.round(R.prot*100)} % ab`:' · Kein passendes Gadget'}${R.heal?` · Reparaturbot +${R.heal}`:''}${R.r===2?' · Vollalarm: nur 10 % Schaden':R.r===1?' · Vorsorge: halber Schaden':R.r===0?' · Normalbetrieb: voller Schaden':''}</span>${(R.items||[]).length?`<div class="ilist">${itemsTxt(R.items)}</div>`:''}`;
   (R.items||[]).forEach((it,k)=>setTimeout(()=>ci.text((ITEMS[it.id]||{n:it.id}).n+(it.st===3?' ZERSTÖRT':' beschädigt'),ISTC[it.st]),300+k*500))}
- G.res.push({i:G.i,id:c.id,p:R.p,et:R.et,me:R.t,ms:R.s,es:R.es,cls:R.cls,scls:R.scls,core:R.dmg});hud();
+ G.res.push({i:G.i,id:c.id,ty:R.ty,p:R.p,et:R.et,me:R.t,ms:R.s,es:R.es,cls:R.cls,scls:R.scls,core:R.dmg});hud();
  G.doom=Math.min(.97,G.doom+DOOM[R.et]);setDoom(G.doom);explain(R,R.es);
  $('sPlay').removeEventListener('pointerdown',sk);G.skip=false;if(G.i>0&&$('wait').textContent==='Tippen überspringt die Animation.')$('wait').textContent='';
  if(R.fell){G.fell=true;$('bNext2').textContent='Bunker bricht zusammen …';SFX.alarm()}else $('bNext2').textContent=G.i<G.deck.length-1?'Nächste Akte':'Zum Ergebnis';$('bNext2').classList.remove('hide')}
@@ -593,7 +593,7 @@ async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[
   if(won)$('arHit').innerHTML+=`<p class="sm" style="color:var(--haz);margin:6px 0 0">★ Rundensieg: Niemand hat diese Akte besser eingeschätzt.</p>`;
   if(RV.riss)$('arHit').innerHTML+=rissReveal(RV,meId);
   if(mine.fell)await notfunk()}
- G.res.push({i:G.i,id:c.id,p:wasOut?0:(mine.p||0)+(mine.rp||0),et:RV.t,me:voted?mine.t:-1,ms:voted?mine.s:-1,es:RV.s,cls,scls,core:mine.dmg||0});hud();
+ G.res.push({i:G.i,id:c.id,ty:RV.ty,p:wasOut?0:(mine.p||0)+(mine.rp||0),et:RV.t,me:voted?mine.t:-1,ms:voted?mine.s:-1,es:RV.s,cls,scls,core:mine.dmg||0});hud();
  G.doom=Math.min(.97,G.doom+DOOM[RV.t]);setDoom(G.doom);explain(RV,RV.s);G.rev=RV.idx}
  catch(e){G.rev=RV.idx;console.error(e);try{toast('Das Aufdecken konnte nicht angezeigt werden.','#ff3b3b')}catch(_){}}
  finally{G.revealing=false;if(G.pending){G.pending=false;mApply(MR)}else if(MR)mApply(MR)}}

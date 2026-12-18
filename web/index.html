@@ -98,12 +98,19 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 .pips{display:flex;gap:4px}.pips i{width:16px;height:7px;border-radius:2px;background:#3a2418}.pips i.on{background:var(--fire);box-shadow:0 0 8px var(--fire)}.pips i.done{background:#8a5a3a}
 .game{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 @media(min-width:901px){.game>div:first-child{position:sticky;top:12px}}
-.akte{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--ln);background:#120a08}
+/* 1.3: gemalte Aktenmappe. Links ein Foto mit Klammer (vor der Auswertung "unbekannt", danach das Bild der Art), rechts das beschriftete Blatt */
+.akte{position:relative;container-type:inline-size;aspect-ratio:3/2;border-radius:10px;overflow:hidden;background:#1a140c url(img/akte_mappe.webp) center/cover no-repeat;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.6)}
 .akte.flip{animation:flip .6s cubic-bezier(.2,.8,.3,1)}
-.akte .art svg{display:block;width:100%;height:auto}
-.akte .lbl{position:absolute;left:12px;top:10px;font-family:'Black Ops One',Impact,sans-serif;font-size:13px;color:#ffd23f;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:5px}
-.akte .geh{position:absolute;right:10px;top:10px;font-family:'Black Ops One',Impact,sans-serif;font-size:13px;color:#ff4a3a;border:2px solid #ff4a3a;padding:1px 7px;transform:rotate(4deg);background:rgba(0,0,0,.45)}
-.stampx{position:absolute;left:50%;top:50%;margin:-34px 0 0 -130px;width:260px;text-align:center;font-family:'Black Ops One',Impact,sans-serif;font-size:34px;padding:6px 8px;border:5px solid;border-radius:8px;background:rgba(0,0,0,.4);animation:stamp .45s ease-out both}
+.akte .art{position:absolute;left:7%;top:17%;width:56%;aspect-ratio:3/2;padding:1.1%;background:#ece4d2;transform:rotate(-2deg);box-shadow:0 6px 16px rgba(0,0,0,.6)}
+.akte .art img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none;-webkit-user-select:none}
+.akte .art.dev img{animation:dev .9s ease-out}
+@keyframes dev{0%{filter:brightness(3) saturate(0) blur(3px);opacity:.4}100%{filter:none;opacity:1}}
+.akte .klammer{position:absolute;left:28%;top:6%;width:14%;aspect-ratio:220/216;background:url(img/akte_klammer.webp) center/contain no-repeat;filter:drop-shadow(0 4px 4px rgba(0,0,0,.6));pointer-events:none}
+.akte .lbl{position:absolute;left:66%;top:6.5%;font-family:'Black Ops One',Impact,sans-serif;font-size:13px;font-size:max(10px,3.1cqw);color:#3a2a16;letter-spacing:.04em;white-space:nowrap}
+.akte .kat{position:absolute;left:66%;right:5%;top:18.5%;font-size:12px;font-size:max(10px,2.6cqw);font-weight:800;line-height:1.2;color:#2a1d10}
+.akte .kat::before{content:"Kategorie: ";font-weight:600;opacity:.75}.akte .kat.hid{font-style:italic;color:#6a5638}
+.akte .geh{position:absolute;left:66.5%;top:36%;font-family:'Black Ops One',Impact,sans-serif;font-size:13px;font-size:max(10px,2.9cqw);color:#b8261a;border:2px solid #b8261a;padding:1px 7px;transform:rotate(4deg);opacity:.85;white-space:nowrap}
+.stampx{position:absolute;left:63%;top:66%;margin:0;width:34%;text-align:center;font-family:'Black Ops One',Impact,sans-serif;font-size:22px;font-size:max(14px,4.6cqw);padding:.5% 1%;border:4px solid;border-radius:8px;background:rgba(20,14,8,.72);white-space:nowrap;animation:stamp .45s ease-out both}
 .chip{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:#2a1a14;color:var(--mut);margin:12px 6px 6px 0}.chip.my{background:#14263a;color:#7fd0ff}
 .ttl{margin:4px 0 6px}
 .step{font-family:'Black Ops One',Impact,sans-serif;font-size:15px;color:var(--haz);margin:0 0 8px;display:flex;gap:8px;align-items:center}
@@ -192,7 +199,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1c0c;border:2px solid var(--haz);padding:10px 16px;border-radius:12px;z-index:96;font-weight:800;animation:rise .3s;max-width:90vw;text-align:center}
 @media(max-width:900px){.game,.startgrid,.bgrid{grid-template-columns:minmax(0,1fr)}.hud{gap:6px 12px}.clock b{font-size:22px}}
 @media(max-width:420px){.stop small{display:none}.stop{min-height:76px}.stop .dot{width:38px;height:38px}#stops::before{top:17px}.tok{width:112px}}
-@media(prefers-reduced-motion:reduce){#siren,.stampx,.res,.tok,.hg.big,.akte.flip,.enter,.btn.pri.ready,#ititle h1{animation:none}.shake .wrap,.bshake{animation:none}}
+@media(prefers-reduced-motion:reduce){.akte .art.dev img,#siren,.stampx,.res,.tok,.hg.big,.akte.flip,.enter,.btn.pri.ready,#ititle h1{animation:none}.shake .wrap,.bshake{animation:none}}
 /* v4: Tierliste als Brett */
 @keyframes land{0%{transform:scale(1.6) rotate(-8deg);opacity:.3}100%{transform:none;opacity:1}}
 @keyframes pulseB{50%{box-shadow:0 0 0 3px rgba(255,210,63,.25),0 0 22px rgba(255,210,63,.8)}}
@@ -209,7 +216,7 @@ details summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;alig
 .tz .d{font-size:12.5px;color:var(--mut);line-height:1.3;opacity:.85}
 .chips{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
 .chp{position:relative;display:block;width:86px;border-radius:8px;overflow:hidden;background:#000;border:2px solid #4a3626;box-shadow:0 4px 10px rgba(0,0,0,.6);flex:none;user-select:none;-webkit-user-select:none}
-.chp .ci svg{display:block;width:100%;height:auto;pointer-events:none}
+.chp .ci img{display:block;width:100%;aspect-ratio:5/3;object-fit:cover;pointer-events:none}
 .chp b{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;line-height:1.15;padding:10px 4px 3px;background:linear-gradient(transparent,rgba(0,0,0,.92));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .chp .no{position:absolute;left:3px;top:3px;font-style:normal;font-family:'Black Ops One',Impact,sans-serif;font-size:11px;background:#ffd23f;color:#120a06;border-radius:5px;padding:0 5px;pointer-events:none}
 .chp .xp{position:absolute;right:3px;top:3px;font-style:normal;font-family:'Black Ops One',Impact,sans-serif;font-size:11px;color:#120a06;border-radius:5px;padding:0 5px;border:1px solid #000;pointer-events:none}
@@ -242,7 +249,7 @@ body.dragmode .akte{opacity:.55}body.dragmode{cursor:grabbing}
 .pin{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pc,#888);color:#120a06;font:11px/1 'Black Ops One',Impact,sans-serif;font-style:normal;border:2px solid #000;flex:none}
 .pin.ok{box-shadow:0 0 0 2px #5fe08a}.pin.near{box-shadow:0 0 0 2px #ffd23f}.pin.off,.pin.none{box-shadow:0 0 0 2px #ff3b3b;opacity:.75}
 .pin.big{width:50px;height:50px;position:relative;overflow:hidden;border:3px solid #ffd23f;background:#000;touch-action:none;cursor:grab;box-shadow:0 0 14px rgba(255,210,63,.6)}
-.pin.big .ci svg{position:absolute;height:100%;width:auto;left:50%;top:0;transform:translateX(-50%);pointer-events:none}
+.pin.big .ci img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .pin.big .no{position:absolute;bottom:0;left:0;right:0;font-size:10px;line-height:1.3;background:rgba(0,0,0,.75);color:#ffd23f;text-align:center;font-style:normal;pointer-events:none}
 .pin.big.ok{border-color:#5fe08a}.pin.big.near{border-color:#ffd23f}.pin.big.off,.pin.big.none{border-color:#ff3b3b;opacity:1}
 .pin.big.land{animation:land .38s cubic-bezier(.2,1.6,.4,1)}
@@ -842,8 +849,8 @@ body[data-scr=sPlay] #scrbg{opacity:1;background-image:radial-gradient(130% 70% 
  </div>
  <div class="game">
   <div>
-   <div class="akte" id="akte"><div class="art" id="art"></div><span class="lbl" id="akteNr"></span><span class="geh">STRENG GEHEIM</span><div id="stampBox"></div><span class="grab" id="grab"></span></div>
-   <span class="chip" id="ty"></span><span class="chip my" id="def"></span>
+   <div class="akte" id="akte"><div class="art" id="art"></div><i class="klammer" aria-hidden="true"></i><span class="lbl" id="akteNr"></span><span class="kat hid" id="ty"></span><span class="geh">STRENG GEHEIM</span><div id="stampBox"></div><span class="grab" id="grab"></span></div>
+   <span class="chip my" id="def"></span>
    <h2 class="ttl" id="ttl"></h2><p id="txt" style="margin:0"></p>
   </div>
   <div>
@@ -977,7 +984,6 @@ body[data-scr=sPlay] #scrbg{opacity:1;background-image:radial-gradient(130% 70% 
 <script src="config.js"></script>
 <script src="net.js"></script>
 <script src="sound.js"></script>
-<script src="art.js"></script>
 <script src="cards.js"></script>
 <script src="paint.js"></script><script src="bunker.js"></script><script src="werk.js"></script><script src="arena.js"></script><script src="spirit-base.js"></script><script src="auge-base.js"></script><script src="orden-base.js"></script>
 <script src="welt.js"></script><script src="app.js"></script><script src="spirit.js"></script><script src="auge.js"></script><script src="orseq.js"></script><script src="orden.js"></script><script src="daily.js"></script>

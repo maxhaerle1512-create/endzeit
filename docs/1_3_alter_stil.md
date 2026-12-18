@@ -6,7 +6,7 @@ Sortiert danach, wie oft man es im Spiel sieht. „Bilder vorhanden“ heißt: A
 
 | # | Was | Heute | Bilder |
 |---|---|---|---|
-| 1 | **Spielbildschirm Endzeit** (Krisenjahr, Krise der Woche, Nachtschicht, letzte Nacht) | Akten mit einfachen gezeichneten Bildern (53 Stück), bunte Tierliste, Laufschrift oben, Treffer-Effekte. Dazu die Fenster „Lage“ und „Notfunk“ während der Partie | neu nötig (53 Aktenbilder, das ist der größte Posten) |
+| 1 | ~~Spielbildschirm Endzeit~~ | **erledigt 18.12.:** gemalte Aktenmappe, Foto „unbekannt“ bis zur Auswertung, danach eins von 8 Bildern je Art; Endzeit-Raum dahinter, Funkband, Tierliste in Stahl, „Lage“ und „Notfunk“ als Metalltafeln | – |
 | 2 | ~~Endbildschirm „Überlebt“ / „Bunker zerstört“~~ | **erledigt 18.12.:** gemalter Bunker am Morgen bzw. brennend als Hintergrund (auch im Mehrspieler: Notfunk = zerstört) | – |
 | 3 | ~~Das Auge spielen (allein und in der Gruppe)~~ | **erledigt 18.12.:** Hintergrund Akte auf dem Schreibtisch (Warteraum und Partie) | – |
 | 4 | ~~Erwachen spielen (Warteraum und Partie)~~ | **erledigt 18.12.:** Hintergrund Lichtmandala über dem See | – |
@@ -20,10 +20,11 @@ Sortiert danach, wie oft man es im Spiel sieht. „Bilder vorhanden“ heißt: A
 
 ## Aufräumen (unsichtbar)
 
-Erledigt 18.12.: `web/iso.js` gelöscht, `web/bunker.js` enthält nur noch `kindOf` (Art des Einschlags).
+Erledigt 18.12.: `web/iso.js` und `web/art.js` (53 gezeichnete Aktenbilder) gelöscht, `web/bunker.js` enthält nur noch `kindOf` (Art des Einschlags).
 
 ## Reihenfolge (vom Nutzer am 18.12. bestätigt)
 
 1. ~~Schnell und ohne Astra: Punkte 6 und 7, dazu Aufräumen.~~ **Erledigt 18.12.**
 2. ~~Ein Bildpaket bei Astra als Bündel: Punkte 2–5, 8, 10, 11.~~ **Erledigt 18.12.** (11 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r5`)
-3. **Großer Block:** Spielbildschirm Endzeit (Punkt 1). **Entschieden 18.12.:** gemalte Aktenmappe mit Kategorie-Bild, also eine Mappe plus 8 Bilder (eins pro Krisen-Art), nicht 53 einzelne.
+3. ~~Großer Block: Spielbildschirm Endzeit (Punkt 1).~~ **Erledigt 18.12.** (11 Bilder, Aufträge in `../endzeit-werkzeuge/bilder/r6`)
+4. Offen: Punkt 9 und die Einschlag-Szene im Intro.

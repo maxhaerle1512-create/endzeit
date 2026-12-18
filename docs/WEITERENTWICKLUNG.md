@@ -27,7 +27,7 @@ Lokal prüfen mit `npm run db:reset && npm run test:db`. Beim Push auf `dev` spi
 | Ich will … | Datei |
 |---|---|
 | Regeln, Preise, Schaden, Belohnungen ändern | neue Migration (Server ist die Wahrheit). Die Anzeige in `web/app.js` (`ROOMS`, `GADS`, `SHOP`) anpassen, damit die Zahlen übereinstimmen |
-| Neue Akte | `web/cards.js` (Text, Bild in `web/art.js`) **und** neue Migration mit `insert into public.cards … on conflict do update` |
+| Neue Akte | `web/cards.js` (Text; das Bild kommt von der Kategorie: `web/img/k_<kategorie>.webp`) **und** neue Migration mit `insert into public.cards … on conflict do update` |
 | Aussehen, Animation, Sound | `web/welt.js`, `web/werk.js`, `web/paint.js`, `web/img/`, `web/sound.js`, `web/index.html` (keine Migration nötig) |
 | Neue Server-Aktion | neue `api_…`-Funktion in einer Migration, Aufruf im Browser mit `api('api_…', {...})` |
 
