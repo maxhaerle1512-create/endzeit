@@ -315,8 +315,8 @@ ensureEq();
 const owns=it=>it.pr===0||P.own.includes(it.id);
 function applyEq(){SFX.style(P.eq.sfx);if(SFX.track!==P.eq.music)SFX.music(P.eq.music);document.body.className=document.body.className.replace(/\b(th|fx)-\S+/g,'').trim();document.body.classList.add('th-'+P.eq.theme);
  Object.keys(P.eq.tog).forEach(k=>{if(P.eq.tog[k])document.body.classList.add('fx-'+k)});parts=[]}
-let shopCat='sound',shF='alle';
-function renderShop(){$('shVor').textContent=P.vor.toLocaleString('de-DE');document.querySelectorAll('#shTabs [data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
+let shopCat='bunker',shF='alle';
+function renderShop(){$('shVor').textContent=P.vor.toLocaleString('de-DE');document.querySelectorAll('#shArea [data-a]').forEach(b=>{b.classList.toggle('on',b.dataset.a===shopCat);if(!b.dataset.lbl)b.dataset.lbl=b.textContent;const n=['bunker','sound','vis'].includes(b.dataset.a)?SHOP.filter(i=>i.cat===b.dataset.a&&!owns(i)&&i.pr&&P.vor>=i.pr).length:0;b.innerHTML=esc(b.dataset.lbl)+(n?` <span class="shcnt">· ${n}</span>`:'')});$('shHint').classList.toggle('hide',shopCat==='bunker');document.querySelectorAll('#shTabs [data-cat]').forEach(b=>b.classList.toggle('on',b.dataset.cat===shopCat));
  document.querySelectorAll('#shTabs [data-cat]').forEach(b=>{const n=SHOP.filter(i=>i.cat===b.dataset.cat&&!owns(i)&&i.pr&&P.vor>=i.pr).length;b.innerHTML=b.dataset.lbl+(n?` <span class="shcnt">· ${n} kaufbar</span>`:'')});
  document.querySelectorAll('#shFilter [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===shF));
  const items=SHOP.filter(i=>i.cat===shopCat&&(shF==='alle'||shF==='meins'&&owns(i)||shF==='kauf'&&!owns(i)&&P.vor>=(i.pr||0)&&!(i.need&&!P.own.includes(i.need)))),subs=[...new Set(items.map(i=>i.sub))];
@@ -333,6 +333,9 @@ function shopArt(i){const k=i.eq?i.eq[1]:i.tog||i.id;
  const col={th:{std:'#ff6a1a',toxic:'#7dff3a',eis:'#3fd0ff',neon:'#ff3fd0',gold:'#ffb800'}}.th[k]||{glut:'#ff8a2a',asche:'#9a8a80',schnee:'#e8f0ff',radio:'#7dff3a',funken:'#5fd0ff',matrix:'#3aff6a'}[k]||'#ffd23f';
  return`<span class="shic" style="--ic:${col}">${ic}</span>`}
 $('shFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;shF=b.dataset.f;SFX.tap();renderShop()});
+$('shArea').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;SFX.tap();
+ if(a==='archiv'||a==='funk'){$(a==='archiv'?'mAu':'mSp').click();let k=0;const go=()=>{const el=$(a==='archiv'?'auShop':'spShop');if(el&&el.offsetParent&&el.offsetHeight>40){el.scrollIntoView({block:'start',behavior:'smooth'});return}if(++k<25)setTimeout(go,200)};setTimeout(go,120);return}
+ shopCat=a;renderShop()});
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;shopCat=b.dataset.cat;SFX.tap();renderShop()});
 /* ---------- Anprobieren: Artikel 12 s lang testen, ohne zu kaufen. Danach wird automatisch zurückgestellt. ---------- */
 let tryT=null,tryEnd=0,tryIso=null,realEq=null;

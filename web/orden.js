@@ -21,6 +21,7 @@ async function home(){const s=await api('api_o_me');if(!s)return;show('sOrden');
 function render(){const s=prof;$('sOrden').classList.toggle('elite',s.elite);
  $('orCharge').textContent=s.charge+' %';
  $('orTitle').innerHTML=s.elite?`Du bist <b>ELITE</b> · Auserwählter Nr. ${s.eliteNr}`:(s.exam&&s.exam.open?'Alle Säulen erfüllt. Bestehe die letzte Nacht.':'Erfülle in jeder Säule 3 Prüfungen. Dann wartet die letzte Nacht.');
+ if(s.luxNew){s.luxNew=false;toast('Belohnung der Elite: Kosmisches Bewusstsein und Das Allsehende Auge stehen jetzt in Funkraum und Archiv.','#ffd23f');}
  if(s.neu&&s.neu.length){const all=s.pillars.flatMap(p=>p.trials||[]);s.neu.forEach((id,k)=>{const x=all.find(t=>t.id===id);if(x)setTimeout(()=>toast('Prüfung erfüllt: '+x.n,'#ffd23f'),k*900)})}
  $('orRare').innerHTML=s.eliteCount?`Erst <b>${fmt(s.eliteCount)}</b> von ${fmt(s.players)} Spielern haben es geschafft – das sind <b>${String(s.elitePct).replace('.',',')} %</b>.`:`Noch hat es <b>niemand</b> von ${fmt(s.players)} Spielern geschafft. Wirst du der Erste?`;
  $('orPil').innerHTML=s.pillars.map((p,i)=>{const pc=Math.min(100,Math.floor(p.pts/p.max*100)),left=Math.max(0,p.perDay-p.today),full=p.pts>=p.max;

@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.0 · Ein Bunker, Teil 8 (Dezember 2026, Testversion)
+- **Ein Shop:** Die Leiste „Shop“ führt in einen Laden mit fünf Bereichen: Bunker, Archiv, Funkraum, Musik und Effekte. Bunker, Musik und Effekte kosten Vorräte, Archiv und Funkraum kosten Relikte. Die Vorschau bleibt wie bisher.
+- **Belohnungen des Ordens:** Kosmisches Bewusstsein und Das Allsehende Auge sind nicht mehr kaufbar. Wer Elite ist, bekommt beide beim Öffnen des Ordens geschenkt. Wer sie schon gekauft hat, behält sie.
+
 ## 1.2.0 · Ein Bunker, Teil 7 (Dezember 2026, Testversion)
 - **Neue Startseite:** Dein Bunker von außen mit HP, Vorräten und Level, darunter der Bunker im Schnitt mit antippbaren Räumen: Kommandozentrale (Endzeit), Archiv (DAS AUGE), Funkraum (Erwachen und Tagesfrage), Werkstatt (Ausbau und Reparatur) und die Verschlossene Kammer (Orden).
 - Beschädigte Geräte lassen die Werkstatt flackern. Oben steht, wer in der Krise der Woche führt.
