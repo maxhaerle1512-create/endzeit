@@ -4,8 +4,8 @@
 
 ## Versionen
 
-- **Testversion (`dev`) neu, 19.12. (Zweig `v1-3-3-feinschliff`):** Im Riss springen die Knöpfe beim Wechsel zu „Entscheiden“ nicht mehr (vorher PC 24 Pixel, Handy mehr; beide Kopfzeilen liegen jetzt übereinander, nur eine ist sichtbar). Nach „Fertig“ steht nicht mehr wieder „Erst schreiben …“ da. Im Nachbau auf dem Handy gemessen: Knöpfe bleiben stehen (Lauf #118 grün). Dazu der neue Notfunk-Hinweis mit der einmaligen Hilfslieferung (vom Nutzer freigegeben, Entwurf `docs/notfunk_hinweis_entwurf.md`, im Nachbau gesehen). Noch nicht live.
-- **Live (`main`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen und -Resten, Version `3950ef8` (Nutzer: „nach Umsetzung direkt live“). Lauf #109 (dev) grün; Lauf #111 (main): Tests und Sicherung `backup-3950ef8` grün, nur das Seiten-Veröffentlichen scheiterte an GitHub („No artifacts named github-pages“, Paket war da). Seitenbau über einen Push auf dev neu angestoßen: Lauf #113 grün, live geprüft (Version `3950ef8`, neuer Code da, keine Fehler beim Laden). Keine Datenbank-Änderungen.
+- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen, -Resten und Feinschliff, Version `4a877f9` (Nutzer: „Ja, live stellen“). Lauf #122 (main) grün, live geprüft (neuer Code da, keine Fehler beim Laden). Keine Datenbank-Änderungen.
+- Feinschliff (19.12., Zweig `v1-3-3-feinschliff`): Im Riss springen die Knöpfe beim Wechsel zu „Entscheiden“ nicht mehr (vorher PC 24 Pixel, Handy mehr; beide Kopfzeilen liegen übereinander, nur eine ist sichtbar). Nach „Fertig“ steht nicht mehr wieder „Erst schreiben …“ da. Neuer Notfunk-Hinweis nennt die einmalige Hilfslieferung (freigegeben, `docs/notfunk_hinweis_entwurf.md`).
 - Mehrspieler-Reste (18.12., Zweig `v1-3-2-mehrspieler-reste`): Warteraum zeigt 200 HP statt 100 (`players()` nimmt dort die volle Basis); in der Funkphase kein ausgegrauter Knopf „Einordnung bestätigen“ mehr; der Funkverkehr-Kasten blieb nach einer Mehrspieler-Partie im Einzelspiel stehen (jetzt in `loadCard` versteckt).
 - Davor (`da4b463`, Lauf #106): HP-Leisten beim Aufdecken (Merker `G.hpHold`), Spielerleiste nicht doppelt, Riss-Tafel als Stahl.
 
@@ -20,7 +20,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** Der Nutzer prüft den Feinschliff in der Testversion; bei „passt“ und einer Rückfrage nach `main`. Weitere Ideen vom 19.12.: automatische Klick-Tests (mittel), Weltwerte und Geräteauswahl im Mehrspieler (groß).
+- **Nächster Schritt:** offen, der Nutzer entscheidet. Vorschläge vom 19.12.: automatische Klick-Tests für die Spielseite (mittel), Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
 - Nachbau: Nach dem Testen immer mit `preview_stop` beenden. Nach dem Aufdecken muss jemand „Nächste Akte“ drücken, sonst bleibt der Raum stehen. Zum Riss springen: `riss_idx` aus `rooms` lesen, in der Aufdeck-Phase `idx` auf die Akte davor setzen, Seite neu laden, „Nächste Akte“. Notfunk: eigene HP in `room_players` auf 1 setzen, dann eine echte Krise (nicht „Quatsch“) ablaufen lassen.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
