@@ -1,4 +1,4 @@
-# Krisenjahr – Entwurf der Verläufe und Lageentscheidungen (zur Freigabe)
+# Krisenjahr – Verläufe und Lageentscheidungen (freigegeben am 19.12.2026, so live)
 
 Jeder Verlauf hat 12 Plätze. Pro Partie zieht das Spiel je Platz **eine** der genannten Akten, damit sich Verläufe nicht abnutzen.
 Folgen hängen an der Art der Akte: Klima und Biologie → **Versorgung**, Technik und Weltall → **Strom**, Gesellschaft, KI und Atom → **Ruhe**. Mythen haben keine Folge.

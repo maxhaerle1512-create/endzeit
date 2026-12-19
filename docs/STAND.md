@@ -20,12 +20,11 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** offen, der Nutzer entscheidet. Vorschläge vom 19.12.: Krisenjahr-Texte freigeben (klein), Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
+- **Nächster Schritt:** offen, der Nutzer entscheidet. Vorschlag vom 19.12.: Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
 - Klick-Tests decken noch nicht ab: Erwachen und Das Auge als Gruppenspiel (ab 3 Spielern), Käufe im Shop, Werkstatt-Ausbau, Orden-Prüfungen, Notfunk, Krise der Woche, Letzte Nacht. Neue Teile am besten gleich mit einem Klick-Test bauen.
 - Nachbau: Nach dem Testen immer mit `preview_stop` beenden. Nach dem Aufdecken muss jemand „Nächste Akte“ drücken, sonst bleibt der Raum stehen. Zum Riss springen: `riss_idx` aus `rooms` lesen, in der Aufdeck-Phase `idx` auf die Akte davor setzen, Seite neu laden, „Nächste Akte“. Notfunk: eigene HP in `room_players` auf 1 setzen, dann eine echte Krise (nicht „Quatsch“) ablaufen lassen.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
-- Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) sind live, aber nie ausdrücklich freigegeben.
 - Erstattung alter Käufe (bewusst nicht gebaut), Lagergrenzen (`g_caps`) nicht gesenkt.
 - Datenbank-Tests in der Cloud sind am 18.12. einmal ohne erkennbaren Grund fehlgeschlagen (lokal alle 19 grün, neuer Lauf grün). Wahrscheinlich ein Test mit Zufall; die Fehlermeldung sieht man nur angemeldet bei GitHub.
 - „Ein Shop“ vereint nur Vorräte-Artikel; Archiv und Funkraum springen in eigene Läden.
@@ -35,6 +34,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 - Einordnen (Punkte) und Schützen (Energie) bleiben getrennt.
 - Licht + Indizien → Relikte 1:1. Alter Orden-Fortschritt: 400 Punkte = 1 Prüfung.
+- Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) freigegeben, so wie sie live sind (19.12.). Bewusst so gelassen: Im Schwarzen Winter ist der Strom selten in Gefahr, im Lauten Netz wirken die Fragen 3 und 10 gleich.
 - Riss-Texte und „Die letzte Nacht“ freigegeben. Kosmisches Bewusstsein / Allsehendes Auge nur als Elite-Belohnung.
 - 1.3: Hauptansicht, Bildpaket, Aktenmappe mit Kategorie-Bildern und Foto „unbekannt“, Einschlag-Szene, Shop mit 5 gemalten Bildern freigegeben. Erwachen und Das Auge behalten den leichten Farbschimmer im Stahl. 1.3 komplett „passt, live“ (18.12.).
 
