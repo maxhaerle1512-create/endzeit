@@ -1,5 +1,5 @@
 # Veröffentlichen: Push auf "dev" -> Testversion (/test/), Push auf "main" -> Live-Version (/).
-# Reihenfolge: Tests -> Backup (nur live) -> Datenbank-Migrationen -> Webseite.
+# Reihenfolge: Tests (Spielregeln + Klick-Tests) -> Backup (nur live) -> Datenbank-Migrationen -> Webseite.
 name: Veröffentlichen
 on:
   push:
@@ -35,8 +35,39 @@ jobs:
       - name: Datenbank aufsetzen und Spielregeln testen
         run: sh tools/reset_local_db.sh && python3 tools/tests/db_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_schaden_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_spirit_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_auge_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_elite_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_revanche_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_alarm_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_nacht_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_riss_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_vitrine_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_krisenjahr_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_geraete_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_woche_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_relikte_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_archiv_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_tagesfrage_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_orden_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_letzte_nacht_test.py && sh tools/reset_local_db.sh && python3 tools/tests/db_shop_test.py
 
+  # Klick-Tests: ein Programm bedient die Spielseite (PC- und Handy-Größe) gegen eine frische Datenbank.
+  klicktests:
+    if: ${{ !inputs.nur_seite }}
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env: { PGHOST: localhost, PGPORT: "5432" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y postgresql-client
+      - run: npm ci
+      - name: Datenbank aufsetzen
+        run: sh tools/reset_local_db.sh
+      - name: Klick-Tests (PC und Handy)
+        run: npx playwright test
+      - name: Bilder und Ablauf der Fehler hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: klicktests-${{ github.sha }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 14
+
   migrate:
-    needs: test
+    needs: [test, klicktests]
     if: ${{ !inputs.nur_seite }}
     runs-on: ubuntu-latest
     env:

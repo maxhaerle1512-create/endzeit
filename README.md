@@ -99,10 +99,11 @@ Danach ist das Spiel erreichbar unter:
 Du brauchst Node.js 20+ und PostgreSQL 16.
 
 ```
+npm install         # einmalig: Datenbank-Anschluss für den Server und das Test-Werkzeug
 npm run db:reset    # lokale Datenbank mit allen Migrationen
 npm run dev         # Spiel auf http://localhost:8787 (Login läuft lokal)
-npm run test:db     # 43 automatische Prüfungen der Spielregeln
-npm run test:e2e    # Browser-Tests mit zwei Spielern (Playwright)
+npm run test:db     # automatische Prüfungen der Spielregeln
+npm run test:ui     # Klick-Tests: ein Programm spielt auf PC- und Handy-Größe (Playwright, Edge oder Chrome)
 ```
 
 Die lokalen Skripte erwarten PostgreSQL auf Port 54329. Das lässt sich über `PGHOST`/`PGPORT` ändern.
