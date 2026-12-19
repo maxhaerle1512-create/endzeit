@@ -4,7 +4,8 @@
 
 ## Versionen
 
-- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Feinschliff + Klick-Tests, Version `80fa327` (Nutzer: „Ja, live stellen“). Lauf #129 grün (Klick-Tests auch dort grün), live geprüft (Version da, PC und Handy laden ohne Fehler). Am Spiel selbst hat sich seit `4a877f9` nichts geändert.
+- **Live (`main`):** 1.3 „Bunkerwelt“ mit Feinschliff + Klick-Tests, Version `80fa327` (Nutzer: „Ja, live stellen“). Lauf #129 grün, live geprüft.
+- **Testversion (`dev`):** dazu 1.4 Teil 1 „Gemeinsame Weltlage“ (Mehrspieler mit Krisenverlauf und Weltlage), Commit `e5c80b8`, Zweig `mehrspieler-welt`. Lauf #134 grün, Testseite geprüft (neuer Code da, live noch nicht). Noch nicht live: erst nach „passt“ zu allen drei Teilen oder zu Teil 1 allein, je nachdem, was der Nutzer will.
 - Klick-Tests: Ein Programm (Playwright) bedient die Spielseite auf PC- und Handy-Größe: Anmelden/Abmelden/Neuladen/Name ändern, alle Räume öffnen, ganze Einzelpartie (erste Akte per Ziehen), zwei Spieler mit Neuladen und Riss. Jeder Test scheitert auch bei Skriptfehlern, Konsolenfehlern oder fehlenden Dateien. Dateien: `tools/tests/ui/`, `playwright.config.mjs`. Auf GitHub eigener Schritt „klicktests“, veröffentlicht wird nur, wenn er grün ist. Die alten Python-Browsertests von vor 1.3 (nie gelaufen) sind gelöscht.
 - `tools/devserver.mjs` hält jetzt eine feste Datenbank-Verbindung (Paket `pg`, vorher psql pro Anfrage: unter Last 1–8 s, jetzt etwa 0,03 s). Braucht einmal `npm install`.
 - Davor live: Feinschliff (Riss-Knöpfe springen nicht, Notfunk-Hinweis), Mehrspieler-Reste (200 HP im Warteraum, Funkverkehr-Kasten), HP-Leisten beim Aufdecken.
@@ -21,7 +22,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 ## Offen
 
 - **In Arbeit: Gemeinsame Weltlage im Mehrspieler** (Plan und Regeln: `docs/mehrspieler_welt_entwurf.md`, vom Nutzer am 19.12. mit „OK“ freigegeben; die neuen Texte darin sind noch Entwurf). Drei Teile, jeder einzeln in die Testversion:
-  - Teil 1 (Krisenverlauf + gemeinsame Weltlage, 30 s pro Meldung): fertig, Migration `20261231000001_mehrspieler_welt.sql`, Test `db_mp_welt_test.py`, Klick-Test `mehrspieler.spec.mjs` erweitert.
+  - Teil 1 (Krisenverlauf + gemeinsame Weltlage, 30 s pro Meldung): fertig, Migration `20261231000001_mehrspieler_welt.sql`, Test `db_mp_welt_test.py`, Klick-Test `mehrspieler.spec.mjs` erweitert (jetzt 20 Datenbank-Tests). Nachbau-Datenbank `endzeit` hat die Migration schon. Bot Lena bleibt immer im Normalbetrieb, zu zweit sinkt die Weltlage also bei jeder echten Gefahr. Offener kleiner Astra-Hinweis: Beim Riss-Tausch wird nicht auf „zuletzt gespielt“ geachtet (an fast allen Plätzen gibt es nur eine passende Akte).
   - **Nächster Schritt: Teil 2** Lageentscheidung nach Meldung 3, 7, 10 als Abstimmung (15 s, Mehrheit Ja, Gleichstand/keine Stimme = Nein). Braucht eine neue Phase `dec` in `rooms` (heute `vote`/`funk`/`reveal`), `dec_after` wie in `solo_runs`, einen Aufruf `api_room_decide`, und `api_room_next` muss nach 3/7/10 in die Abstimmung statt zur nächsten Akte. Die Fragen stehen in `crisis_decisions` (freigegeben).
   - Teil 3 Geräte: im Warteraum bis zu 3 aus allen 10 wählen (ohne Besitz), jedes einmal; Sensor in Riss-Meldungen gesperrt, Reparatur-Bot nicht bei 0 HP. Vorbild: `20261223000001_geraete.sql` (Einzelspieler).
 - Klick-Tests decken noch nicht ab: Erwachen und Das Auge als Gruppenspiel (ab 3 Spielern), Käufe im Shop, Werkstatt-Ausbau, Orden-Prüfungen, Notfunk, Krise der Woche, Letzte Nacht. Neue Teile am besten gleich mit einem Klick-Test bauen.
