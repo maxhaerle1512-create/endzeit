@@ -20,11 +20,13 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** offen, der Nutzer entscheidet. Vorschlag vom 19.12.: Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
+- **In Arbeit: Gemeinsame Weltlage im Mehrspieler** (Plan und Regeln: `docs/mehrspieler_welt_entwurf.md`, vom Nutzer am 19.12. mit „OK“ freigegeben; die neuen Texte darin sind noch Entwurf). Drei Teile, jeder einzeln in die Testversion:
+  - Teil 1 (Krisenverlauf + gemeinsame Weltlage, 30 s pro Meldung): fertig, Migration `20261231000001_mehrspieler_welt.sql`, Test `db_mp_welt_test.py`, Klick-Test `mehrspieler.spec.mjs` erweitert.
+  - **Nächster Schritt: Teil 2** Lageentscheidung nach Meldung 3, 7, 10 als Abstimmung (15 s, Mehrheit Ja, Gleichstand/keine Stimme = Nein). Braucht eine neue Phase `dec` in `rooms` (heute `vote`/`funk`/`reveal`), `dec_after` wie in `solo_runs`, einen Aufruf `api_room_decide`, und `api_room_next` muss nach 3/7/10 in die Abstimmung statt zur nächsten Akte. Die Fragen stehen in `crisis_decisions` (freigegeben).
+  - Teil 3 Geräte: im Warteraum bis zu 3 aus allen 10 wählen (ohne Besitz), jedes einmal; Sensor in Riss-Meldungen gesperrt, Reparatur-Bot nicht bei 0 HP. Vorbild: `20261223000001_geraete.sql` (Einzelspieler).
 - Klick-Tests decken noch nicht ab: Erwachen und Das Auge als Gruppenspiel (ab 3 Spielern), Käufe im Shop, Werkstatt-Ausbau, Orden-Prüfungen, Notfunk, Krise der Woche, Letzte Nacht. Neue Teile am besten gleich mit einem Klick-Test bauen.
 - Nachbau: Nach dem Testen immer mit `preview_stop` beenden. Nach dem Aufdecken muss jemand „Nächste Akte“ drücken, sonst bleibt der Raum stehen. Zum Riss springen: `riss_idx` aus `rooms` lesen, in der Aufdeck-Phase `idx` auf die Akte davor setzen, Seite neu laden, „Nächste Akte“. Notfunk: eigene HP in `room_players` auf 1 setzen, dann eine echte Krise (nicht „Quatsch“) ablaufen lassen.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
-- Weltwerte und Geräteauswahl im Mehrspieler.
 - Erstattung alter Käufe (bewusst nicht gebaut), Lagergrenzen (`g_caps`) nicht gesenkt.
 - Datenbank-Tests in der Cloud sind am 18.12. einmal ohne erkennbaren Grund fehlgeschlagen (lokal alle 19 grün, neuer Lauf grün). Wahrscheinlich ein Test mit Zufall; die Fehlermeldung sieht man nur angemeldet bei GitHub.
 - „Ein Shop“ vereint nur Vorräte-Artikel; Archiv und Funkraum springen in eigene Läden.
@@ -37,6 +39,8 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 - Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) freigegeben, so wie sie live sind (19.12.). Bewusst so gelassen: Im Schwarzen Winter ist der Strom selten in Gefahr, im Lauten Netz wirken die Fragen 3 und 10 gleich.
 - Riss-Texte und „Die letzte Nacht“ freigegeben. Kosmisches Bewusstsein / Allsehendes Auge nur als Elite-Belohnung.
 - 1.3: Hauptansicht, Bildpaket, Aktenmappe mit Kategorie-Bildern und Foto „unbekannt“, Einschlag-Szene, Shop mit 5 gemalten Bildern freigegeben. Erwachen und Das Auge behalten den leichten Farbschimmer im Stahl. 1.3 komplett „passt, live“ (18.12.).
+
+- Weltlage im Mehrspieler (19.12.): eine gemeinsame Weltlage für den Raum; sie sinkt, wenn die Hälfte oder mehr falsch reagiert (Notfunk und wer nicht einordnet, zählen nicht); Verlauf zufällig; Geräte für alle frei wählbar (fair, wie die gleichen Startwerte); Fieberjahr hat nur 1 Riss; 30 s pro Meldung; Belohnungen unverändert.
 
 ## Zusammenarbeit Claude + Astra
 

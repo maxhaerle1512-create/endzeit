@@ -53,8 +53,8 @@ A, B, C = user('Ada'), user('Ben'), user('Cem')
 for _ in range(4):
     code = room(A, B)
     r = j(f"select to_jsonb(x) from rooms x where code = '{code}'")
-    ri = r['riss_idx']
-    check(2 <= len(ri) <= 3 and 0 not in ri and len(set(r['deck'])) == len(r['deck']) == 12, f'Start: {len(ri)} Riss-Meldungen, nie die erste, keine Akte doppelt')
+    ri = r['riss_idx']; lo, hi = (1, 1) if r['path_id'] == 'fieber' else (2, 3)  # seit 1.4: Fieberjahr hat nur einen Platz mit Fassungen
+    check(lo <= len(ri) <= hi and 0 not in ri and len(set(r['deck'])) == len(r['deck']) == 12, f"Start ({r['path_id']}): {len(ri)} Riss-Meldungen, nie die erste, keine Akte doppelt")
     check(all(sql(f"select count(*) from riss_variants where v > 0 and card_id = '{r['deck'][i]}'") == '2' for i in ri), 'an jeder Riss-Stelle liegt eine Akte mit Fassungen')
     check(all(sql(f"select count(*) from room_riss where room_id = {r['id']} and idx = {i}") in ('1', '2') for i in ri) and sql(f"select count(*) from room_riss where room_id = {r['id']} and not (idx = any(array{ri}::int[]))") == '0', 'mindestens einer bekommt eine veränderte Fassung, nur an Riss-Stellen')
     call(A, 'api_room_leave', {'code': code}); call(B, 'api_room_leave', {'code': code})

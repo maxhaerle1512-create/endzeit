@@ -45,14 +45,14 @@ def nxt(u, code): call(u, 'api_room_next', {'code': code, 'idx': st(u, code)['id
 
 # ---------- 1. Werte und gleiche Startwerte ----------
 NS = j("select public.g_ns()")
-check(NS['hp'] == 200 and NS['energy'] == 16 and NS['cost'] == [0, 2, 4] and NS['secs'] == 25 and NS['len'] == 12, 'Nachtschicht: 200 HP, 16 Energie, 25 s pro Meldung, 12 Akten')
+check(NS['hp'] == 200 and NS['energy'] == 16 and NS['cost'] == [0, 2, 4] and NS['secs'] == 30 and NS['len'] == 12, 'Nachtschicht: 200 HP, 16 Energie, 30 s pro Meldung (seit 1.4), 12 Akten')
 check(NS['rew'] == {'done': 200, 'perf': 250, 'surv': 100, 'win': 150, 'award': 50} and NS['help'] == {'hp': 20, 'en': 2}, 'Belohnung und Hilfslieferung wie im Konzept')
 A, B = user('Ada'), user('Ben')
 sql(f"""update players set bk = jsonb_set(jsonb_set(bk,'{{gad}}','{{"akku":1,"funk":1,"sensor":1,"tesla":1}}'),'{{lv}}','{{"gen":5,"cmd":2,"lager":2,"werk":2}}') where id = '{A}'""")
 call(A, 'api_me')
 code = room(A, B); s0 = st(A, code)
 check(s0['hpMax'] == 200 and all(p['hp'] == 200 and p['en'] == 16 for p in s0['players']), 'alle starten mit 200 HP und 16 Energie, egal wie ausgebaut')
-check(s0['voteUntil'] and 23000 <= s0['voteUntil'] - s0['now'] <= 25500, 'die Uhr läuft: 25 Sekunden für die erste Meldung')
+check(s0['voteUntil'] and 28000 <= s0['voteUntil'] - s0['now'] <= 30500, 'die Uhr läuft: 30 Sekunden für die erste Meldung')
 
 # ---------- 2. Schaden nach Stufe und Reaktion, gleich für alle ----------
 S = ids(0, 3); F = ids(5, 2)

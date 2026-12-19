@@ -1,11 +1,14 @@
 // Zwei Spieler (PC + Handy): Raum erstellen, beitreten, mehrere Runden, Neuladen mitten in der Partie.
-// Der Riss kommt 2- bis 3-mal pro Partie an zufälligen Stellen ab der zweiten Akte. Gespielt wird, bis
+// Seit 1.4 spielt der Raum einen Krisenverlauf mit gemeinsamer Weltlage. Beide bleiben im Normalbetrieb,
+// also sinkt bei echten Gefahren die Weltlage für beide gleich.
+// Der Riss kommt 1- bis 3-mal pro Partie an passenden Stellen ab der zweiten Akte. Gespielt wird, bis
 // ein Riss dran war (mindestens 3 Runden): Dann warten beide die Funkphase ab und drücken „Fertig“.
 import { devices } from '@playwright/test';
 import { test, expect, neuesKonto, einordnen, wiederRein, beobachte, warteAuf } from './hilfe.mjs';
 
 const { defaultBrowserType, ...HANDY } = devices['Pixel 7'];
 const MIN_RUNDEN = 3, MAX_RUNDEN = 12;
+const welt = pg => pg.locator('#enTxt').innerText().then(t => (t.match(/Versorgung \d · Strom \d · Ruhe \d/) || [''])[0]);
 const hp = pg => pg.locator('#vs .vsb').evaluateAll(els => els.map(e => e.innerText.replace(' (du)', '').trim()).sort());
 
 test('zwei Spieler: Raum, Beitritt, Runden, Neuladen', async ({ page: A, browser }, info) => {
@@ -31,13 +34,18 @@ test('zwei Spieler: Raum, Beitritt, Runden, Neuladen', async ({ page: A, browser
     await B.locator('#bJoin').click();
     await expect(B.locator('#sLobby')).toBeVisible();
     await expect(A.locator('#lplayers > div')).toHaveCount(2);
+    await expect(A.locator('#lrules')).toContainText('Gemeinsame Weltlage');
     await expect(A.locator('#bStart')).toBeEnabled();
     await A.locator('#bStart').click();
     await expect(A.locator('#sPlay')).toBeVisible();
     await expect(B.locator('#sPlay')).toBeVisible();
+    for (const pg of [A, B]) {
+      await expect(pg.locator('#enTxt')).toContainText('Versorgung 2 · Strom 2 · Ruhe 2');
+      await expect(pg.locator('#pips')).toContainText('AKTE 1 / 12 · Frühwarnung');
+    }
   });
 
-  let riss = false, ende = false;
+  let riss = false, ende = false, weltSank = false;
   for (let runde = 0; runde < MAX_RUNDEN && !ende && !(riss && runde >= MIN_RUNDEN); runde++) {
     await test.step(`Runde ${runde + 1}`, async () => {
       const titel = await A.locator('#ttl').innerText();
@@ -71,6 +79,9 @@ test('zwei Spieler: Raum, Beitritt, Runden, Neuladen', async ({ page: A, browser
       // gleiche Krise bei beiden (wen sie gerade trifft, zeigt die Animation nacheinander)
       const krise = (await A.locator('#arT').innerText()).split(' · ')[0];
       await expect(B.locator('#arT')).toContainText(krise);
+      // gemeinsame Weltlage: bei beiden gleich, eine Änderung sehen beide
+      await expect.poll(async () => { const w = await welt(A); return w !== '' && w === await welt(B); }, { message: 'Weltlage bei beiden gleich' }).toBe(true);
+      if ((await A.locator('#arHit').innerText()).includes('Weltlage:')) { weltSank = true; await expect(B.locator('#arHit')).toContainText('Weltlage:', { timeout: 15_000 }); }
       for (const pg of [A, B]) if (await pg.locator('#outOv').isVisible()) await pg.locator('#outOk').click();
       await A.locator('#bNext2').click();
       if (await warteAuf(A, ['#sEnd', '#bLock'], 30_000) === '#sEnd') { ende = true; return; }
@@ -82,6 +93,7 @@ test('zwei Spieler: Raum, Beitritt, Runden, Neuladen', async ({ page: A, browser
 
   // Nur wenn die Partie vorher zu Ende war, darf der Riss fehlen
   expect(riss || ende, 'Riss kam in 12 Runden nicht vor').toBe(true);
+  expect(weltSank, 'beide im Normalbetrieb, trotzdem sank die Weltlage nie').toBe(true);
   await test.step('beide verlassen die Partie', async () => {
     for (const pg of [A, B]) {
       if (await pg.locator('#sEnd').isVisible()) continue;

@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.4.0 · Gemeinsame Weltlage, Teil 1 (Dezember 2026, Testversion)
+- **Krisenverlauf im Mehrspieler:** Eine Nachtschicht ist jetzt einer der drei Krisenverläufe (Schwarzer Winter, Fieberjahr, Lautes Netz), zufällig gewählt und möglichst nicht der, den der Spielleiter zuletzt gespielt hat. Oben steht der Abschnitt (Frühwarnung bis Finale).
+- **Gemeinsame Weltlage:** Versorgung, Strom und Ruhe gelten für den ganzen Raum. Bleibt bei einer echten Gefahr die Hälfte oder mehr im Normalbetrieb, sinkt ein Wert für alle. Gibt die Hälfte oder mehr bei einer harmlosen Akte Vollalarm, sinkt die Ruhe. Wer im Notfunk ist oder nicht eingeordnet hat, zählt nicht mit. Bei Versorgung 0 kostet Vorsorge 3 Energie, bei Ruhe 0 kostet Vollalarm 5.
+- **30 Sekunden** pro Meldung statt 25.
+- Der Riss kommt nur an Stellen, die zum Verlauf passen: im Fieberjahr einmal, sonst zwei- bis dreimal.
+- Noch nicht dabei: Lageentscheidungen als Abstimmung, Geräte im Mehrspieler.
+
 ## 1.2.0 · Ein Bunker, Teil 8 (Dezember 2026, Testversion)
 - **Ein Shop:** Die Leiste „Shop“ führt in einen Laden mit fünf Bereichen: Bunker, Archiv, Funkraum, Musik und Effekte. Bunker, Musik und Effekte kosten Vorräte, Archiv und Funkraum kosten Relikte. Die Vorschau bleibt wie bisher.
 - **Belohnungen des Ordens:** Kosmisches Bewusstsein und Das Allsehende Auge sind nicht mehr kaufbar. Wer Elite ist, bekommt beide beim Öffnen des Ordens geschenkt. Wer sie schon gekauft hat, behält sie.
