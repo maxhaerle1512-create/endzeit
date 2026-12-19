@@ -4,8 +4,7 @@
 
 ## Versionen
 
-- **Live (`main`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen, -Resten und Feinschliff, Version `4a877f9` (Nutzer: „Ja, live stellen“). Lauf #122 grün, live geprüft.
-- **Testversion (`dev`) = Live + Klick-Tests** (19.12., Zweig `v1-3-4-klicktests`, `203a032`, Lauf #125 grün, Klick-Tests dort 4:53 Min., Testseite zeigt `203a032`). Am Spiel selbst ändert sich nichts. Für `main` fehlt noch das „passt“ des Nutzers.
+- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Feinschliff + Klick-Tests, Version `80fa327` (Nutzer: „Ja, live stellen“). Lauf #129 grün (Klick-Tests auch dort grün), live geprüft (Version da, PC und Handy laden ohne Fehler). Am Spiel selbst hat sich seit `4a877f9` nichts geändert.
 - Klick-Tests: Ein Programm (Playwright) bedient die Spielseite auf PC- und Handy-Größe: Anmelden/Abmelden/Neuladen/Name ändern, alle Räume öffnen, ganze Einzelpartie (erste Akte per Ziehen), zwei Spieler mit Neuladen und Riss. Jeder Test scheitert auch bei Skriptfehlern, Konsolenfehlern oder fehlenden Dateien. Dateien: `tools/tests/ui/`, `playwright.config.mjs`. Auf GitHub eigener Schritt „klicktests“, veröffentlicht wird nur, wenn er grün ist. Die alten Python-Browsertests von vor 1.3 (nie gelaufen) sind gelöscht.
 - `tools/devserver.mjs` hält jetzt eine feste Datenbank-Verbindung (Paket `pg`, vorher psql pro Anfrage: unter Last 1–8 s, jetzt etwa 0,03 s). Braucht einmal `npm install`.
 - Davor live: Feinschliff (Riss-Knöpfe springen nicht, Notfunk-Hinweis), Mehrspieler-Reste (200 HP im Warteraum, Funkverkehr-Kasten), HP-Leisten beim Aufdecken.
@@ -21,7 +20,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** Klick-Tests nach „passt“ live stellen. Danach entscheidet der Nutzer. Vorschläge vom 19.12.: Krisenjahr-Texte freigeben (klein), Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
+- **Nächster Schritt:** offen, der Nutzer entscheidet. Vorschläge vom 19.12.: Krisenjahr-Texte freigeben (klein), Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
 - Klick-Tests decken noch nicht ab: Erwachen und Das Auge als Gruppenspiel (ab 3 Spielern), Käufe im Shop, Werkstatt-Ausbau, Orden-Prüfungen, Notfunk, Krise der Woche, Letzte Nacht. Neue Teile am besten gleich mit einem Klick-Test bauen.
 - Nachbau: Nach dem Testen immer mit `preview_stop` beenden. Nach dem Aufdecken muss jemand „Nächste Akte“ drücken, sonst bleibt der Raum stehen. Zum Riss springen: `riss_idx` aus `rooms` lesen, in der Aufdeck-Phase `idx` auf die Akte davor setzen, Seite neu laden, „Nächste Akte“. Notfunk: eigene HP in `room_players` auf 1 setzen, dann eine echte Krise (nicht „Quatsch“) ablaufen lassen.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
