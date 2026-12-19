@@ -41,7 +41,9 @@ def act(u, code, a, **kw):
     sql(f"update room_players set last_seen = now() where room_id = (select id from rooms where code = '{code}')")
     return call(u, 'api_room_riss', dict(code=code, idx=st(u, code)['idx'], act=a, **kw))
 def decide_now(code): sql(f"update rooms set vote_until = clock_timestamp() + interval '9 seconds' where code = '{code}'")
-def nxt(u, code): call(u, 'api_room_next', {'code': code, 'idx': st(u, code)['idx']})
+# seit 1.4 Teil 2: Nach Meldung 3, 7 und 10 kommt die Lageentscheidung. Hier ohne Stimmen auswerten (Nein, Weltlage bleibt).
+def dec_weiter(code): sql(f"select public.room_dec_close(id) from rooms where code = '{code}' and phase = 'dec'")
+def nxt(u, code): call(u, 'api_room_next', {'code': code, 'idx': st(u, code)['idx']}); dec_weiter(code)
 def V(card, v): return j(f"select to_jsonb(x) from riss_variants x where card_id = '{card}' and v = {v}")
 
 RS = j("select public.g_ns()->'riss'")

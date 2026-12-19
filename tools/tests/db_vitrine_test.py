@@ -24,6 +24,8 @@ def err(fn, *a, **kw):
     except RuntimeError as e: return str(e)
 
 def st(u, code): return call(u, 'api_room_state', {'code': code})
+# seit 1.4 Teil 2: Nach Meldung 3, 7 und 10 kommt die Lageentscheidung. Hier ohne Stimmen auswerten (Nein, Weltlage bleibt).
+def dec_weiter(code): sql(f"select public.room_dec_close(id) from rooms where code = '{code}' and phase = 'dec'")
 def ids(tier, n): return sql(f"select id from cards c where (public.card_target(c.id)->>'t')::int = {tier} and not exists (select 1 from riss_variants v where v.card_id = c.id) order by id limit {n}").split('\n')
 def online(r): sql(f"update room_players set last_seen = now() where room_id = {r}")
 
@@ -54,7 +56,7 @@ for i in range(12):
         for u in (A, B, C): online(r); call(u, 'api_room_riss', {'code': code, 'idx': 1, 'act': 'done'})
     s = st(A, code)
     check(s['phase'] == 'reveal' and s['reveal']['idx'] == i, f'Meldung {i + 1} aufgedeckt') if i in (0, 1, 11) else None
-    call(A, 'api_room_next', {'code': code, 'idx': i})
+    call(A, 'api_room_next', {'code': code, 'idx': i}); dec_weiter(code)
 
 s = st(A, code); check(s['status'] == 'ended', 'Partie nach 12 Meldungen beendet')
 K = {u: {k['kind']: k for k in call(u, 'api_keepsakes', {})} for u in (A, B, C)}

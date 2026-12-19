@@ -41,7 +41,9 @@ def vote(u, code, card, r=0, tier_ok=True, time_ok=True):
     tg = target(card); t = tg['t'] if tier_ok else far(tg['t']); s = tg['s'] if time_ok else (6 if tg['s'] < 3 else 0)
     return call(u, 'api_room_vote', {'code': code, 'idx': st(u, code)['idx'], 't': t, 's': s, 'r': r})
 def res(rv, who): return next(x for x in rv['results'] if x['id'] == who)
-def nxt(u, code): call(u, 'api_room_next', {'code': code, 'idx': st(u, code)['idx']})
+# seit 1.4 Teil 2: Nach Meldung 3, 7 und 10 kommt die Lageentscheidung. Hier ohne Stimmen auswerten (Nein, Weltlage bleibt).
+def dec_weiter(code): sql(f"select public.room_dec_close(id) from rooms where code = '{code}' and phase = 'dec'")
+def nxt(u, code): call(u, 'api_room_next', {'code': code, 'idx': st(u, code)['idx']}); dec_weiter(code)
 
 # ---------- 1. Werte und gleiche Startwerte ----------
 NS = j("select public.g_ns()")

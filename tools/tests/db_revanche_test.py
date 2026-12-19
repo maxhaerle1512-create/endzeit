@@ -132,12 +132,14 @@ call(V, 'api_solo_start')
 check(sql(f"select status from solo_runs where id = {st['run']}") == 'done' and call(V, 'api_me')['vor'] > v0, 'beantwortete Runde wird beim Neustart nachträglich abgerechnet')
 
 # ---------- 9. Mehrspieler: 12 Akten, Notfunk, Sieg nach Punkten ----------
+# seit 1.4 Teil 2: Nach Meldung 3, 7 und 10 kommt die Lageentscheidung. Hier ohne Stimmen auswerten (Nein, Weltlage bleibt).
+def dec_weiter(code): sql(f"select public.room_dec_close(id) from rooms where code = '{code}' and phase = 'dec'")
 def room(a, b, **opt):
     code = call(a, 'api_room_create', opt)['code']; call(b, 'api_room_join', {'code': code}); call(a, 'api_room_start', {'code': code}); return code
 def rnd(code, host, votes):
     st = call(host, 'api_room_state', {'code': code}); i = st['idx']; card = st['deck'][i]
     for u, how in votes.items(): t, s_ = how(card); call(u, 'api_room_vote', {'code': code, 'idx': i, 't': t, 's': s_})
-    st = call(host, 'api_room_state', {'code': code}); call(host, 'api_room_next', {'code': code, 'idx': i}); return st
+    st = call(host, 'api_room_state', {'code': code}); call(host, 'api_room_next', {'code': code, 'idx': i}); dec_weiter(code); return st
 X1, X2 = user('Xia'), user('Xor'); code = room(X1, X2)
 sql(f"update room_players set hp = 1 where user_id = '{X2}'")  # seit 1.0: 200 HP, Schaden nach Stufe – direkt an den Rand setzen
 while [p for p in call(X2, 'api_room_state', {'code': code})['players'] if p['id'] == X2][0]['hp'] > 0: rv = rnd(code, X1, {X1: exact, X2: bad})['reveal']

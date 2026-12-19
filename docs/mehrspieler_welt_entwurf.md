@@ -42,3 +42,28 @@ Gebaut wird in drei Teilen: 1. Krisenverlauf und Weltlage, 2. Lageentscheidung a
 
 **Endbildschirm** (mit dem Namen des Verlaufs davor):
 > Schwarzer Winter · Weltlage am Ende: Versorgung 1 · Strom 0 · Ruhe 2
+
+## Neue Texte (Teil 2)
+
+**Warteraum, Regeln** (neuer Satz am Ende von „Gemeinsame Weltlage“):
+> Nach Meldung 3, 7 und 10 stimmt ihr 15 Sekunden lang über eine Lageentscheidung ab, auch wer im Notfunk ist. Sagt die Mehrheit Ja, ändern sich die Werte. Bei Gleichstand oder ohne Stimme bleibt alles, wie es ist.
+
+**Abstimmungsfenster** (Überschrift „LAGE“ wie im Einzelspieler, darunter die Frage aus dem Verlauf, z. B. „Rationierst du das Wasser?“):
+> Abstimmung für alle Bunker · ⏱ 12 s
+> *(Knöpfe)* Ja · Versorgung +1, Ruhe −1 · Nein · nichts ändert sich
+> 1 von 3 haben abgestimmt. Die Mehrheit entscheidet, Gleichstand heißt Nein.
+
+Nach der eigenen Stimme (Knöpfe gesperrt):
+> Du hast mit Ja gestimmt. 2 von 3 haben abgestimmt …
+
+**Hinweis auf dem Spielbildschirm** (unter dem Fenster):
+> 🗳 Abstimmung läuft …
+
+**Ergebnis im Funkverkehr** (Absender „🗳 Lage“) und als kurze Einblendung:
+> Lageentscheidung: Ja (2 von 3 Stimmen). Versorgung +1, Ruhe −1.
+
+> Lageentscheidung: Nein (1 von 3 Stimmen für Ja). Nichts ändert sich.
+
+> Lageentscheidung: Gleichstand (1 zu 1), also Nein. Nichts ändert sich.
+
+> Lageentscheidung: Niemand hat abgestimmt, also Nein. Nichts ändert sich.

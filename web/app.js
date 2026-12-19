@@ -499,9 +499,9 @@ $('bLock').onclick=async()=>{if(G.sel<0||G.stop<0||G.locked||G.gearBusy)return;G
  else{$('wait').textContent='Eingeloggt. Warte auf die anderen …';try{mApply(await api('api_room_vote',{code:mCode,idx:G.i,t:G.sel,s:G.stop,r:G.react}))}catch(e){G.locked=false;$('bLock').disabled=false;renderPrep();checkReady()}}};
 $('bNext2').onclick=async()=>{SFX.tap();if(G.mode==='multi'){if(!MR)return;$('bNext2').disabled=true;try{mApply(await api('api_room_next',{code:mCode,idx:G.i}))}catch(e){}finally{$('bNext2').disabled=false}return}
  if(G.fell){finish();return}if(G.dec){showDec();return}if(G.i<G.deck.length-1){G.i++;loadCard()}else finish()};
-function showDec(){const d=G.dec;$('decQ').textContent=d.q;$('decY').textContent='Ja · '+d.yesTxt;$('decOv').classList.remove('hide');$('decY').focus()}
+function showDec(){const d=G.dec;$('decSub').classList.add('hide');$('decInfo').classList.add('hide');$('decY').disabled=$('decN').disabled=false;$('decQ').textContent=d.q;$('decY').textContent='Ja · '+d.yesTxt;$('decOv').classList.remove('hide');$('decY').focus()}
 async function decide(yes){const run=G.run;$('decY').disabled=$('decN').disabled=true;SFX.tap();try{const r=await api('api_solo_decide',{run,yes,after:G.dec&&G.dec.after});if(G.run!==run)return;G.world=r.world;G.dec=r.dec||null;if(G.dec){showDec();return}$('decOv').classList.add('hide');if(r.dup)yes=false;if(yes)toast('Entschieden: '+['v','s','r'].map(k=>`${WN[k]} ${r.world[k]}`).join(' · '),'#ffd23f');if(G.i<G.deck.length-1){G.i++;loadCard()}else finish()}catch(e){}finally{$('decY').disabled=$('decN').disabled=false}}
-$('decY').onclick=()=>decide(true);$('decN').onclick=()=>decide(false);
+$('decY').onclick=()=>G.mode==='multi'?mDecide(true):decide(true);$('decN').onclick=()=>G.mode==='multi'?mDecide(false):decide(false);
 $('bSolo').onclick=()=>soloGo();$('eAgain').onclick=()=>soloGo(G.week?'woche':'');
 let WK=null;async function loadWeek(){try{const r=await api('api_week');WK=r;{const top=(r.board||[]).find(b=>b.done!==false&&Number.isFinite(+b.score));$('homeWeek').innerHTML=`Krise der Woche: <b>${esc(r.path.name)}</b>.`+(top?` ${esc(top.name)} führt mit ${Number(top.score).toLocaleString('de-DE')} Punkten.`:' Noch hat niemand gespielt.')}$('weekTxt').innerHTML=`<span style="color:var(--haz);font-weight:700">${esc(r.path.name)}</span> · ${esc(r.label)}. ${esc(r.path.intro)} Für die Wochenliste zählt nur dein erster Versuch.`+(r.lastWinner?`<br>Sieger letzte Woche: <b>${esc(r.lastWinner.name)}</b>${r.lastWinner.me?' (du! Schau in deine Vitrine)':''}`:'');
  $('bWeek').textContent=r.played?'Nochmal üben (zählt nicht)':'Krise der Woche spielen';
@@ -566,13 +566,13 @@ async function mJoin(code,create){SFX.init();let s;try{s=create?await api('api_r
  mApply(s);mPoll=setInterval(()=>{if(!document.hidden)mFetch()},NET.realtime?6000:2500);
  mHb=setInterval(async()=>{if(!mCode||document.hidden)return;try{mApply(await api('api_room_heartbeat',{code:mCode},{quiet:true}))}catch(e){}},10000);
  mUn=NET.subscribeRoom(s.rid,()=>{clearTimeout(mRtTimer);mRtTimer=setTimeout(mFetch,120)})}
-function mLeave(send){if(mPoll)clearInterval(mPoll);if(mHb)clearInterval(mHb);mPoll=mHb=null;if(mUn){mUn();mUn=null}if(send&&mCode&&MR&&MR.status==='lobby')api('api_room_leave',{code:mCode},{quiet:true}).catch(()=>{});
+function mLeave(send){if(G.mdec){G.mdec='';$('decOv').classList.add('hide')}G.decSeen='';if(mPoll)clearInterval(mPoll);if(mHb)clearInterval(mHb);mPoll=mHb=null;if(mUn){mUn();mUn=null}if(send&&mCode&&MR&&MR.status==='lobby')api('api_room_leave',{code:mCode},{quiet:true}).catch(()=>{});
  mCode='';MR=null;if(G.mode==='multi')G.mode='';try{if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}topbar()}
 function renderLobby(s){$('lcode').textContent=s.code;const pl=players();
  $('lplayers').innerHTML=pl.map(p=>`<div style="color:${p.c}"><i class="dot ${p.online?'on':''}" aria-hidden="true"></i>${esc(p.n)}${p.me?' (du)':''}${p.host?' · Spielleiter':''}${p.online?'':' · offline'}</div>`).join('');
  $('lhc').classList.toggle('hide',!s.hardcore);$('bStart').classList.toggle('hide',!s.host);$('bStart').disabled=pl.filter(p=>p.online).length<2;$('lwait').classList.toggle('hide',s.host&&pl.length>=2);$('lwait').textContent=s.host?'Warte auf mindestens einen Mitspieler …':'Warte, bis der Spielleiter startet …';
  if($('sLobby').classList.contains('hide'))show('sLobby')}
-const PH={vote:0,funk:1,reveal:2};
+const PH={vote:0,funk:1,reveal:2,dec:3};
 function mApply(s){if(!s||!s.code||s.code!==mCode)return;
  if(MR&&MR.rid===s.rid&&MR.status==='playing'&&s.status==='playing'&&(s.idx<MR.idx||s.idx===MR.idx&&PH[s.phase]<PH[MR.phase]))return;  // veraltete Antwort
  MR=s;if(s.now)mOff=s.now-Date.now();G.world=s.status!=='lobby'&&s.world||null;G.path=s.status!=='lobby'&&s.path||null;
@@ -581,6 +581,7 @@ function mApply(s){if(!s||!s.code||s.code!==mCode)return;
  renderChat();renderVs();topbar();if(!(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx))renderArena();const me=s.players.find(p=>p.me);
  if(s.status==='lobby'){renderLobby(s);return}
  if(G.revealing){G.pending=true;return}
+ mDec();
  if(s.status==='ended'){if(!G.done){G.done=true;G.final=s.final;refreshMe().catch(()=>{});renderEndMulti()}return}
  {const nr=s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx;if(me&&!nr&&G.deck.join()===s.deck.join()&&G.i===s.idx){G.mhp=me.hp;if(me.en!=null&&!G.locked)G.energy=me.en;hud();renderPrep()}}
  if(G.deck.join()!==s.deck.join()||G.i!==s.idx){G.deck=s.deck.filter(i=>byId[i]);G.i=s.idx;G.out=!!(me&&me.out);G.nf=!!(me&&me.notfunk);G.mhp=me?(G.hpHold&&G.hpHold[me.id]!=null?G.hpHold[me.id]:me.hp):0;if(me&&me.en!=null)G.energy=me.en;G.emax=s.enMax||16;loadCard();$('chat').classList.remove('hide');if(s.idx===0&&s.phase==='vote'&&s.path&&G.pathToast!==s.rid){G.pathToast=s.rid;toast(`Krisenverlauf: ${s.path.name}. ${s.path.intro}`,'#ffd23f')}
@@ -591,7 +592,19 @@ function mApply(s){if(!s||!s.code||s.code!==mCode)return;
   $('bReveal').textContent='Jetzt aufdecken';$('bReveal').classList.toggle('hide',!(s.canLead&&done>0&&(G.locked||G.out)));$('bNext2').classList.add('hide')}
  else if(s.phase==='funk'){$('bLock').classList.add('hide');if(!G.locked){G.locked=true;renderTiers();renderTL();renderTray()}$('wait').textContent='📡 Funkphase: Beschreibt eure Akte im Funk, ohne sie vorzulesen.';$('bReveal').textContent='Funk beenden';$('bReveal').classList.toggle('hide',!s.canLead);$('bNext2').classList.add('hide')}
  else if(s.phase==='reveal'&&s.reveal&&G.rev!==s.reveal.idx)revealMulti(s.reveal);
- else if(s.phase==='reveal'){$('bNext2').classList.toggle('hide',!s.canLead);$('bNext2').textContent=s.reveal&&s.reveal.decided?'Zum Ergebnis':'Nächste Akte';if(!s.canLead)$('wait').textContent=G.out?'Du bist ausgeschieden und schaust zu.':'Der Spielleiter öffnet die nächste Akte, wenn ihr fertig diskutiert habt.'}}
+ else if(s.phase==='reveal'){$('bNext2').classList.toggle('hide',!s.canLead);$('bNext2').textContent=s.reveal&&s.reveal.decided?'Zum Ergebnis':'Nächste Akte';if(!s.canLead)$('wait').textContent=G.out?'Du bist ausgeschieden und schaust zu.':'Der Spielleiter öffnet die nächste Akte, wenn ihr fertig diskutiert habt.'}
+ else if(s.phase==='dec'){['bLock','bReveal','bNext2'].forEach(id=>$(id).classList.add('hide'));$('wait').textContent='🗳 Abstimmung läuft …'}}
+// Lageentscheidung im Mehrspieler: Abstimmung aller Bunker (Fenster wie im Einzelspieler, dazu Uhr und Zahl der Stimmen)
+function mDec(){const s=MR,d=s&&s.status==='playing'&&s.phase==='dec'&&s.dec,ov=$('decOv');
+ if(!d&&s&&s.decLast&&G.decSeen===s.rid+':'+s.decLast.after){G.decSeen='';toast(s.decLast.msg,s.decLast.yes?'#ffd23f':'#9fb0c0')}
+ if(!d){if(G.mdec){G.mdec='';ov.classList.add('hide');$('decSub').classList.add('hide');$('decInfo').classList.add('hide');$('decY').disabled=$('decN').disabled=false}return}
+ // eine ältere Antwort ohne die eigene Stimme setzt das Fenster nicht zurück
+ const key=s.rid+':'+d.after,mine=d.mine!=null?d.mine:G.decMine&&G.decMine.k===key?G.decMine.y:null,voted=mine!=null;if(G.mdec!==key){G.mdec=G.decSeen=key;$('decQ').textContent=d.q;$('decSub').classList.remove('hide');$('decInfo').classList.remove('hide');ov.classList.remove('hide');if(!voted)$('decY').focus()}
+ $('decY').textContent='Ja · '+d.yesTxt;$('decY').disabled=$('decN').disabled=voted||!!G.decBusy;
+ $('decInfo').textContent=(voted?`Du hast mit ${mine?'Ja':'Nein'} gestimmt. `:'')+`${Math.max(d.n,voted?1:0)} von ${d.of} haben abgestimmt`+(voted?' …':'. Die Mehrheit entscheidet, Gleichstand heißt Nein.');mDecT()}
+function mDecT(){const d=MR&&MR.dec;if(G.mdec&&d&&d.until)$('decT').textContent='⏱ '+Math.max(0,Math.ceil((d.until-(Date.now()+mOff))/1000))+' s'}
+async function mDecide(yes){const d=MR&&MR.phase==='dec'&&MR.dec;if(!d||G.decBusy||d.mine!=null||!mCode)return;G.decBusy=true;$('decY').disabled=$('decN').disabled=true;SFX.tap();
+ try{const r=await api('api_room_decide',{code:mCode,after:d.after,yes});if(!r.dup)G.decMine={k:MR.rid+':'+d.after,y:yes};mApply(r)}catch(e){}finally{G.decBusy=false;mDec()}}
 const wlSpan=wl=>!wl?'':wl.folge?`<span style="color:#ff7a1a">Folge für alle: ${esc(wl.folge.name)} −1</span>`:wl.calm?'<span style="color:#ff7a1a">Unnötiger Alarm für alle: Ruhe −1</span>':'',
  wlLine=wl=>{const x=wl&&(wl.folge||wl.calm||wl.hold);if(!x)return'';const one=x.n===1;return`<p class="sm" style="color:${wl.hold?'#5fe08a':'#ff7a1a'};margin:6px 0 0">`+(wl.hold?`Weltlage hält: ${x.n} von ${x.of} Bunkern ${one?'war':'waren'} vorbereitet.`:`Weltlage: ${esc(x.name)} sinkt auf ${x.to}. ${x.n} von ${x.of} Bunkern ${wl.folge?(one?'blieb':'blieben')+' im Normalbetrieb':(one?'gab':'gaben')+' Vollalarm'}.`)+'</p>'};
 async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[G.deck[G.i]],pl=players(),meId=MR.me,mine=RV.results.find(r=>r.id===meId)||{},col=id=>(pl.find(p=>p.id===id)||{c:'#888'}).c;
@@ -664,9 +677,9 @@ function renderHelp(){const el=$('helpBox');if(!el)return;const pl=players(),me=
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-help]');if(!b||!mCode)return;b.disabled=true;SFX.tap();
  try{const r=await api('api_room_help',{code:mCode,to:b.dataset.to,kind:b.dataset.help});toast(`Hilfslieferung unterwegs: +${r.help.gain} ${r.help.kind==='hp'?'HP':'Energie'}`,'#5fe08a');mApply(r)}catch(_){b.disabled=false}});
 // Uhr für die Meldung: zeigt die Restzeit; ist sie abgelaufen, fragt der Browser einmal nach, damit der Server aufdeckt
-let mOff=0,mLate=-1;setInterval(()=>{const el=$('mTimer');if(!el)return;const until=MR&&(MR.phase==='funk'?MR.funkUntil:MR.voteUntil);if(G.mode!=='multi'||!MR||MR.status!=='playing'||MR.phase==='reveal'||!until){el.classList.add('hide');return}
+let mOff=0,mLate=-1;setInterval(()=>{const el=$('mTimer');if(!el)return;const until=MR&&(MR.phase==='funk'?MR.funkUntil:MR.phase==='dec'?MR.dec&&MR.dec.until:MR.voteUntil);if(G.mode!=='multi'||!MR||MR.status!=='playing'||MR.phase==='reveal'||!until){el.classList.add('hide');return}
  const left=until-(Date.now()+mOff),s=Math.max(0,Math.ceil(left/1000)),ds=MR.decideSecs||10;el.classList.remove('hide');
- if(MR.phase==='funk'){const fs=Math.max(0,s-ds);el.textContent=fs>0?'📡 Funk '+fs+' s':'⚖ Entscheiden '+s+' s';el.classList.toggle('low',fs===0);renderRiss()}else{el.textContent='⏱ '+s+' s';el.classList.toggle('low',s<=5)}
+ if(MR.phase==='funk'){const fs=Math.max(0,s-ds);el.textContent=fs>0?'📡 Funk '+fs+' s':'⚖ Entscheiden '+s+' s';el.classList.toggle('low',fs===0);renderRiss()}else if(MR.phase==='dec'){el.textContent='🗳 '+s+' s';el.classList.toggle('low',s<=5);mDecT()}else{el.textContent='⏱ '+s+' s';el.classList.toggle('low',s<=5)}
  const key=MR.rid+':'+MR.idx+':'+MR.phase+':'+until;if(left<-1500&&mLate!==key&&mCode){mLate=key;api('api_room_heartbeat',{code:mCode},{quiet:true}).then(mApply).catch(()=>{setTimeout(()=>{if(mLate===key)mLate=''},3000)})}},250);
 function renderChat(){const ms=(MR&&MR.msgs)||[],pl=players(),col=n=>(pl.find(p=>p.n===n)||{c:'#ccc'}).c;const h=ms.map(m=>`<p><b style="color:${col(m.n)}">${esc(m.n)}:</b> ${esc(m.m)}</p>`).join('')||'<p class="mut">Noch kein Funkverkehr.</p>';
  ['msgs','msgs2'].forEach(id=>{const el=$(id);if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;el.scrollTop=el.scrollHeight})}

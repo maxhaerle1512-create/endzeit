@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.4.0 · Gemeinsame Weltlage, Teil 2 (Dezember 2026, Testversion)
+- **Lageentscheidung als Abstimmung:** Nach Meldung 3, 7 und 10 stimmen alle Spieler im Raum 15 Sekunden lang über die Frage des Krisenverlaufs ab, auch wer im Notfunk ist. Sagt die Mehrheit Ja, ändern sich die Werte der gemeinsamen Weltlage. Bei Gleichstand oder ohne Stimme bleibt alles, wie es ist.
+- Im Fenster stehen die Uhr und wie viele schon abgestimmt haben. Ausgewertet wird, sobald alle abgestimmt haben, die online sind, oder wenn die Zeit um ist. Das Ergebnis steht im Funkverkehr, danach geht es mit der nächsten Akte weiter.
+- Wer die Seite mitten in der Abstimmung neu lädt, sieht das Fenster wieder, mit seiner Stimme.
+- Noch nicht dabei: Geräte im Mehrspieler.
+
 ## 1.4.0 · Gemeinsame Weltlage, Teil 1 (Dezember 2026, Testversion)
 - **Krisenverlauf im Mehrspieler:** Eine Nachtschicht ist jetzt einer der drei Krisenverläufe (Schwarzer Winter, Fieberjahr, Lautes Netz), zufällig gewählt und möglichst nicht der, den der Spielleiter zuletzt gespielt hat. Oben steht der Abschnitt (Frühwarnung bis Finale).
 - **Gemeinsame Weltlage:** Versorgung, Strom und Ruhe gelten für den ganzen Raum. Bleibt bei einer echten Gefahr die Hälfte oder mehr im Normalbetrieb, sinkt ein Wert für alle. Gibt die Hälfte oder mehr bei einer harmlosen Akte Vollalarm, sinkt die Ruhe. Wer im Notfunk ist oder nicht eingeordnet hat, zählt nicht mit. Bei Versorgung 0 kostet Vorsorge 3 Energie, bei Ruhe 0 kostet Vollalarm 5.

@@ -79,6 +79,8 @@ check(err(call, B, 'api_room_start', {'code': code}) is not None, 'nur der Spiel
 rs = call(A, 'api_room_start', {'code': code}); check(rs['status'] == 'playing' and len(rs['deck']) == 1, 'Partie gestartet (künftige Akten bleiben verborgen)')
 D = user('d@t'); check('läuft' in (err(call, D, 'api_room_join', {'code': code}) or ''), 'laufende Partie: Fremde kommen nicht rein')
 mp = {A: (0, 0), B: (5, 6), C: (2, 3)}
+# seit 1.4 Teil 2: Nach Meldung 3, 7 und 10 kommt die Lageentscheidung. Hier ohne Stimmen auswerten (Nein, Weltlage bleibt).
+def dec_weiter(code): sql(f"select public.room_dec_close(id) from rooms where code = '{code}' and phase = 'dec'")
 def vote(u, i): return call(u, 'api_room_vote', {'code': code, 'idx': i, 't': mp[u][0], 's': mp[u][1]})
 rnd = 0
 while True:
@@ -94,7 +96,7 @@ while True:
         hp_b = {p['id']: p['hp'] for p in call(B, 'api_room_state', {'code': code})['players']}
         hp_a = {p['id']: p['hp'] for p in st['players']}
         check(hp_a == hp_b, 'beide Spieler sehen dieselben HP') if rnd == 0 else None
-    st = call(A, 'api_room_next', {'code': code, 'idx': i}); call(A, 'api_room_next', {'code': code, 'idx': i}); rnd += 1
+    st = call(A, 'api_room_next', {'code': code, 'idx': i}); call(A, 'api_room_next', {'code': code, 'idx': i}); dec_weiter(code); rnd += 1
     if rnd > 200: break
 fin = call(B, 'api_room_state', {'code': code})
 check(fin['status'] == 'ended' and fin['final']['standings'], 'Partie beendet, Endstand für alle gleich gespeichert')

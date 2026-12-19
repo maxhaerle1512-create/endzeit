@@ -38,7 +38,9 @@ def setworld(code, w): sql(f"update rooms set world = '{json.dumps(w)}' where co
 def vote(u, code, card, r=0):
     tg = target(card)
     return call(u, 'api_room_vote', {'code': code, 'idx': st(u, code)['idx'], 't': tg['t'], 's': tg['s'], 'r': r})
-def nxt(u, code): call(u, 'api_room_next', {'code': code, 'idx': st(u, code)['idx']})
+# seit 1.4 Teil 2: Nach Meldung 3, 7 und 10 kommt die Lageentscheidung. Hier ohne Stimmen auswerten (Nein, Weltlage bleibt).
+def dec_weiter(code): sql(f"select public.room_dec_close(id) from rooms where code = '{code}' and phase = 'dec'")
+def nxt(u, code): call(u, 'api_room_next', {'code': code, 'idx': st(u, code)['idx']}); dec_weiter(code)
 def leave_all(code, *us):
     sql(f"update rooms set status = 'ended' where code = '{code}'")
 

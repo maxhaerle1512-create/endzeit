@@ -26,6 +26,8 @@ def err(fn, *a):
     try: fn(*a); return None
     except RuntimeError as e: return str(e)
 def j(q): return json.loads(sql(q))
+# seit 1.4 Teil 2: Nach Meldung 3, 7 und 10 kommt die Lageentscheidung. Hier ohne Stimmen auswerten (Nein, Weltlage bleibt).
+def dec_weiter(code): sql(f"select public.room_dec_close(id) from rooms where code = '{code}' and phase = 'dec'")
 
 # ---------- Anfälligkeit: zentral definiert, je Krise unterschiedlich ----------
 v = lambda i, h: float(sql(f"select public.item_vuln('{i}','{h}')"))
@@ -112,6 +114,7 @@ while True:
             check(mine['bonusUsed'], 'Rundensieger-Bonus wird in der Folgerunde angewendet') if bonus_seen == 1 else None
     # Doppeltes/gleichzeitiges Weiterschalten
     with cf.ThreadPoolExecutor(3) as ex: list(ex.map(lambda u: err(call, u, 'api_room_next', {'code': code, 'idx': i}), [P1, P1, P1]))
+    dec_weiter(code)
     rounds += 1
     if rounds > 40: break
 fin = call(P2, 'api_room_state', {'code': code})
