@@ -4,10 +4,11 @@
 
 ## Versionen
 
-- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen, -Resten und Feinschliff, Version `4a877f9` (Nutzer: „Ja, live stellen“). Lauf #122 (main) grün, live geprüft (neuer Code da, keine Fehler beim Laden). Keine Datenbank-Änderungen.
-- Feinschliff (19.12., Zweig `v1-3-3-feinschliff`): Im Riss springen die Knöpfe beim Wechsel zu „Entscheiden“ nicht mehr (vorher PC 24 Pixel, Handy mehr; beide Kopfzeilen liegen übereinander, nur eine ist sichtbar). Nach „Fertig“ steht nicht mehr wieder „Erst schreiben …“ da. Neuer Notfunk-Hinweis nennt die einmalige Hilfslieferung (freigegeben, `docs/notfunk_hinweis_entwurf.md`).
-- Mehrspieler-Reste (18.12., Zweig `v1-3-2-mehrspieler-reste`): Warteraum zeigt 200 HP statt 100 (`players()` nimmt dort die volle Basis); in der Funkphase kein ausgegrauter Knopf „Einordnung bestätigen“ mehr; der Funkverkehr-Kasten blieb nach einer Mehrspieler-Partie im Einzelspiel stehen (jetzt in `loadCard` versteckt).
-- Davor (`da4b463`, Lauf #106): HP-Leisten beim Aufdecken (Merker `G.hpHold`), Spielerleiste nicht doppelt, Riss-Tafel als Stahl.
+- **Live (`main`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen, -Resten und Feinschliff, Version `4a877f9` (Nutzer: „Ja, live stellen“). Lauf #122 grün, live geprüft.
+- **Testversion (`dev`) = Live + Klick-Tests** (19.12., Zweig `v1-3-4-klicktests`, `203a032`, Lauf #125 grün, Klick-Tests dort 4:53 Min., Testseite zeigt `203a032`). Am Spiel selbst ändert sich nichts. Für `main` fehlt noch das „passt“ des Nutzers.
+- Klick-Tests: Ein Programm (Playwright) bedient die Spielseite auf PC- und Handy-Größe: Anmelden/Abmelden/Neuladen/Name ändern, alle Räume öffnen, ganze Einzelpartie (erste Akte per Ziehen), zwei Spieler mit Neuladen und Riss. Jeder Test scheitert auch bei Skriptfehlern, Konsolenfehlern oder fehlenden Dateien. Dateien: `tools/tests/ui/`, `playwright.config.mjs`. Auf GitHub eigener Schritt „klicktests“, veröffentlicht wird nur, wenn er grün ist. Die alten Python-Browsertests von vor 1.3 (nie gelaufen) sind gelöscht.
+- `tools/devserver.mjs` hält jetzt eine feste Datenbank-Verbindung (Paket `pg`, vorher psql pro Anfrage: unter Last 1–8 s, jetzt etwa 0,03 s). Braucht einmal `npm install`.
+- Davor live: Feinschliff (Riss-Knöpfe springen nicht, Notfunk-Hinweis), Mehrspieler-Reste (200 HP im Warteraum, Funkverkehr-Kasten), HP-Leisten beim Aufdecken.
 
 ## Was 1.3 ist (nur Aussehen, keine Spielregeln, Preise oder Server)
 
@@ -20,13 +21,13 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** offen, der Nutzer entscheidet. Vorschläge vom 19.12.: automatische Klick-Tests für die Spielseite (mittel), Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
+- **Nächster Schritt:** Klick-Tests nach „passt“ live stellen. Danach entscheidet der Nutzer. Vorschläge vom 19.12.: Krisenjahr-Texte freigeben (klein), Weltwerte und Geräteauswahl im Mehrspieler (groß, erst Plan).
+- Klick-Tests decken noch nicht ab: Erwachen und Das Auge als Gruppenspiel (ab 3 Spielern), Käufe im Shop, Werkstatt-Ausbau, Orden-Prüfungen, Notfunk, Krise der Woche, Letzte Nacht. Neue Teile am besten gleich mit einem Klick-Test bauen.
 - Nachbau: Nach dem Testen immer mit `preview_stop` beenden. Nach dem Aufdecken muss jemand „Nächste Akte“ drücken, sonst bleibt der Raum stehen. Zum Riss springen: `riss_idx` aus `rooms` lesen, in der Aufdeck-Phase `idx` auf die Akte davor setzen, Seite neu laden, „Nächste Akte“. Notfunk: eigene HP in `room_players` auf 1 setzen, dann eine echte Krise (nicht „Quatsch“) ablaufen lassen.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
 - Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) sind live, aber nie ausdrücklich freigegeben.
 - Erstattung alter Käufe (bewusst nicht gebaut), Lagergrenzen (`g_caps`) nicht gesenkt.
-- Oberflächen-Tests (Playwright) nie gelaufen.
 - Datenbank-Tests in der Cloud sind am 18.12. einmal ohne erkennbaren Grund fehlgeschlagen (lokal alle 19 grün, neuer Lauf grün). Wahrscheinlich ein Test mit Zufall; die Fehlermeldung sieht man nur angemeldet bei GitHub.
 - „Ein Shop“ vereint nur Vorräte-Artikel; Archiv und Funkraum springen in eigene Läden.
 - Später laut Konzept: Koop-Crew, Akten-Werkstatt, weitere Krisenverläufe.
@@ -48,4 +49,5 @@ Seit 18.12. nach `docs/ki_zusammenarbeit_entwurf.md`: Prüfstufen in `CLAUDE.md`
 - Astra-Review für `app.js` mit `KONTEXT=2` aufrufen: Die Zeilen sind sehr lang, mit dem Standard (15) wurde der Auftrag am 18.12. 39 Tsd. Tokens groß.
 - Vor einem Push auf `main` warten, bis kein Lauf mehr läuft: Ein Push auf `dev` stößt danach einen Seitenbau auf `main` an, und ein wartender Lauf bricht einen anderen wartenden ab.
 - Git hat hier keinen Namen eingestellt: committen mit `git -c user.name=Claude -c user.email=noreply@anthropic.com commit …`.
+- Klick-Tests lokal: `sh ../endzeit-werkzeuge/klicktests.sh [datei] [--project=pc|handy]` (alle etwa 5 Min.). Nur nacheinander (1 Worker): Gleichzeitig wird die PC-Ansicht im Test-Browser so langsam, dass im Mehrspieler die Rundenzeit abläuft. Wenn sie auf GitHub scheitern: Lauf öffnen, unten das Paket „klicktests-…“ mit Bildern und Ablauf (`npx playwright show-trace …/trace.zip`).
 - Nachbau-Partien abkürzen: in der Datenbank `endzeit` den Raum auf wenige Akten kürzen (`update rooms set deck=deck[1:2] …`) oder die eigenen HP auf 0 setzen (Notfunk).
