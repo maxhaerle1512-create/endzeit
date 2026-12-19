@@ -613,7 +613,7 @@ async function revealMulti(RV){G.revealing=true;try{const c=byId[RV.card]||byId[
  finally{G.revealing=false;G.hpHold=null;if(G.pending){G.pending=false;mApply(MR)}else if(MR)mApply(MR)}}
 /* Notfunk: Wer auf 0 HP fällt, scheidet nicht aus, sondern ordnet weiter ein und sammelt Punkte */
 async function notfunk(){if(G.nf)return;G.nf=true;SFX.alarm();await wait(300);
- SFX.boom(1.2);shake();flash(.6);$('outOv').classList.remove('hide');$('outT').textContent='Deine Basis ist am Boden. Du bist jetzt im Notfunk: Du ordnest weiter ein und sammelst Punkte. Am Ende gewinnt, wer die meisten Punkte hat.';topbar()}
+ SFX.boom(1.2);shake();flash(.6);$('outOv').classList.remove('hide');$('outT').textContent='Deine Basis ist am Boden. Du bist jetzt im Notfunk: Du ordnest weiter ein und sammelst Punkte. Einmal in dieser Partie kannst du einem anderen Bunker eine Hilfslieferung schicken: +20 HP oder +2 Energie. Die Knöpfe dafür findest du oben. Am Ende gewinnt, wer die meisten Punkte hat.';topbar()}
 $('outOk').onclick=()=>{$('outOv').classList.add('hide');SFX.tap()};
 function renderEndMulti(){const F=G.final||(MR&&MR.final)||{standings:[]},st=F.standings||[],meId=MR&&MR.me,mine=st.find(x=>x.id===meId)||{},tot=G.res.reduce((a,r)=>a+r.p,0),nf=!!(mine.notfunk||mine.out);setDoom(mine.win?.45:nf?.85:.6);$('scrbg').dataset.end=nf?'ko':'ok';
  $('eHead').textContent=mine.win?'SIEG':nf?'NOTFUNK':'GEHALTEN';$('eHead').style.color=mine.win?'#5fe08a':nf?'#ff8a2a':'#fff';
