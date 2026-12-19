@@ -21,7 +21,7 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 ## Offen
 
 - **Nächster Schritt:** offen, der Nutzer entscheidet (Ideen unten oder Punkte aus dieser Liste).
-- **Nachbau überlastet:** Am 18.12. liefen 4 alte Nachbau-Server aus früheren Chats weiter (`node … mock.mjs`, seit 17 Uhr). Ihre Bots stauten über 300 hängende `psql`-Aufrufe, der Nachbau hing minutenlang. Claude durfte sie ohne OK nicht beenden: Der Nutzer soll sie beenden (Task-Manager oder Neustart). `mock.mjs` ist jetzt robuster (Bot-Runde nie doppelt, Abbruch nach 30 s, Lena drückt im Riss jetzt „Fertig“).
+- Nachbau: Am 18.12. stauten 4 alte Nachbau-Server aus früheren Chats über 300 hängende `psql`-Aufrufe. Am 19.12. waren alle weg (Neustart). `mock.mjs` ist jetzt robuster (Bot-Runde nie doppelt, Abbruch nach 30 s, Lena drückt im Riss jetzt „Fertig“). Nach dem Testen den Nachbau immer mit `preview_stop` beenden.
 - Ideen aus dem Test (Entwurf nötig, nicht gebaut): Der Notfunk-Hinweis nennt die einmalige Hilfslieferung nicht. Im Riss springen die Knöpfe beim Wechsel von „Schreiben“ zu „Entscheiden“ etwas nach unten, bei nur 10 s Entscheidungszeit.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
