@@ -1,10 +1,12 @@
 # Stand
 
-Übergabe zwischen Chats. Höchstens eine Seite: Veraltetes löschen, nicht anhängen. Zuletzt: 18.12.2026.
+Übergabe zwischen Chats. Höchstens eine Seite: Veraltetes löschen, nicht anhängen. Zuletzt: 19.12.2026.
 
 ## Versionen
 
-- **Live (`main`) = Testversion (`dev`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen und -Resten, Version `3950ef8` (Nutzer: „nach Umsetzung direkt live“). Lauf #109 (dev) grün; Lauf #111 (main): Tests und Sicherung `backup-3950ef8` grün, nur das Seiten-Veröffentlichen scheiterte an GitHub („No artifacts named github-pages“, Paket war da). Seitenbau über einen Push auf dev neu angestoßen: Lauf #113 grün, live geprüft (Version `3950ef8`, neuer Code da, keine Fehler beim Laden). Keine Datenbank-Änderungen.
+- **Testversion (`dev`) neu, 19.12. (Zweig `v1-3-3-feinschliff`):** Im Riss springen die Knöpfe beim Wechsel zu „Entscheiden“ nicht mehr (vorher PC 24 Pixel, Handy mehr; beide Kopfzeilen liegen jetzt übereinander, nur eine ist sichtbar). Nach „Fertig“ steht nicht mehr wieder „Erst schreiben …“ da. Im Nachbau auf dem Handy gemessen: Knöpfe bleiben stehen. Noch nicht live.
+
+- **Live (`main`):** 1.3 „Bunkerwelt“ mit Mehrspieler-Korrekturen und -Resten, Version `3950ef8` (Nutzer: „nach Umsetzung direkt live“). Lauf #109 (dev) grün; Lauf #111 (main): Tests und Sicherung `backup-3950ef8` grün, nur das Seiten-Veröffentlichen scheiterte an GitHub („No artifacts named github-pages“, Paket war da). Seitenbau über einen Push auf dev neu angestoßen: Lauf #113 grün, live geprüft (Version `3950ef8`, neuer Code da, keine Fehler beim Laden). Keine Datenbank-Änderungen.
 - Mehrspieler-Reste (18.12., Zweig `v1-3-2-mehrspieler-reste`): Warteraum zeigt 200 HP statt 100 (`players()` nimmt dort die volle Basis); in der Funkphase kein ausgegrauter Knopf „Einordnung bestätigen“ mehr; der Funkverkehr-Kasten blieb nach einer Mehrspieler-Partie im Einzelspiel stehen (jetzt in `loadCard` versteckt).
 - Im Nachbau mit Bot „Lena“ zwei Partien bis zum Ende gespielt: Notfunk (Basis auf 0, Hinweis, Bunker abgedunkelt), Hilfslieferung (+20 HP, danach weg, Auszeichnung „Retter der Nacht“), Riss-Runden im Notfunk, Endbildschirm „NOTFUNK“ mit Platz, Punkten und Rangliste, „Zum Start“. Alles ok.
 - Davor (`da4b463`, Lauf #106): HP-Leisten beim Aufdecken (Merker `G.hpHold`), Spielerleiste nicht doppelt, Riss-Tafel als Stahl.
@@ -20,9 +22,8 @@ Das ganze Spiel im Stil der zwei Vorlagebilder des Nutzers: gemalter Bunker im v
 
 ## Offen
 
-- **Nächster Schritt:** offen, der Nutzer entscheidet (Ideen unten oder Punkte aus dieser Liste).
-- Nachbau: Am 18.12. stauten 4 alte Nachbau-Server aus früheren Chats über 300 hängende `psql`-Aufrufe. Am 19.12. waren alle weg (Neustart). `mock.mjs` ist jetzt robuster (Bot-Runde nie doppelt, Abbruch nach 30 s, Lena drückt im Riss jetzt „Fertig“). Nach dem Testen den Nachbau immer mit `preview_stop` beenden.
-- Ideen aus dem Test (Entwurf nötig, nicht gebaut): Der Notfunk-Hinweis nennt die einmalige Hilfslieferung nicht. Im Riss springen die Knöpfe beim Wechsel von „Schreiben“ zu „Entscheiden“ etwas nach unten, bei nur 10 s Entscheidungszeit.
+- **Nächster Schritt:** Der neue Notfunk-Hinweis (nennt die einmalige Hilfslieferung) wartet auf die Freigabe des Nutzers: `docs/notfunk_hinweis_entwurf.md`. Danach in `notfunk()` in `web/app.js` einsetzen. Weitere Ideen vom 19.12.: automatische Klick-Tests (mittel), Weltwerte und Geräteauswahl im Mehrspieler (groß).
+- Nachbau: Nach dem Testen immer mit `preview_stop` beenden. Nach dem Aufdecken muss jemand „Nächste Akte“ drücken, sonst bleibt der Raum stehen. Zum Riss springen: `riss_idx` aus `rooms` lesen, in der Aufdeck-Phase `idx` auf die Akte davor setzen, Seite neu laden, „Nächste Akte“.
 - Bewusst so gelassen: Farbthemen färben nur alte Teile, Partikel liegen hinter den gemalten Bildern.
 - Weltwerte und Geräteauswahl im Mehrspieler.
 - Krisenjahr-Verläufe (`docs/krisenjahr_entwurf.md`) sind live, aber nie ausdrücklich freigegeben.
